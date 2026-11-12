@@ -1,0 +1,82 @@
+import { Schema, model, type Model, type Types } from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+export interface ITeam {
+  teamCode: string;
+  teamName: string;
+  pinHash: string;
+  status: 'active' | 'disabled';
+  createdBy?: Types.ObjectId | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ITeamMethods {
+  comparePin(pin: string): Promise<boolean>;
+}
+
+export interface TeamModel extends Model<ITeam, Record<string, never>, ITeamMethods> {
+  hashPin(pin: string): Promise<string>;
+}
+
+const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
+  {
+    teamCode: {
+      type: String,
+      required: [true, 'Team code is required'],
+      unique: true,
+      trim: true,
+      uppercase: true,
+      minlength: [2, 'Team code must be at least 2 characters'],
+      maxlength: [30, 'Team code cannot exceed 30 characters'],
+    },
+    teamName: {
+      type: String,
+      required: [true, 'Team name is required'],
+      trim: true,
+      minlength: [2, 'Team name must be at least 2 characters'],
+      maxlength: [100, 'Team name cannot exceed 100 characters'],
+    },
+    pinHash: {
+      type: String,
+      required: [true, 'PIN hash is required'],
+      select: false,
+    },
+    status: {
+      type: String,
+      enum: {
+        values: ['active', 'disabled'],
+        message: 'Status must be active or disabled',
+      },
+      default: 'active',
+      index: true,
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'StaffUser',
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_doc, ret: Record<string, unknown>) {
+        delete ret.pinHash;
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+// Static method to hash PIN
+teamSchema.static('hashPin', async function hashPin(pin: string): Promise<string> {
+  return bcrypt.hash(pin, 10);
+});
+
+// Instance method to compare PIN
+teamSchema.method('comparePin', async function comparePin(this: ITeam, pin: string): Promise<boolean> {
+  return bcrypt.compare(pin, this.pinHash);
+});
+
+export const Team = model<ITeam, TeamModel>('Team', teamSchema, 'teams');

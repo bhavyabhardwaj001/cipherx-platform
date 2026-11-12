@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 interface HealthData {
   status: string;
@@ -48,8 +49,8 @@ export const LandingPage: React.FC = () => {
       {/* Hero section */}
       <div className="text-center max-w-3xl mx-auto space-y-6">
         <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-950/80 border border-indigo-700/50 text-indigo-300 text-xs font-medium tracking-wide">
-          <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-          <span>Milestone 1 &bull; Platform Foundation</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Official Event Platform &bull; Active Route</span>
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
@@ -103,44 +104,65 @@ export const LandingPage: React.FC = () => {
 
       {/* Architecture Roles Overview */}
       <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-slate-700 transition">
-          <div className="w-10 h-10 rounded-lg bg-blue-950 border border-blue-800 flex items-center justify-center text-blue-400 font-bold mb-4">
-            01
+        <Link
+          to="/login/team"
+          className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-blue-600/80 hover:bg-slate-900/90 transition group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-10 h-10 rounded-lg bg-blue-950 border border-blue-800 flex items-center justify-center text-blue-400 font-bold mb-4 group-hover:scale-105 transition">
+              01
+            </div>
+            <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-blue-300 transition">
+              Participant / Team
+            </h3>
+            <p className="text-sm text-slate-400">
+              One account per team. Sign in using Team ID and PIN. Access checkpoints, solve puzzles, and track progress.
+            </p>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">Participant / Team</h3>
-          <p className="text-sm text-slate-400">
-            One account per team. Sign in using Team ID and PIN. Access checkpoints, solve puzzles, and track progress.
-          </p>
-          <div className="mt-4 text-xs text-slate-500 font-mono">
-            Upcoming: Milestone 2+
+          <div className="mt-6 text-xs text-blue-400 font-medium inline-flex items-center space-x-1">
+            <span>Enter Team Portal &rarr;</span>
           </div>
-        </div>
+        </Link>
 
-        <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-slate-700 transition">
-          <div className="w-10 h-10 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400 font-bold mb-4">
-            02
+        <Link
+          to="/login/staff"
+          className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-purple-600/80 hover:bg-slate-900/90 transition group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-10 h-10 rounded-lg bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400 font-bold mb-4 group-hover:scale-105 transition">
+              02
+            </div>
+            <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-purple-300 transition">
+              Volunteer
+            </h3>
+            <p className="text-sm text-slate-400">
+              Sign in using staff credentials. Stationed at checkpoints to verify physical tasks and review submissions.
+            </p>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">Volunteer</h3>
-          <p className="text-sm text-slate-400">
-            Sign in using staff credentials. Stationed at checkpoints to verify physical tasks and review submissions.
-          </p>
-          <div className="mt-4 text-xs text-slate-500 font-mono">
-            Upcoming: Milestone 2+
+          <div className="mt-6 text-xs text-purple-400 font-medium inline-flex items-center space-x-1">
+            <span>Volunteer Access &rarr;</span>
           </div>
-        </div>
+        </Link>
 
-        <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-slate-700 transition">
-          <div className="w-10 h-10 rounded-lg bg-indigo-950 border border-indigo-800 flex items-center justify-center text-indigo-400 font-bold mb-4">
-            03
+        <Link
+          to="/login/staff"
+          className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-6 hover:border-indigo-600/80 hover:bg-slate-900/90 transition group flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-10 h-10 rounded-lg bg-indigo-950 border border-indigo-800 flex items-center justify-center text-indigo-400 font-bold mb-4 group-hover:scale-105 transition">
+              03
+            </div>
+            <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-indigo-300 transition">
+              Admin
+            </h3>
+            <p className="text-sm text-slate-400">
+              Secure management portal to provision teams, manage staff accounts, monitor event metrics, and control settings.
+            </p>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-2">Admin</h3>
-          <p className="text-sm text-slate-400">
-            Secure management portal to provision teams, manage staff accounts, monitor event metrics, and control settings.
-          </p>
-          <div className="mt-4 text-xs text-slate-500 font-mono">
-            Upcoming: Milestone 2+
+          <div className="mt-6 text-xs text-indigo-400 font-medium inline-flex items-center space-x-1">
+            <span>Admin Console &rarr;</span>
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
         <p>CipherX Event Platform &bull; Theme-Independent Event Base</p>
         <p className="text-xs text-slate-600">
-          Foundation Milestone &bull; Authentication &amp; Game engine available in upcoming milestones.
+          High-Performance Event Platform &bull; Built for Campus Competitions
         </p>
       </div>
     </footer>

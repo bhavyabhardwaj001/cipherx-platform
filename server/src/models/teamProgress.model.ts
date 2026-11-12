@@ -1,0 +1,78 @@
+import { Schema, model, type Model, type Types } from 'mongoose';
+
+export type ProgressStatus = 'locked' | 'unlocked' | 'completed' | 'skipped';
+
+export interface ITeamProgress {
+  teamId: Types.ObjectId;
+  checkpointId: Types.ObjectId;
+  status: ProgressStatus;
+  unlockedAt: Date | null;
+  completedAt: Date | null;
+  hintsUnlocked: number[];
+  penaltyPointsIncurred: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type TeamProgressModel = Model<ITeamProgress>;
+
+const teamProgressSchema = new Schema<ITeamProgress, TeamProgressModel>(
+  {
+    teamId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Team',
+      required: [true, 'Team reference is required'],
+      index: true,
+    },
+    checkpointId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Checkpoint',
+      required: [true, 'Checkpoint reference is required'],
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: {
+        values: ['locked', 'unlocked', 'completed', 'skipped'],
+        message: 'Invalid progress status',
+      },
+      default: 'locked',
+      index: true,
+    },
+    unlockedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    hintsUnlocked: {
+      type: [Number],
+      default: [],
+    },
+    penaltyPointsIncurred: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_doc, ret: Record<string, unknown>) {
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+// Compound unique index ensuring one progress document per team per checkpoint
+teamProgressSchema.index({ teamId: 1, checkpointId: 1 }, { unique: true });
+
+export const TeamProgress = model<ITeamProgress, TeamProgressModel>(
+  'TeamProgress',
+  teamProgressSchema,
+  'teamProgress'
+);

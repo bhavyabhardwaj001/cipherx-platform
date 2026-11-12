@@ -1,5 +1,7 @@
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
+import session from 'express-session';
+import MongoStore from 'connect-mongo';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,11 +9,17 @@ import { env } from './config/env.js';
 import { apiRouter } from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
+import { validateOrigin } from './middleware/csrf.js';
+import { globalLimiter } from './middleware/rateLimiter.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createApp(): Express {
+export interface AppOptions {
+  sessionStore?: session.Store;
+}
+
+export function createApp(options?: AppOptions): Express {
   const app = express();
 
   // Secure HTTP headers with Helmet
@@ -32,9 +40,44 @@ export function createApp(): Express {
     })
   );
 
+  // Global rate limiter (generous per-IP for campus NAT)
+  app.use(globalLimiter);
+
+  // Exact-origin & CSRF validation on state-changing requests
+  app.use(validateOrigin);
+
   // Basic request parsing
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+
+  // Session management backed by MongoDB (or custom test store)
+  const isProd = env.NODE_ENV === 'production';
+  const sessionStore =
+    options?.sessionStore ||
+    MongoStore.create({
+      mongoUrl: env.MONGODB_URI,
+      dbName: 'cipherx',
+      collectionName: 'sessions',
+      ttl: env.SESSION_TTL_HOURS * 3600,
+      autoRemove: 'native',
+    });
+
+  app.use(
+    session({
+      name: 'cipherx.sid',
+      secret: env.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: false,
+      store: sessionStore,
+      cookie: {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: env.SESSION_TTL_HOURS * 3600 * 1000,
+      },
+    })
+  );
 
   // API routing mounted under /api/v1
   app.use('/api/v1', apiRouter);

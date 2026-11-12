@@ -38,3 +38,7 @@ Thumbs.db
 
 # Testing coverage
 coverage/
+
+# Local agent instructions
+AGENTS.md
+
