@@ -20,8 +20,9 @@ export interface Checkpoint {
 
 export interface PuzzleHint {
   hintNumber: number;
-  clue: string;
+  clue?: string;
   penaltyPoints: number;
+  isUnlocked?: boolean;
 }
 
 export interface Puzzle {
@@ -47,6 +48,8 @@ export interface TeamCheckpointProgress {
   points: number;
   type: CheckpointType;
   status: ProgressStatus;
+  pointsAwarded?: number;
+  penaltyPointsIncurred?: number;
   unlockedAt?: string | null;
   completedAt?: string | null;
 }
@@ -54,6 +57,7 @@ export interface TeamCheckpointProgress {
 export interface TeamProgressSummary {
   totalCheckpoints: number;
   completedCheckpoints: number;
+  score: number;
   currentCheckpoint: {
     _id: string;
     code: string;
@@ -62,10 +66,50 @@ export interface TeamProgressSummary {
     points: number;
     type: CheckpointType;
     locationClue?: string;
+    penaltyPointsIncurred?: number;
+    hintsUnlocked?: number[];
   } | null;
 }
 
 export interface TeamCheckpointsResponse {
   summary: TeamProgressSummary;
   checkpoints: TeamCheckpointProgress[];
+}
+
+export interface SubmitAnswerResponse {
+  success: boolean;
+  data?: {
+    correct: boolean;
+    message: string;
+    pointsAwarded: number;
+    isEventComplete: boolean;
+    nextCheckpoint: {
+      _id: string;
+      code: string;
+      title: string;
+      orderIndex: number;
+      locationClue?: string;
+      points: number;
+      type: CheckpointType;
+    } | null;
+  };
+  error?: {
+    code: string;
+    message: string;
+  };
+}
+
+export interface UnlockHintResponse {
+  success: boolean;
+  data?: {
+    hintNumber: number;
+    clue: string;
+    penaltyPoints: number;
+    alreadyUnlocked: boolean;
+    totalPenalty?: number;
+  };
+  error?: {
+    code: string;
+    message: string;
+  };
 }

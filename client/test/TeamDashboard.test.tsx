@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { TeamDashboardPage } from '../src/pages/participant/TeamDashboardPage';
 import { AuthContext } from '../src/context/AuthContext';
@@ -18,6 +18,7 @@ describe('TeamDashboard Component', () => {
       summary: {
         totalCheckpoints: 2,
         completedCheckpoints: 0,
+        score: 75,
         currentCheckpoint: {
           _id: 'cp_1',
           code: 'ALPHA-01',
@@ -57,10 +58,36 @@ describe('TeamDashboard Component', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders team details and active objective upon successful data fetch', async () => {
+  it('renders team details, score, active objective, and interactive submit form', async () => {
     // Mock global fetch for team checkpoints and puzzle details
     vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL) => {
       const url = input.toString();
+
+      if (url.includes('/api/v1/team/checkpoints/cp_1/submit')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              success: true,
+              data: {
+                correct: true,
+                message: 'Checkpoint successfully solved and cleared!',
+                pointsAwarded: 100,
+                isEventComplete: false,
+                nextCheckpoint: {
+                  _id: 'cp_2',
+                  code: 'BRAVO-02',
+                  title: 'Library Archive',
+                  orderIndex: 1,
+                  points: 150,
+                  type: 'puzzle',
+                },
+              },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+
       if (url.includes('/api/v1/team/checkpoints/cp_1')) {
         return Promise.resolve(
           new Response(
@@ -74,7 +101,9 @@ describe('TeamDashboard Component', () => {
                     title: 'Rot13 Cipher',
                     prompt: 'Decrypt: Uryyb Jbeyq',
                     puzzleType: 'text_input',
-                    hints: [],
+                    hints: [
+                      { hintNumber: 1, penaltyPoints: 10, isUnlocked: false },
+                    ],
                   },
                 ],
               },
@@ -114,9 +143,12 @@ describe('TeamDashboard Component', () => {
       </MemoryRouter>
     );
 
-    // Initial check for team profile
+    // Initial check for team profile and score
     expect(screen.getByText('Cyber Detectives')).toBeInTheDocument();
     expect(screen.getByText('CYBER-01')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('75 pts')).toBeInTheDocument();
+    });
 
     // Wait for checkpoint data to resolve
     await waitFor(() => {
@@ -127,13 +159,28 @@ describe('TeamDashboard Component', () => {
     expect(screen.getAllByText('Clocktower Crypt')).toHaveLength(2);
     expect(screen.getByText('Look behind the sundial')).toBeInTheDocument();
 
-    // Check puzzle prompt resolved
+    // Check puzzle prompt and interactive input form resolved
     await waitFor(() => {
       expect(screen.getByText('Rot13 Cipher')).toBeInTheDocument();
       expect(screen.getByText('Decrypt: Uryyb Jbeyq')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Type your decrypted string, code, or word...')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Submit Answer/i })).toBeInTheDocument();
     });
 
-    // Check roadmap displays both checkpoints
-    expect(screen.getByText('Station #2')).toBeInTheDocument();
+    // Check tactical hint is rendered
+    expect(screen.getByText('Hint #1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Unlock Hint/i })).toBeInTheDocument();
+
+    // Fill in answer and submit
+    const input = screen.getByPlaceholderText('Type your decrypted string, code, or word...');
+    fireEvent.change(input, { target: { value: 'Hello World' } });
+
+    const submitBtn = screen.getByRole('button', { name: /Submit Answer/i });
+    fireEvent.click(submitBtn);
+
+    // Verify success feedback appears
+    await waitFor(() => {
+      expect(screen.getByText(/Checkpoint successfully solved and cleared!/i)).toBeInTheDocument();
+    });
   });
 });

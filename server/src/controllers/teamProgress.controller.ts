@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
-import { Checkpoint, Puzzle, TeamProgress, type ITeamProgress } from '../models/index.js';
+import { Checkpoint, Puzzle, Team, TeamProgress } from '../models/index.js';
+import { submitAnswerSchema, unlockHintSchema } from '../validators/checkpoint.validator.js';
 
 export const getTeamCheckpoints = async (
   req: Request,
@@ -9,6 +10,9 @@ export const getTeamCheckpoints = async (
 ): Promise<void> => {
   try {
     const teamId = new Types.ObjectId(req.session.user!.id);
+
+    // Fetch team profile for current score
+    const team = await Team.findById(teamId).select('score teamName teamCode').lean();
 
     // Fetch all published checkpoints in order
     const publishedCheckpoints = await Checkpoint.find({ status: 'published' })
@@ -23,6 +27,7 @@ export const getTeamCheckpoints = async (
             totalCheckpoints: 0,
             completedCheckpoints: 0,
             currentCheckpoint: null,
+            score: team?.score ?? 0,
           },
           checkpoints: [],
         },
@@ -43,6 +48,9 @@ export const getTeamCheckpoints = async (
         completedAt: null,
         hintsUnlocked: [],
         penaltyPointsIncurred: 0,
+        pointsAwarded: 0,
+        submittedAnswer: null,
+        attemptsCount: 0,
       }));
 
       await TeamProgress.insertMany(initialRecords);
@@ -63,6 +71,9 @@ export const getTeamCheckpoints = async (
           completedAt: null,
           hintsUnlocked: [],
           penaltyPointsIncurred: 0,
+          pointsAwarded: 0,
+          submittedAnswer: null,
+          attemptsCount: 0,
         }));
         await TeamProgress.insertMany(newRecords);
         progressRecords = await TeamProgress.find({ teamId }).lean();
@@ -94,6 +105,8 @@ export const getTeamCheckpoints = async (
           points: cp.points,
           type: cp.type,
           locationClue: cp.locationClue,
+          penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
+          hintsUnlocked: progress?.hintsUnlocked || [],
         };
       }
 
@@ -121,6 +134,8 @@ export const getTeamCheckpoints = async (
         points: cp.points,
         type: cp.type,
         status,
+        pointsAwarded: progress?.pointsAwarded || 0,
+        penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
         unlockedAt: progress?.unlockedAt || null,
         completedAt: progress?.completedAt || null,
       };
@@ -133,6 +148,7 @@ export const getTeamCheckpoints = async (
           totalCheckpoints: publishedCheckpoints.length,
           completedCheckpoints: completedCount,
           currentCheckpoint,
+          score: team?.score ?? 0,
         },
         checkpoints: formattedCheckpoints,
       },
@@ -176,6 +192,23 @@ export const getTeamCheckpointDetails = async (
 
     // Fetch puzzles for this checkpoint (puzzles.toJSON() strictly hides acceptedAnswers)
     const puzzles = await Puzzle.find({ checkpointId: id }).sort({ orderIndex: 1, createdAt: 1 });
+    const unlockedHintNums = new Set(progress.hintsUnlocked || []);
+
+    // Sanitize hints: only reveal clue text for hints that the team has unlocked
+    const sanitizedPuzzles = puzzles.map((p) => {
+      const pJson = p.toJSON();
+      const sanitizedHints = (p.hints || []).map((h) => ({
+        hintNumber: h.hintNumber,
+        penaltyPoints: h.penaltyPoints,
+        clue: unlockedHintNums.has(h.hintNumber) ? h.clue : undefined,
+        isUnlocked: unlockedHintNums.has(h.hintNumber),
+      }));
+
+      return {
+        ...pJson,
+        hints: sanitizedHints,
+      };
+    });
 
     res.status(200).json({
       success: true,
@@ -183,10 +216,273 @@ export const getTeamCheckpointDetails = async (
         checkpoint: {
           ...checkpoint.toJSON(),
           status: progress.status,
+          pointsAwarded: progress.pointsAwarded || 0,
+          penaltyPointsIncurred: progress.penaltyPointsIncurred || 0,
+          hintsUnlocked: progress.hintsUnlocked || [],
           unlockedAt: progress.unlockedAt,
           completedAt: progress.completedAt,
         },
-        puzzles: puzzles.map((p) => p.toJSON()),
+        puzzles: sanitizedPuzzles,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const submitCheckpointAnswer = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const teamId = new Types.ObjectId(req.session.user!.id);
+
+    const parseResult = submitAnswerSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: parseResult.error.errors[0]?.message || 'Invalid input payload',
+        },
+      });
+      return;
+    }
+
+    const { puzzleId, answer } = parseResult.data;
+
+    // Verify checkpoint exists and is published
+    const checkpoint = await Checkpoint.findOne({ _id: id, status: 'published' });
+    if (!checkpoint) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Checkpoint not found or not published' },
+      });
+      return;
+    }
+
+    // Verify team progress state
+    const progress = await TeamProgress.findOne({ teamId, checkpointId: id });
+    if (!progress || progress.status === 'locked') {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'CHECKPOINT_LOCKED',
+          message: 'Cannot submit answers to a locked checkpoint.',
+        },
+      });
+      return;
+    }
+
+    if (progress.status === 'completed') {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'ALREADY_COMPLETED',
+          message: 'This checkpoint has already been completed.',
+        },
+      });
+      return;
+    }
+
+    // Fetch target puzzle including hidden accepted answers
+    const puzzle = await Puzzle.findOne({ _id: puzzleId, checkpointId: id }).select('+acceptedAnswers');
+    if (!puzzle) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'PUZZLE_NOT_FOUND', message: 'Puzzle not found for this checkpoint.' },
+      });
+      return;
+    }
+
+    if (puzzle.puzzleType === 'volunteer_verified') {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'VOLUNTEER_VERIFICATION_REQUIRED',
+          message: 'This station requires in-person verification by a volunteer.',
+        },
+      });
+      return;
+    }
+
+    // Record submission attempt
+    progress.attemptsCount = (progress.attemptsCount || 0) + 1;
+
+    // Normalize candidate answer: trim, lowercase, collapse whitespace
+    const normalizedInput = answer.trim().toLowerCase().replace(/\s+/g, ' ');
+
+    const isCorrect = (puzzle.acceptedAnswers || []).some((accepted) => {
+      const normalizedAccepted = accepted.trim().toLowerCase().replace(/\s+/g, ' ');
+      return normalizedAccepted === normalizedInput;
+    });
+
+    if (!isCorrect) {
+      await progress.save();
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'INCORRECT_ANSWER',
+          message: 'Incorrect answer. Check your clues and try again!',
+        },
+      });
+      return;
+    }
+
+    // Calculate net points awarded
+    const penalty = progress.penaltyPointsIncurred || 0;
+    const netPoints = Math.max(0, checkpoint.points - penalty);
+
+    progress.status = 'completed';
+    progress.completedAt = new Date();
+    progress.pointsAwarded = netPoints;
+    progress.submittedAnswer = answer.trim();
+    await progress.save();
+
+    // Increment Team total score
+    await Team.findByIdAndUpdate(teamId, { $inc: { score: netPoints } });
+
+    // Unlock next published checkpoint in sequence order
+    const nextCheckpoint = await Checkpoint.findOne({
+      status: 'published',
+      orderIndex: { $gt: checkpoint.orderIndex },
+    }).sort({ orderIndex: 1, createdAt: 1 });
+
+    if (nextCheckpoint) {
+      await TeamProgress.findOneAndUpdate(
+        { teamId, checkpointId: nextCheckpoint._id },
+        {
+          $set: {
+            status: 'unlocked',
+            unlockedAt: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+    }
+
+    const totalPublished = await Checkpoint.countDocuments({ status: 'published' });
+    const totalCompleted = await TeamProgress.countDocuments({ teamId, status: 'completed' });
+    const isEventComplete = totalCompleted >= totalPublished;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        correct: true,
+        message: 'Checkpoint successfully solved and cleared!',
+        pointsAwarded: netPoints,
+        isEventComplete,
+        nextCheckpoint: nextCheckpoint
+          ? {
+              _id: nextCheckpoint._id,
+              code: nextCheckpoint.code,
+              title: nextCheckpoint.title,
+              orderIndex: nextCheckpoint.orderIndex,
+              locationClue: nextCheckpoint.locationClue,
+              points: nextCheckpoint.points,
+              type: nextCheckpoint.type,
+            }
+          : null,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unlockHint = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const teamId = new Types.ObjectId(req.session.user!.id);
+
+    const parseResult = unlockHintSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: parseResult.error.errors[0]?.message || 'Invalid input payload',
+        },
+      });
+      return;
+    }
+
+    const { puzzleId, hintNumber } = parseResult.data;
+
+    // Verify checkpoint is unlocked
+    const checkpoint = await Checkpoint.findOne({ _id: id, status: 'published' });
+    if (!checkpoint) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Checkpoint not found' },
+      });
+      return;
+    }
+
+    const progress = await TeamProgress.findOne({ teamId, checkpointId: id });
+    if (!progress || progress.status !== 'unlocked') {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Can only unlock hints for currently active, unlocked checkpoints.',
+        },
+      });
+      return;
+    }
+
+    const puzzle = await Puzzle.findOne({ _id: puzzleId, checkpointId: id });
+    if (!puzzle) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'PUZZLE_NOT_FOUND', message: 'Puzzle not found' },
+      });
+      return;
+    }
+
+    const targetHint = (puzzle.hints || []).find((h) => h.hintNumber === hintNumber);
+    if (!targetHint) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'HINT_NOT_FOUND', message: `Hint #${hintNumber} not found for this puzzle` },
+      });
+      return;
+    }
+
+    // Check if already unlocked
+    if (progress.hintsUnlocked.includes(hintNumber)) {
+      res.status(200).json({
+        success: true,
+        data: {
+          hintNumber,
+          clue: targetHint.clue,
+          penaltyPoints: targetHint.penaltyPoints,
+          alreadyUnlocked: true,
+          totalPenalty: progress.penaltyPointsIncurred,
+        },
+      });
+      return;
+    }
+
+    // Unlock new hint and apply penalty
+    progress.hintsUnlocked.push(hintNumber);
+    progress.penaltyPointsIncurred = (progress.penaltyPointsIncurred || 0) + targetHint.penaltyPoints;
+    await progress.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        hintNumber,
+        clue: targetHint.clue,
+        penaltyPoints: targetHint.penaltyPoints,
+        alreadyUnlocked: false,
+        totalPenalty: progress.penaltyPointsIncurred,
       },
     });
   } catch (error) {

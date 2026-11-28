@@ -10,6 +10,9 @@ export interface ITeamProgress {
   completedAt: Date | null;
   hintsUnlocked: number[];
   penaltyPointsIncurred: number;
+  pointsAwarded: number;
+  submittedAnswer: string | null;
+  attemptsCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +55,21 @@ const teamProgressSchema = new Schema<ITeamProgress, TeamProgressModel>(
       default: [],
     },
     penaltyPointsIncurred: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    pointsAwarded: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    submittedAnswer: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    attemptsCount: {
       type: Number,
       default: 0,
       min: 0,

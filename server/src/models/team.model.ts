@@ -5,6 +5,7 @@ export interface ITeam {
   teamCode: string;
   teamName: string;
   pinHash: string;
+  score: number;
   status: 'active' | 'disabled';
   createdBy?: Types.ObjectId | null;
   createdAt: Date;
@@ -41,6 +42,12 @@ const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
       type: String,
       required: [true, 'PIN hash is required'],
       select: false,
+    },
+    score: {
+      type: Number,
+      default: 0,
+      min: [0, 'Score cannot be negative'],
+      index: true,
     },
     status: {
       type: String,

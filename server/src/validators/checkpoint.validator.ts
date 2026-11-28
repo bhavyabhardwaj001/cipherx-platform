@@ -97,3 +97,16 @@ export type CreateCheckpointInput = z.infer<typeof createCheckpointSchema>;
 export type UpdateCheckpointInput = z.infer<typeof updateCheckpointSchema>;
 export type CreatePuzzleInput = z.infer<typeof createPuzzleSchema>;
 export type UpdatePuzzleInput = z.infer<typeof updatePuzzleSchema>;
+
+export const submitAnswerSchema = z.object({
+  puzzleId: z.string().trim().min(1, 'Puzzle ID is required'),
+  answer: z.string().trim().min(1, 'Answer is required').max(1000, 'Answer cannot exceed 1000 characters'),
+});
+
+export const unlockHintSchema = z.object({
+  puzzleId: z.string().trim().min(1, 'Puzzle ID is required'),
+  hintNumber: z.number().int().min(1, 'Hint number must be a positive integer'),
+});
+
+export type SubmitAnswerInput = z.infer<typeof submitAnswerSchema>;
+export type UnlockHintInput = z.infer<typeof unlockHintSchema>;

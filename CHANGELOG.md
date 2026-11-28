@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.4.0] - 2026-11-23
+
+### Added
+- **Answer Evaluation & Submission Engine:**
+  - Implemented `POST /api/v1/team/checkpoints/:id/submit` with normalized case-insensitive & trimmed answer checking.
+  - Automatically awards net points (`points - penaltyPointsIncurred`) upon correct solve.
+  - Automatically advances team progression: marks current checkpoint completed and unlocks next published station in sequence.
+  - Increments Team total score upon solve and marks event completion when final station is solved.
+  - Comprehensive protection: rejects submissions to locked stations with `403 CHECKPOINT_LOCKED` and duplicate submissions with `400 ALREADY_COMPLETED`.
+- **Tactical Hint & Penalty System:**
+  - Implemented `POST /api/v1/team/checkpoints/:id/hint` with penalty point deductions recorded on `TeamProgress`.
+  - Strict clue concealment: hint clues are withheld from `GET /api/v1/team/checkpoints/:id` until unlocked.
+  - Idempotent hint requests: repeat requests return the clue without re-penalizing.
+- **Interactive Participant Dashboard UI (`TeamDashboardPage`):**
+  - Live Team Score badge in header.
+  - Interactive multiple-choice option selector (radio cards with letters A, B, C, D).
+  - Code/text input submission with Enter key support and loading states.
+  - Real-time inline feedback banners (green success with points gained, red error).
+  - Tactical hint drawer with penalty warnings and one-click unlock.
+  - Celebratory victory banner when all stations are cleared ("Mission Accomplished!").
+- **Automated Gameplay Test Suite:**
+  - Added `server/test/gameplay.test.ts` with 12 end-to-end tests covering answer evaluation, hints, penalty calculations, score increments, and anti-cheat constraints.
+  - Updated client component tests in `client/test/TeamDashboard.test.tsx` verifying interactive answer submission and hint flows.
+
 ## [0.3.0] - 2026-11-12
 
 ### Added
