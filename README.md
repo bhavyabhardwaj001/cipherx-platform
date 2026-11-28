@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>A high-performance, theme-independent web platform for campus puzzle hunts, scavenger challenges, and competitive cipher events.</strong>
-</p>
+</p> 
 
 <p align="center">
   <img src="https://img.shields.io/badge/Node.js-%3E%3D20.0.0-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node Version" />

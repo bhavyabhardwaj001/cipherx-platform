@@ -4,6 +4,7 @@ import {
   getTeamCheckpointDetails,
   submitCheckpointAnswer,
   unlockHint,
+  checkinCheckpoint,
 } from '../controllers/teamProgress.controller.js';
 import { requireAuth, requireTeam } from '../middleware/auth.js';
 
@@ -14,5 +15,6 @@ teamRouter.use(requireAuth, requireTeam);
 
 teamRouter.get('/checkpoints', getTeamCheckpoints);
 teamRouter.get('/checkpoints/:id', getTeamCheckpointDetails);
+teamRouter.post('/checkpoints/:id/checkin', checkinCheckpoint);
 teamRouter.post('/checkpoints/:id/submit', submitCheckpointAnswer);
 teamRouter.post('/checkpoints/:id/hint', unlockHint);

@@ -9,6 +9,9 @@ export interface Checkpoint {
   title: string;
   description: string;
   locationClue?: string;
+  zoneName?: string;
+  qrToken?: string;
+  nameShardLetters?: string;
   orderIndex: number;
   points: number;
   status: CheckpointStatus;
@@ -44,10 +47,13 @@ export interface TeamCheckpointProgress {
   title: string;
   description?: string;
   locationClue?: string;
+  zoneName?: string;
+  nameShardLetters?: string;
   orderIndex: number;
   points: number;
   type: CheckpointType;
   status: ProgressStatus;
+  isStationCheckedIn?: boolean;
   pointsAwarded?: number;
   penaltyPointsIncurred?: number;
   unlockedAt?: string | null;
@@ -58,14 +64,18 @@ export interface TeamProgressSummary {
   totalCheckpoints: number;
   completedCheckpoints: number;
   score: number;
+  unlockedNameShards?: { stationOrder: number; letters: string }[];
   currentCheckpoint: {
     _id: string;
     code: string;
     title: string;
+    zoneName?: string;
+    nameShardLetters?: string;
     orderIndex: number;
     points: number;
     type: CheckpointType;
     locationClue?: string;
+    isStationCheckedIn?: boolean;
     penaltyPointsIncurred?: number;
     hintsUnlocked?: number[];
   } | null;
@@ -107,6 +117,22 @@ export interface UnlockHintResponse {
     penaltyPoints: number;
     alreadyUnlocked: boolean;
     totalPenalty?: number;
+  };
+  error?: {
+    code: string;
+    message: string;
+  };
+}
+
+export interface CheckinResponse {
+  success: boolean;
+  data?: {
+    verified: boolean;
+    checkpointId: string;
+    code: string;
+    title: string;
+    zoneName: string;
+    message: string;
   };
   error?: {
     code: string;

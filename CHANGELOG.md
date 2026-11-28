@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.5.0] - 2026-11-28
+
+### Added
+- **Flight 12X Aviation Cyber Glow-Up & In-Flight Telemetry:**
+  - Implemented the official *CipherX: The 12th Passenger* mystery narrative across the participant interface.
+  - Added live "Countdown to Touchdown" aviation timer ticking down to 05:45 PM.
+  - Added the **12th Passenger Decryption Shards HUD** (`SIDDHARTH RAO`), dynamically revealing letter shards as stations are cleared.
+  - Styled campus stations as aircraft cabin zones (Forward Galley, Avionics Bay, Cargo Bay, Gate 12).
+- **In-App Mobile Camera QR Scanner (`QRScannerModal`):**
+  - Integrated `html5-qrcode` with rear camera preference (`facingMode: "environment"`).
+  - Aviation targeting reticle, crosshair brackets, and animated green laser scan sweep.
+  - Full manual fallback code input for camera-restricted environments.
+  - Backend station check-in verification endpoint `POST /api/v1/team/checkpoints/:id/checkin`.
+- **Interactive Mini-Game Puzzle Gadgets:**
+  - **`AudioMorsePlayer`:** Synthesizes authentic 750Hz sine-wave Morse beeps with Web Audio API, animated frequency wave visualizer, speed controls, and reference alphabet chart.
+  - **`RotatingCipherWheel`:** Interactive dual-concentric rotary dial with touch/mouse rotation, live letter mapping, and instant decryption scratchpad.
+  - **`CircuitBreakerPuzzle`:** 12-second blackout electrical console with 5 interactive toggle switches, power load balancing to 120V, and automatic code reveal.
+- **Backend Model & Validation Extensions:**
+  - Extended `Checkpoint` model with `zoneName`, `qrToken`, and `nameShardLetters`.
+  - Extended `TeamProgress` with `isStationCheckedIn` and `checkedInAt`.
+  - Added station QR verification logic supporting checkpoint codes, QR tokens, and flight zone IDs.
+- **Automated Verification:**
+  - Added check-in validation and rejection integration tests to `server/test/gameplay.test.ts`.
+  - Updated client component tests in `client/test/TeamDashboard.test.tsx` (all 77 fullstack tests passing).
+
 ## [0.4.0] - 2026-11-23
 
 ### Added

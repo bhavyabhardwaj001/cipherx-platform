@@ -23,6 +23,9 @@ export const createCheckpointSchema = z.object({
     .max(500, 'Location clue cannot exceed 500 characters')
     .optional()
     .default(''),
+  zoneName: z.string().trim().max(100).optional().default(''),
+  qrToken: z.string().trim().max(100).optional().default(''),
+  nameShardLetters: z.string().trim().max(12).optional().default(''),
   orderIndex: z.number().int('Order index must be an integer').min(0).optional().default(0),
   points: z.number().int('Points must be an integer').min(0).optional().default(100),
   status: z.enum(['draft', 'published', 'archived']).optional().default('draft'),
@@ -41,6 +44,9 @@ export const updateCheckpointSchema = z.object({
   title: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().min(1).max(2000).optional(),
   locationClue: z.string().trim().max(500).optional(),
+  zoneName: z.string().trim().max(100).optional(),
+  qrToken: z.string().trim().max(100).optional(),
+  nameShardLetters: z.string().trim().max(12).optional(),
   orderIndex: z.number().int().min(0).optional(),
   points: z.number().int().min(0).optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
@@ -108,5 +114,10 @@ export const unlockHintSchema = z.object({
   hintNumber: z.number().int().min(1, 'Hint number must be a positive integer'),
 });
 
+export const checkinSchema = z.object({
+  qrPayload: z.string().trim().min(1, 'QR payload or station verification code is required').max(200),
+});
+
 export type SubmitAnswerInput = z.infer<typeof submitAnswerSchema>;
 export type UnlockHintInput = z.infer<typeof unlockHintSchema>;
+export type CheckinInput = z.infer<typeof checkinSchema>;

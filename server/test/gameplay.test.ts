@@ -149,6 +149,41 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
     });
   });
 
+  describe('Station QR Check-in & Physical Arrival', () => {
+    it('rejects invalid station QR payload with 400', async () => {
+      const response = await teamAgent
+        .post(`/api/v1/team/checkpoints/${cp1Id}/checkin`)
+        .send({ qrPayload: 'WRONG-QR-CODE' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.error.code).toBe('INVALID_STATION_QR');
+    });
+
+    it('accepts valid station QR code and records check-in state', async () => {
+      const response = await teamAgent
+        .post(`/api/v1/team/checkpoints/${cp1Id}/checkin`)
+        .send({ qrPayload: 'GP-STATION-1' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.verified).toBe(true);
+
+      // Verify progress in getTeamCheckpointDetails
+      const details = await teamAgent.get(`/api/v1/team/checkpoints/${cp1Id}`);
+      expect(details.body.data.checkpoint.isStationCheckedIn).toBe(true);
+    });
+
+    it('blocks checking into locked checkpoint with 403', async () => {
+      const response = await teamAgent
+        .post(`/api/v1/team/checkpoints/${cp2Id}/checkin`)
+        .send({ qrPayload: 'GP-STATION-2' });
+
+      expect(response.status).toBe(403);
+      expect(response.body.error.code).toBe('CHECKPOINT_LOCKED');
+    });
+  });
+
   describe('Hint Unlocking & Penalty Application', () => {
     it('unlocks hint, applies penalty points, and reveals clue', async () => {
       const response = await teamAgent

@@ -22,29 +22,31 @@ describe('TeamDashboard Component', () => {
         currentCheckpoint: {
           _id: 'cp_1',
           code: 'ALPHA-01',
-          title: 'Clocktower Crypt',
+          title: 'Forward Galley & First Class',
           orderIndex: 0,
           points: 100,
           type: 'puzzle',
-          locationClue: 'Look behind the sundial',
+          locationClue: 'Look behind the seat pocket in row 12',
+          isStationCheckedIn: true,
         },
       },
       checkpoints: [
         {
           _id: 'cp_1',
           code: 'ALPHA-01',
-          title: 'Clocktower Crypt',
-          description: 'Decrypt the hidden stone inscription.',
-          locationClue: 'Look behind the sundial',
+          title: 'Forward Galley & First Class',
+          description: 'Decrypt the missing luggage tag inscription.',
+          locationClue: 'Look behind the seat pocket in row 12',
           orderIndex: 0,
           points: 100,
           type: 'puzzle',
           status: 'unlocked',
+          isStationCheckedIn: true,
         },
         {
           _id: 'cp_2',
           code: 'BRAVO-02',
-          title: 'Library Archive',
+          title: 'Avionics Bay & Cockpit',
           orderIndex: 1,
           points: 150,
           type: 'puzzle',
@@ -58,7 +60,7 @@ describe('TeamDashboard Component', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders team details, score, active objective, and interactive submit form', async () => {
+  it('renders Flight 12X telemetry, name shards HUD, and interactive passcode form', async () => {
     // Mock global fetch for team checkpoints and puzzle details
     vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL) => {
       const url = input.toString();
@@ -76,7 +78,7 @@ describe('TeamDashboard Component', () => {
                 nextCheckpoint: {
                   _id: 'cp_2',
                   code: 'BRAVO-02',
-                  title: 'Library Archive',
+                  title: 'Avionics Bay & Cockpit',
                   orderIndex: 1,
                   points: 150,
                   type: 'puzzle',
@@ -98,7 +100,7 @@ describe('TeamDashboard Component', () => {
                 puzzles: [
                   {
                     _id: 'puz_1',
-                    title: 'Rot13 Cipher',
+                    title: 'Luggage Tag Shard',
                     prompt: 'Decrypt: Uryyb Jbeyq',
                     puzzleType: 'text_input',
                     hints: [
@@ -150,32 +152,36 @@ describe('TeamDashboard Component', () => {
       expect(screen.getByText('75 pts')).toBeInTheDocument();
     });
 
+    // Flight 12X HUD check
+    expect(screen.getByText(/FLIGHT 12X • IN-FLIGHT INVESTIGATION TERMINAL/i)).toBeInTheDocument();
+    expect(screen.getByText(/The 12th Passenger Cipher Decryption Shards/i)).toBeInTheDocument();
+
     // Wait for checkpoint data to resolve
     await waitFor(() => {
       expect(screen.getByText('CURRENT OBJECTIVE • ALPHA-01')).toBeInTheDocument();
     });
 
     // Check that title and location clue are rendered
-    expect(screen.getAllByText('Clocktower Crypt')).toHaveLength(2);
-    expect(screen.getByText('Look behind the sundial')).toBeInTheDocument();
+    expect(screen.getAllByText('Forward Galley & First Class')).toHaveLength(2);
+    expect(screen.getAllByText('Look behind the seat pocket in row 12')).toHaveLength(2);
 
     // Check puzzle prompt and interactive input form resolved
     await waitFor(() => {
-      expect(screen.getByText('Rot13 Cipher')).toBeInTheDocument();
+      expect(screen.getByText('Luggage Tag Shard')).toBeInTheDocument();
       expect(screen.getByText('Decrypt: Uryyb Jbeyq')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('Type your decrypted string, code, or word...')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Submit Answer/i })).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Type your decrypted string or passcode...')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Submit Passcode/i })).toBeInTheDocument();
     });
 
-    // Check tactical hint is rendered
-    expect(screen.getByText('Hint #1')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Unlock Hint/i })).toBeInTheDocument();
+    // Check tactical clue is rendered
+    expect(screen.getByText('Clue #1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Unlock Clue/i })).toBeInTheDocument();
 
     // Fill in answer and submit
-    const input = screen.getByPlaceholderText('Type your decrypted string, code, or word...');
+    const input = screen.getByPlaceholderText('Type your decrypted string or passcode...');
     fireEvent.change(input, { target: { value: 'Hello World' } });
 
-    const submitBtn = screen.getByRole('button', { name: /Submit Answer/i });
+    const submitBtn = screen.getByRole('button', { name: /Submit Passcode/i });
     fireEvent.click(submitBtn);
 
     // Verify success feedback appears

@@ -8,6 +8,9 @@ export interface ICheckpoint {
   title: string;
   description: string;
   locationClue?: string;
+  zoneName?: string;
+  qrToken?: string;
+  nameShardLetters?: string;
   orderIndex: number;
   points: number;
   status: CheckpointStatus;
@@ -50,6 +53,25 @@ const checkpointSchema = new Schema<ICheckpoint, CheckpointModel>(
       trim: true,
       default: '',
       maxlength: [500, 'Location clue cannot exceed 500 characters'],
+    },
+    zoneName: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [100, 'Zone name cannot exceed 100 characters'],
+    },
+    qrToken: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [100, 'QR token cannot exceed 100 characters'],
+    },
+    nameShardLetters: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: '',
+      maxlength: [12, 'Name shard letters cannot exceed 12 characters'],
     },
     orderIndex: {
       type: Number,

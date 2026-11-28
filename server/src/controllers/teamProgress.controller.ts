@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
 import { Checkpoint, Puzzle, Team, TeamProgress } from '../models/index.js';
-import { submitAnswerSchema, unlockHintSchema } from '../validators/checkpoint.validator.js';
+import { submitAnswerSchema, unlockHintSchema, checkinSchema } from '../validators/checkpoint.validator.js';
 
 export const getTeamCheckpoints = async (
   req: Request,
@@ -101,10 +101,13 @@ export const getTeamCheckpoints = async (
           _id: cp._id,
           code: cp.code,
           title: cp.title,
+          zoneName: cp.zoneName || '',
+          nameShardLetters: cp.nameShardLetters || '',
           orderIndex: cp.orderIndex,
           points: cp.points,
           type: cp.type,
           locationClue: cp.locationClue,
+          isStationCheckedIn: progress?.isStationCheckedIn || false,
           penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
           hintsUnlocked: progress?.hintsUnlocked || [],
         };
@@ -116,6 +119,7 @@ export const getTeamCheckpoints = async (
           _id: cp._id,
           code: cp.code,
           title: cp.title,
+          zoneName: cp.zoneName || '',
           orderIndex: cp.orderIndex,
           points: cp.points,
           type: cp.type,
@@ -128,17 +132,29 @@ export const getTeamCheckpoints = async (
         _id: cp._id,
         code: cp.code,
         title: cp.title,
+        zoneName: cp.zoneName || '',
+        nameShardLetters: cp.nameShardLetters || '',
         description: cp.description,
         locationClue: cp.locationClue,
         orderIndex: cp.orderIndex,
         points: cp.points,
         type: cp.type,
         status,
+        isStationCheckedIn: progress?.isStationCheckedIn || false,
         pointsAwarded: progress?.pointsAwarded || 0,
         penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
         unlockedAt: progress?.unlockedAt || null,
         completedAt: progress?.completedAt || null,
       };
+    });
+
+    // Collect unlocked name shards from completed stations
+    const nameShards: { stationOrder: number; letters: string }[] = [];
+    publishedCheckpoints.forEach((cp) => {
+      const progress = progressMap.get(cp._id.toString());
+      if (progress && progress.status === 'completed' && cp.nameShardLetters) {
+        nameShards.push({ stationOrder: cp.orderIndex, letters: cp.nameShardLetters });
+      }
     });
 
     res.status(200).json({
@@ -148,6 +164,7 @@ export const getTeamCheckpoints = async (
           totalCheckpoints: publishedCheckpoints.length,
           completedCheckpoints: completedCount,
           currentCheckpoint,
+          unlockedNameShards: nameShards,
           score: team?.score ?? 0,
         },
         checkpoints: formattedCheckpoints,
@@ -216,6 +233,8 @@ export const getTeamCheckpointDetails = async (
         checkpoint: {
           ...checkpoint.toJSON(),
           status: progress.status,
+          isStationCheckedIn: progress.isStationCheckedIn || false,
+          checkedInAt: progress.checkedInAt || null,
           pointsAwarded: progress.pointsAwarded || 0,
           penaltyPointsIncurred: progress.penaltyPointsIncurred || 0,
           hintsUnlocked: progress.hintsUnlocked || [],
@@ -489,3 +508,92 @@ export const unlockHint = async (
     next(error);
   }
 };
+
+export const checkinCheckpoint = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const teamId = new Types.ObjectId(req.session.user!.id);
+
+    const parseResult = checkinSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: parseResult.error.errors[0]?.message || 'Invalid QR check-in payload',
+        },
+      });
+      return;
+    }
+
+    const { qrPayload } = parseResult.data;
+
+    // Verify checkpoint exists and is published
+    const checkpoint = await Checkpoint.findOne({ _id: id, status: 'published' });
+    if (!checkpoint) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Checkpoint not found' },
+      });
+      return;
+    }
+
+    const progress = await TeamProgress.findOne({ teamId, checkpointId: id });
+    if (!progress || progress.status === 'locked') {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'CHECKPOINT_LOCKED',
+          message: 'Cannot check into a locked checkpoint. Clear previous stations first.',
+        },
+      });
+      return;
+    }
+
+    // Normalized matching: matches checkpoint code, qrToken, FLIGHT12X-[code], ZONE-[code], or _id
+    const cleanPayload = qrPayload.trim().toUpperCase();
+    const validCodes = [
+      checkpoint.code.toUpperCase(),
+      (checkpoint.qrToken || '').trim().toUpperCase(),
+      `FLIGHT12X-${checkpoint.code.toUpperCase()}`,
+      `ZONE-${checkpoint.code.toUpperCase()}`,
+      checkpoint._id.toString().toUpperCase(),
+    ].filter(Boolean);
+
+    const isMatch = validCodes.includes(cleanPayload);
+
+    if (!isMatch) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_STATION_QR',
+          message: `Station verification mismatch. The scanned QR does not match station ${checkpoint.code}.`,
+        },
+      });
+      return;
+    }
+
+    progress.isStationCheckedIn = true;
+    progress.checkedInAt = new Date();
+    await progress.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        verified: true,
+        checkpointId: checkpoint._id,
+        code: checkpoint.code,
+        title: checkpoint.title,
+        zoneName: checkpoint.zoneName || checkpoint.title,
+        message: `Boarding QR verified! Access granted to ${checkpoint.title}.`,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
