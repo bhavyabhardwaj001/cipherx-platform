@@ -17,6 +17,7 @@
     "start": "npm run start -w server",
     "bootstrap:admin": "npm run bootstrap:admin -w server --",
     "reset:admin": "npm run reset:admin -w server --",
+    "seed:flight12x": "npm run seed:flight12x -w server",
     "test": "npm run test -w server && npm run test -w client",
     "test:server": "npm run test -w server",
     "test:client": "npm run test -w client",

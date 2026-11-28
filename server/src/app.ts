@@ -21,6 +21,13 @@ export interface AppOptions {
 
 export function createApp(options?: AppOptions): Express {
   const app = express();
+  const isProd = env.NODE_ENV === 'production';
+
+  // Trust the single reverse proxy hop (e.g., Railway / Render) in production
+  // so req.secure, req.ip, and Secure session cookies work over HTTPS termination.
+  if (isProd) {
+    app.set('trust proxy', 1);
+  }
 
   // Secure HTTP headers with Helmet
   app.use(
@@ -51,7 +58,6 @@ export function createApp(options?: AppOptions): Express {
   app.use(express.urlencoded({ extended: true }));
 
   // Session management backed by MongoDB (or custom test store)
-  const isProd = env.NODE_ENV === 'production';
   const sessionStore =
     options?.sessionStore ||
     MongoStore.create({

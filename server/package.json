@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "bootstrap:admin": "tsx src/scripts/seedAdmin.ts",
     "reset:admin": "tsx src/scripts/resetAdmin.ts",
+    "seed:flight12x": "tsx src/scripts/seedFlight12X.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc --noEmit"
