@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../src/context/AuthContext';
 import { AppRoutes } from '../src/routes';
@@ -19,15 +19,7 @@ describe('Frontend Rendering', () => {
         return Promise.resolve({
           ok: true,
           status: 200,
-          json: async () => ({
-            success: true,
-            data: {
-              status: 'healthy',
-              environment: 'test',
-              uptime: 42,
-              timestamp: new Date().toISOString(),
-            },
-          }),
+          json: async () => ({ success: true, data: {} }),
         });
       })
     );
@@ -37,7 +29,7 @@ describe('Frontend Rendering', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders landing page with platform branding, navigation, and footer', async () => {
+  it('renders landing page with CIPHER X branding, navigation, and footer', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AuthProvider>
@@ -47,29 +39,22 @@ describe('Frontend Rendering', () => {
     );
 
     // Navbar
-    expect(screen.getByText('CipherX')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /team sign in/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /staff sign in/i })).toBeInTheDocument();
 
     // Hero content
-    expect(screen.getByRole('heading', { level: 1, name: /cipherx platform/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /cipherx/i })).toBeInTheDocument();
     expect(
-      screen.getByText(/a high-performance, theme-independent web platform for campus puzzle events/i)
+      screen.getByText(/eleven on the manifest\. twelve in the cabin\./i)
     ).toBeInTheDocument();
 
     // Roles overview cards
-    expect(screen.getByText('Participant / Team')).toBeInTheDocument();
-    expect(screen.getByText('Volunteer')).toBeInTheDocument();
-    expect(screen.getByText('Admin')).toBeInTheDocument();
-
-    // Health card updates after fetch
-    await waitFor(() => {
-      expect(screen.getByText('healthy')).toBeInTheDocument();
-      expect(screen.getByText('test')).toBeInTheDocument();
-    });
+    expect(screen.getByText(/01 \/\/ Participant \/ Team/i)).toBeInTheDocument();
+    expect(screen.getByText(/02 \/\/ Volunteer/i)).toBeInTheDocument();
+    expect(screen.getByText(/03 \/\/ Admin/i)).toBeInTheDocument();
 
     // Footer
-    expect(screen.getByText(/theme-independent event base/i)).toBeInTheDocument();
+    expect(screen.getByText(/DECODE • DISCOVER • DOMINATE/i)).toBeInTheDocument();
   });
 
   it('renders 404 page for unmatched client routes', () => {

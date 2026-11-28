@@ -11,6 +11,10 @@ import { QRScannerModal } from '../../components/QRScannerModal';
 import { AudioMorsePlayer } from '../../components/puzzles/AudioMorsePlayer';
 import { RotatingCipherWheel } from '../../components/puzzles/RotatingCipherWheel';
 import { CircuitBreakerPuzzle } from '../../components/puzzles/CircuitBreakerPuzzle';
+import { CodeDebuggerPuzzle } from '../../components/puzzles/CodeDebuggerPuzzle';
+import { ForensicPhotoPuzzle } from '../../components/puzzles/ForensicPhotoPuzzle';
+import { BinarySeatMatrixPuzzle } from '../../components/puzzles/BinarySeatMatrixPuzzle';
+import { SafetyCardModal } from '../../components/puzzles/SafetyCardModal';
 
 const THE_12TH_PASSENGER_NAME = 'SIDDHARTHRAO'.split('');
 
@@ -35,8 +39,9 @@ export const TeamDashboardPage: React.FC = () => {
   // Hint unlocking state per puzzleId
   const [unlockingHintKey, setUnlockingHintKey] = useState<string | null>(null);
 
-  // QR Scanner modal state
+  // QR Scanner & Safety Card modal state
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
+  const [isSafetyCardOpen, setIsSafetyCardOpen] = useState(false);
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Countdown to Touchdown (17:45:00 PM)
@@ -542,32 +547,56 @@ export const TeamDashboardPage: React.FC = () => {
                       const isSubmitting = submittingPuzzleId === puzzleId;
                       const feedback = submissionFeedback[puzzleId];
 
+                      const titleLower = puz.title.toLowerCase();
+                      const promptLower = puz.prompt.toLowerCase();
+
                       const isMorse =
-                        puz.title.toLowerCase().includes('morse') ||
-                        puz.prompt.toLowerCase().includes('morse') ||
-                        puz.title.toLowerCase().includes('radio');
+                        titleLower.includes('morse') ||
+                        promptLower.includes('morse') ||
+                        titleLower.includes('radio');
 
                       const isCipher =
-                        puz.title.toLowerCase().includes('caesar') ||
-                        puz.title.toLowerCase().includes('rot') ||
-                        puz.title.toLowerCase().includes('shift') ||
-                        puz.title.toLowerCase().includes('cipher') ||
-                        puz.prompt.toLowerCase().includes('shift');
+                        titleLower.includes('caesar') ||
+                        titleLower.includes('rot') ||
+                        titleLower.includes('shift') ||
+                        titleLower.includes('cipher') ||
+                        promptLower.includes('shift');
 
                       const isBlackout =
-                        puz.title.toLowerCase().includes('blackout') ||
-                        puz.title.toLowerCase().includes('circuit') ||
-                        puz.title.toLowerCase().includes('power') ||
-                        puz.prompt.toLowerCase().includes('voltage');
+                        titleLower.includes('blackout') ||
+                        titleLower.includes('circuit') ||
+                        titleLower.includes('power') ||
+                        promptLower.includes('voltage');
+
+                      const isDebug =
+                        titleLower.includes('debug') ||
+                        titleLower.includes('manifest') ||
+                        titleLower.includes('pen') ||
+                        promptLower.includes('script');
+
+                      const isPhoto =
+                        titleLower.includes('photo') ||
+                        titleLower.includes('forensic') ||
+                        promptLower.includes('exposure');
+
+                      const isBinary =
+                        titleLower.includes('binary') ||
+                        titleLower.includes('ring') ||
+                        titleLower.includes('seat matrix');
+
+                      const isSafety =
+                        titleLower.includes('12th passenger') ||
+                        titleLower.includes('safety card') ||
+                        titleLower.includes('identify');
 
                       return (
                         <div
                           key={puzzleId || idx}
-                          className="space-y-4 border border-slate-800 rounded-xl p-5 bg-slate-900/60"
+                          className="space-y-4 border border-emerald-500/25 rounded-xl p-5 bg-[#030a06]"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <span className="text-lg font-bold text-white">{puz.title}</span>
-                            <span className="text-xs px-2.5 py-1 rounded bg-slate-800 text-cyan-300 font-mono w-fit">
+                            <span className="text-xs px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 font-mono w-fit">
                               {puz.puzzleType === 'text_input'
                                 ? 'Decryption / Passcode'
                                 : puz.puzzleType === 'multiple_choice'
@@ -576,7 +605,7 @@ export const TeamDashboardPage: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                          <div className="p-4 rounded-lg bg-black border border-emerald-500/20 text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
                             {puz.prompt}
                           </div>
 
@@ -591,6 +620,28 @@ export const TeamDashboardPage: React.FC = () => {
                             <CircuitBreakerPuzzle
                               onSolutionReveal={(code) => handleAnswerChange(puzzleId, code)}
                             />
+                          )}
+                          {isDebug && <CodeDebuggerPuzzle />}
+                          {isPhoto && <ForensicPhotoPuzzle />}
+                          {isBinary && <BinarySeatMatrixPuzzle />}
+                          {isSafety && (
+                            <div className="p-4 rounded-xl bg-black border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div className="space-y-1">
+                                <span className="text-xs font-mono font-bold text-emerald-400 uppercase block">
+                                  FINAL EVIDENCE // SEAT 12 POCKET
+                                </span>
+                                <p className="text-xs text-slate-300 font-mono">
+                                  &ldquo;Nobody reads the safety card either.&rdquo; Inspect the fine print closely.
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setIsSafetyCardOpen(true)}
+                                className="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-black uppercase tracking-wider cursor-pointer shrink-0"
+                              >
+                                Inspect Safety Card
+                              </button>
+                            </div>
                           )}
 
                           {/* Multiple Choice Options */}
@@ -845,6 +896,12 @@ export const TeamDashboardPage: React.FC = () => {
         onScanSuccess={(payload) => void handleStationQRScan(payload)}
         expectedStationCode={currentCheckpoint?.code}
         expectedStationTitle={currentCheckpoint?.title}
+      />
+
+      {/* Flight 12X Safety Card Inspector Modal */}
+      <SafetyCardModal
+        isOpen={isSafetyCardOpen}
+        onClose={() => setIsSafetyCardOpen(false)}
       />
     </div>
   );

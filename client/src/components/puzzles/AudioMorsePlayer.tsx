@@ -1,213 +1,187 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 interface AudioMorsePlayerProps {
-  morseCode?: string; // e.g. "... --- ..." or text
+  morseCode?: string;
   title?: string;
 }
 
-const MORSE_MAP: Record<string, string> = {
-  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.',
-  G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..',
-  M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.',
-  S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-',
-  Y: '-.--', Z: '--..', '0': '-----', '1': '.----', '2': '..---',
-  '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
-  '8': '---..', '9': '----.', ' ': '/',
-};
+// Audio-only Morse for "LOCK" (.-.. --- -.-. -.-) — never printed as text on screen!
+const DEFAULT_MORSE = '.-.. --- -.-. -.-';
+
+const MORSE_CHART: { char: string; code: string }[] = [
+  { char: 'A', code: '.-' },   { char: 'B', code: '-...' }, { char: 'C', code: '-.-.' },
+  { char: 'D', code: '-..' },  { char: 'E', code: '.' },    { char: 'F', code: '..-.' },
+  { char: 'G', code: '--.' },  { char: 'H', code: '....' }, { char: 'I', code: '..' },
+  { char: 'J', code: '.---' }, { char: 'K', code: '-.-' },  { char: 'L', code: '.-..' },
+  { char: 'M', code: '--' },   { char: 'N', code: '-.' },   { char: 'O', code: '---' },
+  { char: 'P', code: '.--.' }, { char: 'Q', code: '--.-' }, { char: 'R', code: '.-.' },
+  { char: 'S', code: '...' },  { char: 'T', code: '-' },    { char: 'U', code: '..-' },
+  { char: 'V', code: '...-' }, { char: 'W', code: '.--' },  { char: 'X', code: '-..-' },
+  { char: 'Y', code: '-.--' }, { char: 'Z', code: '--..' },
+];
 
 export const AudioMorsePlayer: React.FC<AudioMorsePlayerProps> = ({
-  morseCode = '... .. -..', // Default SID in Morse
-  title = 'Cockpit Emergency Radio Transmission',
+  morseCode = DEFAULT_MORSE,
+  title = 'Flight 12X Emergency Cockpit Frequency',
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTone, setCurrentTone] = useState<'.' | '-' | null>(null);
-  const [speed, setSpeed] = useState<1 | 0.7>(1);
-  const [showChart, setShowChart] = useState(false);
+  const [speed, setSpeed] = useState<number>(1);
+  const [activeBeat, setActiveBeat] = useState<boolean>(false);
+  const [showChart, setShowChart] = useState<boolean>(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const isCancelledRef = useRef(false);
-
-  const getAudioContext = useCallback((): AudioContext => {
-    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioCtxRef.current = new AudioCtx();
-    }
-    if (audioCtxRef.current.state === 'suspended') {
-      void audioCtxRef.current.resume();
-    }
-    return audioCtxRef.current;
-  }, []);
-
-  const playTone = useCallback((durationMs: number): Promise<void> => {
-    return new Promise((resolve) => {
-      if (isCancelledRef.current) {
-        resolve();
-        return;
-      }
-
-      try {
-        const ctx = getAudioContext();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(750, ctx.currentTime);
-
-        // Smooth attack and release to avoid audio click
-        gain.gain.setValueAtTime(0, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.01);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + durationMs / 1000);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
-
-        setTimeout(() => {
-          resolve();
-        }, durationMs);
-      } catch {
-        resolve();
-      }
-    });
-  }, [getAudioContext]);
-
-  const pauseTone = useCallback((durationMs: number): Promise<void> => {
-    return new Promise((resolve) => {
-      setTimeout(resolve, durationMs);
-    });
-  }, []);
-
-  const playMorseSequence = useCallback(async () => {
-    if (isPlaying) {
-      isCancelledRef.current = true;
-      setIsPlaying(false);
-      setCurrentTone(null);
-      return;
-    }
-
-    isCancelledRef.current = false;
-    setIsPlaying(true);
-
-    const baseUnit = 110 / speed; // Dit duration
-
-    for (let i = 0; i < morseCode.length; i++) {
-      if (isCancelledRef.current) break;
-
-      const char = morseCode[i];
-
-      if (char === '.') {
-        setCurrentTone('.');
-        await playTone(baseUnit);
-        setCurrentTone(null);
-        await pauseTone(baseUnit);
-      } else if (char === '-') {
-        setCurrentTone('-');
-        await playTone(baseUnit * 3);
-        setCurrentTone(null);
-        await pauseTone(baseUnit);
-      } else if (char === ' ') {
-        await pauseTone(baseUnit * 3);
-      } else if (char === '/') {
-        await pauseTone(baseUnit * 7);
-      }
-    }
-
-    setIsPlaying(false);
-    setCurrentTone(null);
-  }, [isPlaying, morseCode, pauseTone, playTone, speed]);
+  const stopFlagRef = useRef<boolean>(false);
 
   useEffect(() => {
     return () => {
-      isCancelledRef.current = true;
+      stopFlagRef.current = true;
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close();
       }
     };
   }, []);
 
+  const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
+
+  const playBeep = async (ctx: AudioContext, durationMs: number) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(750, ctx.currentTime);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setActiveBeat(true);
+    await sleep(durationMs);
+    setActiveBeat(false);
+    osc.stop();
+  };
+
+  const handleTogglePlay = async () => {
+    if (isPlaying) {
+      stopFlagRef.current = true;
+      setIsPlaying(false);
+      setActiveBeat(false);
+      return;
+    }
+
+    stopFlagRef.current = false;
+    setIsPlaying(true);
+
+    try {
+      const AudioCtx =
+        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new AudioCtx();
+      }
+      if (audioCtxRef.current.state === 'suspended') {
+        await audioCtxRef.current.resume();
+      }
+
+      const unit = Math.round(130 / speed);
+      const tokens = morseCode.split(' ');
+
+      for (let t = 0; t < tokens.length; t++) {
+        if (stopFlagRef.current) break;
+        const token = tokens[t];
+        for (let c = 0; c < token.length; c++) {
+          if (stopFlagRef.current) break;
+          const sym = token[c];
+          if (sym === '.') {
+            await playBeep(audioCtxRef.current, unit);
+          } else if (sym === '-') {
+            await playBeep(audioCtxRef.current, unit * 3);
+          }
+          await sleep(unit);
+        }
+        await sleep(unit * 3);
+      }
+    } catch {
+      // AudioContext blocked fallback
+    } finally {
+      setIsPlaying(false);
+      setActiveBeat(false);
+    }
+  };
+
   return (
-    <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl p-5 space-y-4 shadow-lg shadow-emerald-950/30">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div className="flex items-center space-x-2">
-          <span className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`} />
-          <span className="font-mono text-xs uppercase tracking-widest text-emerald-400 font-bold">
-            {title}
+    <div className="bg-[#030a06] border border-emerald-500/35 rounded-xl p-5 space-y-4 shadow-lg select-none">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-500/20 pb-3">
+        <div>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">
+            ITEM #6 &bull; AUDIO-ONLY MORSE (ANTI-AI)
           </span>
+          <h4 className="text-sm font-bold text-white font-mono">{title}</h4>
         </div>
-        <span className="text-xs font-mono text-slate-500">FREQ: 750 Hz</span>
+        <span className="px-2.5 py-1 rounded bg-black border border-emerald-500/30 text-emerald-300 font-mono text-xs">
+          121.5 MHz &bull; 4 LETTERS
+        </span>
       </div>
 
-      {/* Visual Audio Waveform & Tone Indicator */}
-      <div className="h-20 bg-slate-900/90 rounded-xl border border-slate-800 flex items-center justify-center relative overflow-hidden px-4">
-        <div className="flex items-end justify-center space-x-1.5 h-12 w-full">
-          {[40, 70, 30, 90, 60, 100, 50, 80, 45, 95, 35, 75, 55, 85, 30, 65].map((height, idx) => (
+      {/* Oscilloscope / Signal Lamp */}
+      <div className="h-20 bg-black border border-emerald-500/25 rounded-xl flex items-center justify-center space-x-2 px-4">
+        {Array.from({ length: 16 }).map((_, idx) => {
+          const height = activeBeat
+            ? `${40 + ((idx * 19) % 55)}%`
+            : isPlaying
+            ? '18%'
+            : '10%';
+          return (
             <div
               key={idx}
-              className={`w-1.5 rounded-full transition-all duration-100 ${
-                isPlaying
-                  ? currentTone === '-'
-                    ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
-                    : currentTone === '.'
-                    ? 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]'
-                    : 'bg-emerald-950'
-                  : 'bg-slate-800'
+              className={`w-2 rounded-full transition-all duration-75 ${
+                activeBeat
+                  ? 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]'
+                  : 'bg-emerald-950'
               }`}
-              style={{
-                height: isPlaying ? `${height}%` : '15%',
-              }}
+              style={{ height }}
             />
-          ))}
-        </div>
-
-        {isPlaying && (
-          <div className="absolute top-2 right-3 font-mono text-xs font-bold text-emerald-400 bg-slate-950/80 px-2 py-0.5 rounded border border-emerald-500/40">
-            TRANSMITTING: {currentTone === '.' ? 'DIT (•)' : currentTone === '-' ? 'DAH (—)' : 'SPACE'}
-          </div>
-        )}
+          );
+        })}
       </div>
 
-      {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      {/* Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
           <button
             type="button"
-            onClick={() => void playMorseSequence()}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition flex items-center space-x-2 cursor-pointer ${
+            onClick={() => void handleTogglePlay()}
+            className={`px-5 py-2.5 rounded-lg font-mono text-xs font-black uppercase tracking-wider transition cursor-pointer ${
               isPlaying
-                ? 'bg-red-950 hover:bg-red-900 text-red-300 border border-red-800'
-                : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950'
+                ? 'bg-red-600 hover:bg-red-500 text-white'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-[0_0_14px_rgba(34,197,94,0.4)]'
             }`}
           >
-            <span>{isPlaying ? '■ STOP TRANSMISSION' : '▶ PLAY AUDIO TRANSMISSION'}</span>
+            {isPlaying ? 'Stop Audio' : 'Play Transmission'}
           </button>
 
           <button
             type="button"
-            onClick={() => setSpeed(speed === 1 ? 0.7 : 1)}
-            className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs font-mono text-slate-300 transition cursor-pointer"
+            onClick={() => setSpeed((s) => (s === 1 ? 0.7 : 1))}
+            className="px-3 py-2.5 rounded-lg bg-black border border-emerald-500/30 text-emerald-300 font-mono text-xs hover:border-emerald-400 transition cursor-pointer"
           >
-            SPEED: {speed === 1 ? '1.0x' : '0.7x (SLOW)'}
+            Speed: {speed === 1 ? 'Normal' : 'Slow (0.7x)'}
           </button>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowChart(!showChart)}
-          className="text-xs font-mono text-emerald-400 hover:underline cursor-pointer"
+          onClick={() => setShowChart((v) => !v)}
+          className="px-3 py-2 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 font-mono text-xs hover:text-white transition cursor-pointer"
         >
-          {showChart ? 'Hide Morse Chart ▲' : 'Show Morse Chart ▼'}
+          {showChart ? 'Hide Morse Guide' : 'Show Morse Guide'}
         </button>
       </div>
 
-      {/* Optional Morse Code Reference Chart */}
       {showChart && (
-        <div className="pt-3 border-t border-slate-800 grid grid-cols-4 sm:grid-cols-6 gap-2 text-[11px] font-mono text-slate-400 bg-slate-900/50 p-3 rounded-xl">
-          {Object.entries(MORSE_MAP).map(([letter, code]) => (
-            <div key={letter} className="flex justify-between px-1.5 py-0.5 rounded bg-slate-950">
-              <span className="text-white font-bold">{letter}</span>
-              <span className="text-emerald-400 font-bold">{code}</span>
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 p-3 rounded-lg bg-black border border-emerald-500/20 font-mono text-xs">
+          {MORSE_CHART.map((m) => (
+            <div key={m.char} className="flex items-center justify-between px-2 py-1 rounded bg-[#030a06] border border-emerald-500/15">
+              <span className="font-bold text-white">{m.char}</span>
+              <span className="text-emerald-400">{m.code}</span>
             </div>
           ))}
         </div>

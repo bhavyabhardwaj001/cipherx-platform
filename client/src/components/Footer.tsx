@@ -2,11 +2,13 @@ import React from 'react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950 py-8 text-center text-sm text-slate-500">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
-        <p>CipherX Event Platform &bull; Theme-Independent Event Base</p>
-        <p className="text-xs text-slate-600">
-          High-Performance Event Platform &bull; Built for Campus Competitions
+    <footer className="border-t border-emerald-500/20 bg-[#020503] py-6 text-center text-xs font-mono text-emerald-500/60">
+      <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p className="tracking-wider uppercase">
+          DECODE &bull; DISCOVER &bull; DOMINATE &mdash; CIPHER X: FLIGHT 12X
+        </p>
+        <p className="text-emerald-100/40">
+          Organised by UX Club, VIT Bhopal University &bull; samVITya 2026
         </p>
       </div>
     </footer>

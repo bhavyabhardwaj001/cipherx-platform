@@ -1,62 +1,74 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const location = useLocation();
 
-  const getDashboardPath = (): string => {
+  const isActive = (path: string) =>
+    location.pathname === path ? 'text-emerald-400 font-semibold' : 'text-emerald-100/70 hover:text-emerald-300';
+
+  const getDashboardPath = () => {
     if (!user) return '/';
     if (user.role === 'team') return '/team/dashboard';
-    if (user.role === 'admin') return '/admin/dashboard';
-    return '/volunteer/dashboard';
+    if (user.role === 'volunteer') return '/volunteer/dashboard';
+    return '/admin/dashboard';
   };
 
   return (
-    <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <header className="sticky top-0 z-50 border-b border-emerald-500/25 bg-[#020503]/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center space-x-3 text-white font-bold text-xl tracking-tight hover:opacity-90 transition">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-mono text-sm font-semibold">
+        {/* Brand */}
+        <Link to="/" className="flex items-center space-x-3 group">
+          <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/60 flex items-center justify-center font-mono font-black text-emerald-400 text-sm shadow-[0_0_12px_rgba(34,197,94,0.3)] group-hover:shadow-[0_0_18px_rgba(34,197,94,0.5)] transition">
             CX
-          </span>
-          <span>CipherX</span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-black tracking-widest text-white font-mono leading-none">
+              CIPHER<span className="text-emerald-400">X</span>
+            </span>
+            <span className="text-[10px] font-mono tracking-widest text-emerald-500/80 uppercase">
+              Flight 12X &bull; UX Club
+            </span>
+          </div>
         </Link>
 
-        <nav className="flex items-center space-x-4 sm:space-x-6 text-sm font-medium text-slate-300">
-          <Link to="/" className="hover:text-white transition">
+        {/* Navigation Links */}
+        <nav className="flex items-center space-x-3 sm:space-x-5 text-sm font-mono">
+          <Link to="/" className={`transition hidden sm:inline-block ${isActive('/')}`}>
             Home
           </Link>
 
-          {user ? (
+          {!user ? (
             <>
-              <Link to={getDashboardPath()} className="text-indigo-400 hover:text-indigo-300 transition">
-                Dashboard
-              </Link>
-              <div className="hidden sm:flex items-center space-x-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs">
-                <span className="font-mono uppercase text-indigo-400 font-semibold">[{user.role}]</span>
-                <span className="text-slate-300">{user.name}</span>
-              </div>
-              <button
-                onClick={() => void logout()}
-                className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <div className="flex items-center space-x-3">
               <Link
                 to="/login/team"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition"
+                className="px-3.5 py-2 rounded-lg border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 hover:text-white transition text-xs sm:text-sm font-bold tracking-wide"
               >
                 Team Sign In
               </Link>
               <Link
                 to="/login/staff"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm"
+                className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold transition text-xs sm:text-sm shadow-[0_0_14px_rgba(34,197,94,0.4)]"
               >
                 Staff Sign In
               </Link>
+            </>
+          ) : (
+            <div className="flex items-center space-x-3">
+              <Link
+                to={getDashboardPath()}
+                className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 hover:text-white text-xs sm:text-sm font-medium transition"
+              >
+                Terminal
+              </Link>
+              <button
+                onClick={() => void logout()}
+                className="px-3 py-1.5 rounded-lg border border-emerald-500/20 bg-black hover:border-red-500/50 hover:text-red-400 text-emerald-100/70 text-xs sm:text-sm transition cursor-pointer"
+              >
+                Logout
+              </button>
             </div>
           )}
         </nav>

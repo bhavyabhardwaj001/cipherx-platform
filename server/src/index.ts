@@ -11,8 +11,8 @@ async function startServer(): Promise<void> {
     console.log('[CipherX Server] Connecting to database...');
     await connectDatabase();
 
-    server = app.listen(env.PORT, () => {
-      console.log(`[CipherX Server] Running in ${env.NODE_ENV} mode on http://localhost:${env.PORT}`);
+    server = app.listen(env.PORT, '0.0.0.0', () => {
+      console.log(`[CipherX Server] Running in ${env.NODE_ENV} mode on http://0.0.0.0:${env.PORT}`);
       console.log(`[CipherX Server] Health check available at http://localhost:${env.PORT}/api/v1/health`);
       console.log(`[CipherX Server] Readiness check available at http://localhost:${env.PORT}/api/v1/health/ready`);
     });
