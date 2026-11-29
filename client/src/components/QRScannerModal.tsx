@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
 
 interface QRScannerModalProps {
   isOpen: boolean;
@@ -21,92 +21,119 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
   const [isScanning, setIsScanning] = useState(false);
   const [showManualInput, setShowManualInput] = useState(false);
 
-  const scannerRef = useRef<Html5Qrcode | null>(null);
-  const isRunningRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
   const onScanSuccessRef = useRef(onScanSuccess);
 
   useEffect(() => {
     onScanSuccessRef.current = onScanSuccess;
   }, [onScanSuccess]);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  const stopCamera = useCallback(() => {
+    if (scanTimerRef.current !== null) {
+      window.clearInterval(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsScanning(false);
+  }, []);
 
-    let mounted = true;
-    const scannerId = 'cipherx-qr-reader';
+  const startCamera = useCallback(async () => {
+    stopCamera();
+    setScannerError(null);
 
-    const stopCamera = async () => {
-      if (scannerRef.current && isRunningRef.current) {
-        try {
-          await scannerRef.current.stop();
-          scannerRef.current.clear();
-        } catch {
-          // Ignore cleanup errors
-        } finally {
-          isRunningRef.current = false;
-        }
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setScannerError('Camera API unavailable. Open over HTTPS or enter the zone code manually.');
+      setShowManualInput(true);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+
+      streamRef.current = stream;
+
+      const video = videoRef.current;
+      if (!video) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
       }
-    };
 
-    const startCamera = async () => {
-      try {
-        setScannerError(null);
-        setIsScanning(true);
+      video.srcObject = stream;
+      video.setAttribute('playsinline', 'true');
+      await video.play();
+      setIsScanning(true);
 
-        const html5QrCode = new Html5Qrcode(scannerId);
-        scannerRef.current = html5QrCode;
+      // Scan video frames every 150ms using jsQR
+      scanTimerRef.current = window.setInterval(() => {
+        const v = videoRef.current;
+        const canvas = canvasRef.current;
+        if (!v || !canvas || v.readyState !== v.HAVE_ENOUGH_DATA) return;
 
-        await html5QrCode.start(
-          { facingMode: 'environment' },
-          { fps: 10 },
-          (decodedText) => {
-            if (!mounted) return;
-            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-              try {
-                navigator.vibrate([40, 60, 40]);
-              } catch {
-                // Ignore vibration errors
-              }
+        const w = v.videoWidth;
+        const h = v.videoHeight;
+        if (!w || !h) return;
+
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+
+        ctx.drawImage(v, 0, 0, w, h);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'attemptBoth',
+        });
+
+        if (code && code.data) {
+          if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+            try {
+              navigator.vibrate([40, 60, 40]);
+            } catch {
+              // Ignore vibration errors
             }
-            void stopCamera().then(() => {
-              onScanSuccessRef.current(decodedText);
-            });
-          },
-          () => {
-            // Silent per-frame miss
           }
-        );
-
-        if (mounted) {
-          isRunningRef.current = true;
-        } else {
-          await stopCamera();
+          stopCamera();
+          onScanSuccessRef.current(code.data);
         }
-      } catch (err: unknown) {
-        if (mounted) {
-          setIsScanning(false);
-          const msg =
-            err instanceof Error ? err.message : 'Camera access blocked or unavailable.';
-          setScannerError(msg);
-          setShowManualInput(true);
-        }
-      }
-    };
+      }, 150);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Camera permission denied or unavailable.';
+      setScannerError(msg);
+      setShowManualInput(true);
+    }
+  }, [stopCamera]);
 
-    const timer = setTimeout(() => {
-      void startCamera();
-    }, 150);
+  useEffect(() => {
+    if (!isOpen) {
+      stopCamera();
+      return;
+    }
 
+    void startCamera();
     return () => {
-      mounted = false;
-      clearTimeout(timer);
-      void stopCamera();
+      stopCamera();
     };
-  }, [isOpen]);
+  }, [isOpen, startCamera, stopCamera]);
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualCode.trim()) return;
+    stopCamera();
     onScanSuccessRef.current(manualCode.trim());
   };
 
@@ -124,7 +151,10 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
             </span>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => {
+              stopCamera();
+              onClose();
+            }}
             type="button"
             className="px-2 py-1 text-xs font-mono text-slate-400 hover:text-white border border-slate-800 hover:border-slate-600 rounded cursor-pointer"
           >
@@ -138,7 +168,17 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
         </div>
 
         {/* Camera Viewport */}
-        <div className="relative w-full bg-black min-h-[290px] flex items-center justify-center overflow-hidden">
+        <div className="relative w-full h-[300px] bg-black flex items-center justify-center overflow-hidden">
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            autoPlay
+            className="w-full h-full object-cover"
+          />
+          <canvas ref={canvasRef} className="hidden" />
+
+          {/* Target Reticle */}
           <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
             <div className="relative w-56 h-56 border border-[#00ff66]/35">
               <div className="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-2 border-l-2 border-[#00ff66]" />
@@ -151,14 +191,19 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
             </div>
           </div>
 
-          <div id="cipherx-qr-reader" className="w-full" />
-
           {scannerError && (
-            <div className="absolute inset-0 z-20 bg-black/95 flex flex-col items-center justify-center p-6 text-center space-y-2">
+            <div className="absolute inset-0 z-20 bg-black/95 flex flex-col items-center justify-center p-6 text-center space-y-3">
               <p className="font-mono text-xs font-bold text-amber-400 uppercase">
-                Camera Feed Unavailable
+                Camera Permission Required
               </p>
               <p className="text-xs text-slate-400 max-w-xs">{scannerError}</p>
+              <button
+                type="button"
+                onClick={() => void startCamera()}
+                className="px-4 py-2 rounded-sm bg-[#00ff66] hover:bg-emerald-400 text-black font-mono text-xs font-black uppercase cursor-pointer"
+              >
+                Enable Camera
+              </button>
             </div>
           )}
         </div>
