@@ -8,6 +8,7 @@ import type {
   CheckinResponse,
 } from '../../types/gameplay';
 import { QRScannerModal } from '../../components/QRScannerModal';
+import { FlightCountdown } from '../../components/FlightCountdown';
 import { AudioMorsePlayer } from '../../components/puzzles/AudioMorsePlayer';
 import { RotatingCipherWheel } from '../../components/puzzles/RotatingCipherWheel';
 import { CircuitBreakerPuzzle } from '../../components/puzzles/CircuitBreakerPuzzle';
@@ -43,38 +44,6 @@ export const TeamDashboardPage: React.FC = () => {
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
   const [isSafetyCardOpen, setIsSafetyCardOpen] = useState(false);
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Countdown to Touchdown (17:45:00 PM)
-  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number }>({
-    hours: 1,
-    minutes: 45,
-    seconds: 0,
-  });
-
-  useEffect(() => {
-    const calculateTimeRemaining = () => {
-      const now = new Date();
-      const target = new Date();
-      target.setHours(17, 45, 0, 0);
-
-      const diff = target.getTime() - now.getTime();
-      if (diff <= 0) {
-        return { hours: 0, minutes: 0, seconds: 0 };
-      }
-
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-      return { hours, minutes, seconds };
-    };
-
-    setTimeLeft(calculateTimeRemaining());
-    const interval = setInterval(() => {
-      setTimeLeft(calculateTimeRemaining());
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const fetchCheckpoints = useCallback(async () => {
     try {
@@ -306,10 +275,7 @@ export const TeamDashboardPage: React.FC = () => {
             <span className="text-[10px] font-mono uppercase text-slate-400 block tracking-widest">
               TIME TO TOUCHDOWN
             </span>
-            <span className="text-base font-black font-mono text-amber-400 tabular-nums">
-              {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:
-              {String(timeLeft.seconds).padStart(2, '0')}
-            </span>
+            <FlightCountdown />
           </div>
 
           <div className="px-3.5 py-2 rounded-sm bg-black border border-[#00ff66]/40 text-center">

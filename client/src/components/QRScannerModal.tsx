@@ -9,7 +9,7 @@ interface QRScannerModalProps {
   expectedStationCode?: string;
 }
 
-export const QRScannerModal: React.FC<QRScannerModalProps> = ({
+export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
   isOpen,
   onClose,
   onScanSuccess,
@@ -25,7 +25,6 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   const isRunningRef = useRef(false);
   const onScanSuccessRef = useRef(onScanSuccess);
 
-  // Keep latest callback in ref so timer re-renders in parent NEVER restart the camera
   useEffect(() => {
     onScanSuccessRef.current = onScanSuccess;
   }, [onScanSuccess]);
@@ -59,10 +58,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
 
         await html5QrCode.start(
           { facingMode: 'environment' },
-          {
-            fps: 10,
-            qrbox: { width: 240, height: 240 },
-          },
+          { fps: 10 },
           (decodedText) => {
             if (!mounted) return;
             if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -117,7 +113,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95">
       <div className="relative w-full max-w-md bg-[#040906] border border-[#00ff66]/50 rounded-md overflow-hidden flex flex-col">
         {/* Top Bar */}
         <div className="bg-black border-b border-[#00ff66]/25 px-4 py-3 flex items-center justify-between">
@@ -144,18 +140,18 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
         {/* Camera Viewport */}
         <div className="relative w-full bg-black min-h-[290px] flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
-            <div className="relative w-60 h-60 border border-[#00ff66]/30">
+            <div className="relative w-56 h-56 border border-[#00ff66]/35">
               <div className="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-2 border-l-2 border-[#00ff66]" />
               <div className="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-2 border-r-2 border-[#00ff66]" />
               <div className="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-2 border-l-2 border-[#00ff66]" />
               <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-2 border-r-2 border-[#00ff66]" />
               {isScanning && !scannerError && (
-                <div className="absolute inset-x-0 h-0.5 bg-[#00ff66] shadow-[0_0_8px_#00ff66] animate-scan" />
+                <div className="absolute inset-x-0 h-0.5 bg-[#00ff66] animate-scan" />
               )}
             </div>
           </div>
 
-          <div id="cipherx-qr-reader" className="w-full h-full [&>video]:object-cover" />
+          <div id="cipherx-qr-reader" className="w-full" />
 
           {scannerError && (
             <div className="absolute inset-0 z-20 bg-black/95 flex flex-col items-center justify-center p-6 text-center space-y-2">
@@ -203,4 +199,4 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
       </div>
     </div>
   );
-};
+});
