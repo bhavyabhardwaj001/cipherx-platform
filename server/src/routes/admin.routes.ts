@@ -6,6 +6,7 @@ import {
   listStaff,
   createStaff,
   updateStaff,
+  getLeaderboard,
 } from '../controllers/admin.controller.js';
 import {
   listCheckpoints,
@@ -28,6 +29,7 @@ adminRouter.use(requireAuth, requireAdmin);
 adminRouter.get('/teams', listTeams);
 adminRouter.post('/teams', createTeam);
 adminRouter.patch('/teams/:id', updateTeam);
+adminRouter.get('/leaderboard', getLeaderboard);
 
 // Staff management
 adminRouter.get('/staff', listStaff);

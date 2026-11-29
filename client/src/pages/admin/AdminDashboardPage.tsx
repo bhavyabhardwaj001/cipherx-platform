@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import type { Checkpoint } from '../../types/gameplay';
+import { AdminLeaderboardTab } from '../../components/admin/AdminLeaderboardTab';
+import { AdminQRPostersTab } from '../../components/admin/AdminQRPostersTab';
 
 interface TeamItem {
   _id: string;
@@ -22,7 +24,7 @@ interface StaffItem {
 export const AdminDashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'teams' | 'staff' | 'checkpoints'>('teams');
+  const [activeTab, setActiveTab] = useState<'teams' | 'staff' | 'checkpoints' | 'leaderboard' | 'qr-posters'>('teams');
 
   // Teams state
   const [teams, setTeams] = useState<TeamItem[]>([]);
@@ -409,7 +411,7 @@ export const AdminDashboardPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex space-x-2 border-b border-slate-800">
+      <div className="flex flex-wrap gap-2 border-b border-slate-800 print:hidden">
         <button
           onClick={() => setActiveTab('teams')}
           className={`pb-3 px-4 text-sm font-semibold border-b-2 transition cursor-pointer ${
@@ -439,6 +441,26 @@ export const AdminDashboardPage: React.FC = () => {
           }`}
         >
           Checkpoints & Puzzles ({checkpoints.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('leaderboard')}
+          className={`pb-3 px-4 text-sm font-semibold border-b-2 transition cursor-pointer ${
+            activeTab === 'leaderboard'
+              ? 'border-emerald-400 text-white'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Leaderboard
+        </button>
+        <button
+          onClick={() => setActiveTab('qr-posters')}
+          className={`pb-3 px-4 text-sm font-semibold border-b-2 transition cursor-pointer ${
+            activeTab === 'qr-posters'
+              ? 'border-emerald-400 text-white'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          QR Posters
         </button>
       </div>
 
@@ -1011,6 +1033,12 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </div>
       )}
+
+      {/* LEADERBOARD TAB */}
+      {activeTab === 'leaderboard' && <AdminLeaderboardTab />}
+
+      {/* PRINTABLE QR POSTERS TAB */}
+      {activeTab === 'qr-posters' && <AdminQRPostersTab checkpoints={checkpoints} />}
     </div>
   );
 };

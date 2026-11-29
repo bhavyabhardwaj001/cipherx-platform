@@ -347,20 +347,25 @@ export const submitCheckpointAnswer = async (
     });
 
     if (!isCorrect) {
+      progress.penaltyPointsIncurred = (progress.penaltyPointsIncurred || 0) + 1;
       await progress.save();
       res.status(400).json({
         success: false,
         error: {
           code: 'INCORRECT_ANSWER',
-          message: 'Incorrect answer. Check your clues and try again!',
+          message: 'Incorrect answer (-1 pt penalty). Check your clues and try again!',
         },
       });
       return;
     }
 
-    // Calculate net points awarded
+    // Calculate net points awarded (-1 pt wrong attempt, -10/hint, +20 speed bonus if <= 10 mins from check-in)
     const penalty = progress.penaltyPointsIncurred || 0;
-    const netPoints = Math.max(0, checkpoint.points - penalty);
+    const speedBonus =
+      progress.checkedInAt && Date.now() - new Date(progress.checkedInAt).getTime() <= 10 * 60 * 1000
+        ? 20
+        : 0;
+    const netPoints = Math.max(0, checkpoint.points - penalty + speedBonus);
 
     progress.status = 'completed';
     progress.completedAt = new Date();

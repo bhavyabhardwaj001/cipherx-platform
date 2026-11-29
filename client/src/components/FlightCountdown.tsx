@@ -1,11 +1,27 @@
 import React, { useEffect, useState } from 'react';
 
-const calculateTimeRemaining = () => {
-  const now = new Date();
-  const target = new Date();
-  target.setHours(17, 45, 0, 0);
+const EVENT_DURATION_MS = 90 * 60 * 1000; // 90 minutes
+const STORAGE_KEY = 'cipherx_flight12x_end_ts';
 
-  const diff = target.getTime() - now.getTime();
+const getTargetTimestamp = (): number => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = Number(saved);
+      if (!Number.isNaN(parsed) && parsed > Date.now() - EVENT_DURATION_MS) {
+        return parsed;
+      }
+    }
+    const target = Date.now() + EVENT_DURATION_MS;
+    localStorage.setItem(STORAGE_KEY, String(target));
+    return target;
+  } catch {
+    return Date.now() + EVENT_DURATION_MS;
+  }
+};
+
+const calculateTimeRemaining = (targetMs: number) => {
+  const diff = targetMs - Date.now();
   if (diff <= 0) {
     return { hours: 0, minutes: 0, seconds: 0 };
   }
@@ -18,14 +34,15 @@ const calculateTimeRemaining = () => {
 };
 
 export const FlightCountdown: React.FC = () => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeRemaining);
+  const [targetMs] = useState<number>(getTargetTimestamp);
+  const [timeLeft, setTimeLeft] = useState(() => calculateTimeRemaining(targetMs));
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTimeLeft(calculateTimeRemaining());
+      setTimeLeft(calculateTimeRemaining(targetMs));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [targetMs]);
 
   return (
     <span className="text-base font-black font-mono text-amber-400 tabular-nums">

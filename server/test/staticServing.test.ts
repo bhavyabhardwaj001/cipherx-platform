@@ -9,7 +9,7 @@ describe('Production Frontend-Backend Integration', () => {
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/text\/html/);
     expect(response.text).toContain('<!doctype html>');
-    expect(response.text).toContain('CipherX Platform');
+    expect(response.text).toContain('CIPHER X // Flight 12X');
   });
 
   it('serves client index.html for unknown non-API routes (SPA fallback)', async () => {

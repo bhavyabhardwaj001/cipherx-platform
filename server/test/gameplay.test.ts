@@ -240,8 +240,8 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
       expect(response.body.error.code).toBe('CHECKPOINT_LOCKED');
     });
 
-    it('accepts correct answer (case-insensitive & trimmed) and applies hint penalty', async () => {
-      // Base points: 100, Penalty: 15 -> Net: 85
+    it('accepts correct answer (case-insensitive & trimmed) and applies hint, wrong-attempt, and speed bonus', async () => {
+      // Base points: 100, Hint Penalty: -15, Wrong Attempt: -1, Speed Bonus (<=10m): +20 -> Net: 104
       const response = await teamAgent
         .post(`/api/v1/team/checkpoints/${cp1Id}/submit`)
         .send({ puzzleId: cp1PuzzleId, answer: '   vitb   ' });
@@ -249,7 +249,7 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(response.body.data.correct).toBe(true);
-      expect(response.body.data.pointsAwarded).toBe(85);
+      expect(response.body.data.pointsAwarded).toBe(104);
       expect(response.body.data.isEventComplete).toBe(false);
       expect(response.body.data.nextCheckpoint).toBeDefined();
       expect(response.body.data.nextCheckpoint.code).toBe('GP-STATION-2');
@@ -257,7 +257,7 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
 
     it('verifies Team total score is updated in database', async () => {
       const team = await Team.findOne({ teamCode });
-      expect(team?.score).toBe(85);
+      expect(team?.score).toBe(104);
     });
 
     it('prevents submitting answers to already completed checkpoints with 400 ALREADY_COMPLETED', async () => {
@@ -273,7 +273,7 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
       const response = await teamAgent.get('/api/v1/team/checkpoints');
       expect(response.status).toBe(200);
       expect(response.body.data.summary.completedCheckpoints).toBe(1);
-      expect(response.body.data.summary.score).toBe(85);
+      expect(response.body.data.summary.score).toBe(104);
       expect(response.body.data.summary.currentCheckpoint.code).toBe('GP-STATION-2');
     });
 
@@ -289,9 +289,9 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
       expect(response.body.data.isEventComplete).toBe(true);
       expect(response.body.data.nextCheckpoint).toBeNull();
 
-      // Final score: 85 + 150 = 235
+      // Final score: 104 + 150 = 254
       const updatedTeam = await Team.findOne({ teamCode });
-      expect(updatedTeam?.score).toBe(235);
+      expect(updatedTeam?.score).toBe(254);
     });
   });
 });

@@ -105,7 +105,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
             }
           }
           stopCamera();
-          onScanSuccessRef.current(code.data);
+          onScanSuccessRef.current(extractQrCode(code.data));
         }
       }, 150);
     } catch (err: unknown) {
@@ -130,11 +130,25 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = React.memo(({
     };
   }, [isOpen, startCamera, stopCamera]);
 
+  const extractQrCode = (raw: string): string => {
+    const trimmed = raw.trim();
+    try {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        const parsed = new URL(trimmed);
+        const param = parsed.searchParams.get('code');
+        if (param) return param.trim();
+      }
+    } catch {
+      // Fallback to raw payload
+    }
+    return trimmed;
+  };
+
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualCode.trim()) return;
     stopCamera();
-    onScanSuccessRef.current(manualCode.trim());
+    onScanSuccessRef.current(extractQrCode(manualCode));
   };
 
   if (!isOpen) return null;

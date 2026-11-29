@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
-import { Team, StaffUser } from '../models/index.js';
+import { Team, StaffUser, TeamProgress, Checkpoint } from '../models/index.js';
 import {
   createTeamSchema,
   updateTeamSchema,
@@ -332,6 +332,62 @@ export async function updateStaff(req: Request, res: Response, next: NextFunctio
       data: {
         staff: staff.toJSON(),
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// --- LIVE LEADERBOARD ---
+
+export async function getLeaderboard(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const [teams, totalPublished, progressList, checkpoints] = await Promise.all([
+      Team.find({ status: 'active' }).select('teamCode teamName score').lean(),
+      Checkpoint.countDocuments({ status: 'published' }),
+      TeamProgress.find().select('teamId checkpointId status completedAt').lean(),
+      Checkpoint.find({ status: 'published' }).select('code title').lean(),
+    ]);
+
+    const cpTitleMap = new Map(checkpoints.map((c) => [c._id.toString(), c.title]));
+
+    const entries = teams.map((team) => {
+      const teamProg = progressList.filter((p) => p.teamId.toString() === team._id.toString());
+      const completed = teamProg.filter((p) => p.status === 'completed');
+      const unlocked = teamProg.find((p) => p.status === 'unlocked');
+
+      const lastCompletedAt = completed.reduce<Date | null>((latest, p) => {
+        if (!p.completedAt) return latest;
+        const d = new Date(p.completedAt);
+        return !latest || d > latest ? d : latest;
+      }, null);
+
+      return {
+        _id: team._id,
+        teamCode: team.teamCode,
+        teamName: team.teamName,
+        score: team.score || 0,
+        completedCount: completed.length,
+        totalCount: totalPublished,
+        currentZone: unlocked ? cpTitleMap.get(unlocked.checkpointId.toString()) || 'Active' : completed.length >= totalPublished && totalPublished > 0 ? 'Finished' : 'Not Started',
+        lastCompletedAt,
+      };
+    });
+
+    // Highest score first; tie-breaker = earliest last completion time
+    entries.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.lastCompletedAt && b.lastCompletedAt) {
+        return a.lastCompletedAt.getTime() - b.lastCompletedAt.getTime();
+      }
+      if (a.lastCompletedAt) return -1;
+      if (b.lastCompletedAt) return 1;
+      return a.teamCode.localeCompare(b.teamCode);
+    });
+
+    res.status(200).json({
+      success: true,
+      data: { leaderboard: entries },
     });
   } catch (error) {
     next(error);
