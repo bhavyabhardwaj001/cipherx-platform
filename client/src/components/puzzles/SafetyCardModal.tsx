@@ -41,11 +41,11 @@ export const SafetyCardModal: React.FC<SafetyCardModalProps> = ({ isOpen, onClos
           </div>
         </div>
 
-        {/* Zoomable Safety Card */}
-        <div className="p-6 overflow-auto flex-1 bg-[#020503]">
+        {/* Zoomable Safety Card (Mobile-safe scrollable container) */}
+        <div className="p-4 sm:p-6 overflow-auto flex-1 bg-[#070a09]">
           <div
-            className="mx-auto bg-slate-100 text-slate-900 rounded-xl p-6 border-4 border-emerald-600 shadow-2xl transition-transform duration-300 origin-bottom"
-            style={{ transform: `scale(${zoom})`, maxWidth: '460px' }}
+            className="mx-auto bg-slate-100 text-slate-900 rounded-lg p-4 sm:p-6 border-4 border-emerald-600 shadow-2xl transition-all duration-300"
+            style={{ width: `${Math.max(100, zoom * 100)}%`, maxWidth: `${460 * zoom}px` }}
           >
             <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
               <span className="font-black text-lg tracking-tight">CHARTER AIRWAYS // 12X</span>

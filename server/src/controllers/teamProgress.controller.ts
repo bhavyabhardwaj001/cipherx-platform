@@ -84,13 +84,21 @@ export const getTeamCheckpoints = async (
       progressRecords.map((p) => [p.checkpointId.toString(), p])
     );
 
+    // Sort checkpoints by team-specific routeOrder if assigned, otherwise global orderIndex
+    const orderedCheckpoints = [...publishedCheckpoints].sort((a, b) => {
+      const orderA = progressMap.get(a._id.toString())?.routeOrder ?? a.orderIndex;
+      const orderB = progressMap.get(b._id.toString())?.routeOrder ?? b.orderIndex;
+      return orderA - orderB;
+    });
+
     // Build the team-visible checkpoint representation
     let completedCount = 0;
     let currentCheckpoint: Record<string, unknown> | null = null;
 
-    const formattedCheckpoints = publishedCheckpoints.map((cp) => {
+    const formattedCheckpoints = orderedCheckpoints.map((cp) => {
       const progress = progressMap.get(cp._id.toString());
       const status = progress ? progress.status : 'locked';
+      const effectiveOrder = progress?.routeOrder ?? cp.orderIndex;
 
       if (status === 'completed') {
         completedCount++;
@@ -103,7 +111,7 @@ export const getTeamCheckpoints = async (
           title: cp.title,
           zoneName: cp.zoneName || '',
           nameShardLetters: cp.nameShardLetters || '',
-          orderIndex: cp.orderIndex,
+          orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
           locationClue: cp.locationClue,
@@ -120,7 +128,7 @@ export const getTeamCheckpoints = async (
           code: cp.code,
           title: cp.title,
           zoneName: cp.zoneName || '',
-          orderIndex: cp.orderIndex,
+          orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
           status: 'locked',
@@ -136,7 +144,7 @@ export const getTeamCheckpoints = async (
         nameShardLetters: cp.nameShardLetters || '',
         description: cp.description,
         locationClue: cp.locationClue,
-        orderIndex: cp.orderIndex,
+        orderIndex: effectiveOrder,
         points: cp.points,
         type: cp.type,
         status,
@@ -150,7 +158,7 @@ export const getTeamCheckpoints = async (
 
     // Collect unlocked name shards from completed stations
     const nameShards: { stationOrder: number; letters: string }[] = [];
-    publishedCheckpoints.forEach((cp) => {
+    orderedCheckpoints.forEach((cp) => {
       const progress = progressMap.get(cp._id.toString());
       if (progress && progress.status === 'completed' && cp.nameShardLetters) {
         nameShards.push({ stationOrder: cp.orderIndex, letters: cp.nameShardLetters });
@@ -363,11 +371,25 @@ export const submitCheckpointAnswer = async (
     // Increment Team total score
     await Team.findByIdAndUpdate(teamId, { $inc: { score: netPoints } });
 
-    // Unlock next published checkpoint in sequence order
-    const nextCheckpoint = await Checkpoint.findOne({
-      status: 'published',
-      orderIndex: { $gt: checkpoint.orderIndex },
-    }).sort({ orderIndex: 1, createdAt: 1 });
+    // Unlock next checkpoint: prefer team-specific routeOrder if set, else global orderIndex
+    let nextCheckpoint = null;
+    const nextRoutedProgress = await TeamProgress.findOne({
+      teamId,
+      status: 'locked',
+      routeOrder: { $ne: null },
+    }).sort({ routeOrder: 1 });
+
+    if (nextRoutedProgress) {
+      nextCheckpoint = await Checkpoint.findOne({
+        _id: nextRoutedProgress.checkpointId,
+        status: 'published',
+      });
+    } else {
+      nextCheckpoint = await Checkpoint.findOne({
+        status: 'published',
+        orderIndex: { $gt: checkpoint.orderIndex },
+      }).sort({ orderIndex: 1, createdAt: 1 });
+    }
 
     if (nextCheckpoint) {
       await TeamProgress.findOneAndUpdate(

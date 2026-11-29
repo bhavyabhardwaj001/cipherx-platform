@@ -70,8 +70,8 @@ export const CodeDebuggerPuzzle: React.FC = () => {
           Step 1: Click the buggy line that caused Seat 12 to be skipped in the manifest check.
         </p>
 
-        {/* Interactive Non-Selectable Code Lines */}
-        <div className="bg-black border border-emerald-500/25 rounded-lg p-3 font-mono text-xs sm:text-sm space-y-1">
+        {/* Interactive Non-Selectable Code Lines (Mobile-Safe Horizontal Scroll) */}
+        <div className="bg-black/70 border border-white/10 rounded-md p-2.5 sm:p-3 font-mono text-[11px] sm:text-sm space-y-1 overflow-x-auto">
           {SCRIPT_LINES.map((line) => {
             const isSelected = selectedLine === line.lineNo;
             return (
@@ -82,10 +82,10 @@ export const CodeDebuggerPuzzle: React.FC = () => {
                   setSelectedLine(line.lineNo);
                   setRunOutput(null);
                 }}
-                className={`w-full text-left px-2.5 py-1.5 rounded flex items-center space-x-3 transition cursor-pointer ${
+                className={`w-full min-w-max text-left px-2 py-1.5 rounded flex items-center space-x-2.5 transition cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-500/20 border border-emerald-400 text-white'
-                    : 'hover:bg-emerald-950/40 text-emerald-200/90 border border-transparent'
+                    ? 'bg-emerald-500/20 border border-emerald-400/70 text-white'
+                    : 'hover:bg-white/5 text-emerald-200/90 border border-transparent'
                 }`}
               >
                 <span className="text-emerald-600 w-5 text-right shrink-0">{line.lineNo}</span>

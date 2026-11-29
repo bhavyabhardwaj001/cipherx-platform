@@ -247,20 +247,20 @@ export const TeamDashboardPage: React.FC = () => {
 
   return (
     <div className="flex-1 cipherx-grid-bg">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-5">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full space-y-4 sm:space-y-5">
       {/* Flight 12X Cockpit Telemetry Banner */}
-      <div className="bg-[#040906] border border-[#00ff66]/35 rounded-md p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-gradient-to-b from-[#111914] to-[#0b100d] border border-white/10 rounded-lg p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-lg">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="w-2 h-2 bg-[#00ff66]" />
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#00ff66]">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-emerald-400">
               <span>TEAM PORTAL</span>
               <span> &bull; FLIGHT 12X &bull; IN-FLIGHT INVESTIGATION TERMINAL</span>
             </span>
           </div>
-          <h1 aria-label={user?.name} className="text-xl sm:text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2.5">
+          <h1 aria-label={user?.name} className="text-lg sm:text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2">
             <span>{user?.name}</span>
-            <span className="text-xs px-2 py-0.5 rounded-sm bg-black border border-[#00ff66]/30 text-emerald-300 font-mono font-normal">
+            <span className="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-300 font-mono font-normal">
               PASSENGER ID: <span>{user?.identifier}</span>
             </span>
           </h1>
@@ -270,28 +270,28 @@ export const TeamDashboardPage: React.FC = () => {
         </div>
 
         {/* Flight Telemetry Status Badges */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="px-3.5 py-2 rounded-sm bg-black border border-[#00ff66]/25 text-center">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block tracking-widest">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
+          <div className="px-3 py-2 rounded-md bg-black/50 border border-white/10 text-center">
+            <span className="text-[9px] font-mono uppercase text-slate-400 block tracking-widest">
               TIME TO TOUCHDOWN
             </span>
             <FlightCountdown />
           </div>
 
-          <div className="px-3.5 py-2 rounded-sm bg-black border border-[#00ff66]/40 text-center">
-            <span className="text-[10px] font-mono uppercase text-[#00ff66]/80 block tracking-widest">
+          <div className="px-3 py-2 rounded-md bg-black/50 border border-emerald-500/30 text-center">
+            <span className="text-[9px] font-mono uppercase text-emerald-400/80 block tracking-widest">
               SCORE
             </span>
-            <span className="text-base font-black font-mono text-[#00ff66] tabular-nums">{teamScore} pts</span>
+            <span className="text-base font-black font-mono text-emerald-400 tabular-nums">{teamScore} pts</span>
           </div>
 
-          <span className="inline-flex items-center px-2.5 py-1.5 rounded-sm text-[11px] font-mono bg-emerald-950/60 text-emerald-300 border border-[#00ff66]/30">
+          <span className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
             Active Team Account
           </span>
 
           <button
             onClick={() => void logout()}
-            className="px-3 py-2 rounded-sm bg-black hover:bg-slate-900 text-slate-400 hover:text-white text-xs font-mono transition cursor-pointer border border-slate-800"
+            className="col-span-2 sm:col-span-1 px-3 py-2 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-mono transition cursor-pointer border border-white/10"
           >
             Logout
           </button>
@@ -299,9 +299,9 @@ export const TeamDashboardPage: React.FC = () => {
       </div>
 
       {/* The 12th Passenger Mystery Shards HUD */}
-      <div className="bg-[#040906] border border-[#00ff66]/30 rounded-md p-4 sm:p-5 space-y-3">
+      <div className="bg-[#0c120f] border border-white/10 rounded-lg p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-          <h2 className="text-xs font-bold font-mono tracking-wider text-[#00ff66] uppercase">
+          <h2 className="text-xs font-bold font-mono tracking-wider text-emerald-400 uppercase">
             The 12th Passenger Cipher Decryption Shards
           </h2>
           <span className="text-xs font-mono text-slate-400 tabular-nums">
@@ -310,20 +310,20 @@ export const TeamDashboardPage: React.FC = () => {
         </div>
 
         {/* 12-Slot Character Grid */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-1">
+        <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5 sm:gap-2 py-1 max-w-2xl mx-auto">
           {THE_12TH_PASSENGER_NAME.map((char, idx) => {
             const isRevealed = idx < revealedLettersCount;
             return (
               <div
                 key={idx}
-                className={`w-8 h-10 sm:w-10 sm:h-12 rounded-sm border flex flex-col items-center justify-center font-mono font-black text-sm sm:text-lg transition-colors ${
+                className={`h-10 sm:h-12 rounded border flex flex-col items-center justify-center font-mono font-black text-sm sm:text-base transition-colors ${
                   isRevealed
-                    ? 'bg-[#071a0e] border-[#00ff66] text-[#00ff66]'
-                    : 'bg-black border-slate-800 text-slate-700'
+                    ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-300'
+                    : 'bg-black/50 border-white/10 text-slate-700'
                 }`}
               >
                 <span>{isRevealed ? char : '?'}</span>
-                <span className="text-[8px] font-mono text-slate-600 font-normal">#{idx + 1}</span>
+                <span className="text-[8px] font-mono text-slate-500 font-normal">#{idx + 1}</span>
               </div>
             );
           })}
@@ -331,16 +331,16 @@ export const TeamDashboardPage: React.FC = () => {
       </div>
 
       {/* Flight Progress Telemetry Bar */}
-      <div className="bg-[#040906] border border-[#00ff66]/25 rounded-md px-4 py-3 space-y-2">
+      <div className="bg-[#0c120f] border border-white/10 rounded-lg px-4 py-3 space-y-2">
         <div className="flex items-center justify-between text-xs font-mono">
           <span className="font-bold uppercase tracking-wider text-slate-300">
             Flight 12X Zone Investigation Route
           </span>
-          <span className="font-bold text-[#00ff66] tabular-nums">{completionPercentage}% Cleared</span>
+          <span className="font-bold text-emerald-400 tabular-nums">{completionPercentage}% Cleared</span>
         </div>
-        <div className="w-full bg-black border border-[#00ff66]/20 rounded-sm h-2 overflow-hidden">
+        <div className="w-full bg-black/60 border border-white/10 rounded-full h-2 overflow-hidden">
           <div
-            className="bg-[#00ff66] h-2 transition-all duration-500"
+            className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 transition-all duration-500"
             style={{ width: `${completionPercentage}%` }}
           />
         </div>

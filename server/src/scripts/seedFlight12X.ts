@@ -16,91 +16,20 @@ async function seedFlight12X(): Promise<void> {
   console.log('[Flight 12X Seeder] Connecting to database...');
   await connectDatabase();
 
-  console.log('[Flight 12X Seeder] Seeding 6 Anti-AI Flight 12X puzzles + Safety Card Finale...');
+  console.log('[Flight 12X Seeder] Seeding 4 Campus Locations + Finale with 4-Route Distribution...');
 
-  const pinHash = await Team.hashPin('1212');
-  const team = await Team.findOneAndUpdate(
-    { teamCode: 'TEAM-ALPHA' },
-    {
-      teamCode: 'TEAM-ALPHA',
-      teamName: 'Flight 12X Investigators',
-      pinHash,
-      score: 0,
-      status: 'active',
-    },
-    { upsert: true, returnDocument: 'after' }
-  );
-  console.log(`[Flight 12X Seeder] Team ready: ${team.teamCode} (PIN: 1212)`);
-
-  // 7-station route (6 item clues + finale) mapped for 1h 45m:
-  // Start & Finale in AB1 Auditorium 2; Zones 1-4 across campus.
+  // 1. Define the 4 physical campus zones + 1 shared Finale
   const stationsData = [
     {
-      code: 'AUD2-START-TAG',
-      title: 'AB1 Auditorium 2 — Item #1: The Luggage Tag',
-      description:
-        'Seat 12 was still warm, and a torn leather luggage tag was tucked under the armrest.',
-      locationClue: 'AB1 Auditorium 2 (Boarding Gate 12) — Scan the Gate 12 Boarding Pass to begin.',
-      zoneName: 'AB1 Auditorium 2 (Start)',
-      qrToken: 'BOARDING-PASS-AUD2-START',
-      nameShardLetters: 'SI',
-      orderIndex: 0,
-      points: 100,
-      status: 'published' as const,
-      type: 'puzzle' as const,
-      puzzle: {
-        title: 'Luggage Tag ROT-12 Compass Cipher',
-        prompt:
-          'Inspect the luggage tag rendered below. Flight 12X drifted 12 degrees — rotate the inner compass dial to reverse the shift and decode the missing cabin item.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['BLANKET'],
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'Set Dial Shift to 12 (or 14 depending on direction) until N X M Z W Q F forms an English word.',
-            penaltyPoints: 10,
-          },
-        ],
-      },
-    },
-    {
-      code: 'ZONE-1-PEN',
-      title: 'Campus Zone 1 — Item #2: The Pen',
-      description:
-        'The passenger who signed off on the manifest rewrite dropped his silver pen near the terminal.',
-      locationClue: 'Campus Zone 1 — Locate the Zone 1 Boarding Pass poster to unlock the manifest debugger.',
-      zoneName: 'Campus Zone 1 (Manifest Terminal)',
-      qrToken: 'BOARDING-PASS-ZONE-1',
-      nameShardLetters: 'DD',
-      orderIndex: 1,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
-      puzzle: {
-        title: 'Debug the Flight Manifest Script (The Pen)',
-        prompt:
-          'A passenger used this script to hide Seat 12 from the headcount. Click the buggy line in the interactive debugger and apply the right patch.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['QUILL12'],
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'In Python, range(1, 12) stops at 11! Fix line 4 so Seat 12 is included.',
-            penaltyPoints: 10,
-          },
-        ],
-      },
-    },
-    {
-      code: 'ZONE-2-PHOTO',
-      title: 'Campus Zone 2 — Item #3: The Photograph',
+      code: 'GARDEN',
+      title: 'Garden — Cabin Blackout Photograph',
       description:
         'A dark, underexposed cabin photograph captured during the 4:12 a.m. blackout.',
-      locationClue: 'Campus Zone 2 — Scan the Zone 2 Boarding Pass to open the forensic image lab.',
-      zoneName: 'Campus Zone 2 (Darkroom / Cabin)',
-      qrToken: 'BOARDING-PASS-ZONE-2',
-      nameShardLetters: 'HA',
-      orderIndex: 2,
+      locationClue: 'Proceed to the Campus Garden. Locate the Boarding Pass QR to open the forensic darkroom.',
+      zoneName: 'Garden (Cabin Zone)',
+      qrToken: 'BOARDING-PASS-GARDEN',
+      nameShardLetters: 'SID',
+      orderIndex: 0,
       points: 150,
       status: 'published' as const,
       type: 'puzzle' as const,
@@ -120,43 +49,15 @@ async function seedFlight12X(): Promise<void> {
       },
     },
     {
-      code: 'ZONE-3-RING',
-      title: 'Campus Zone 3 — Item #4: The Ring',
-      description:
-        'A passenger’s signet ring was slipped into a seat pocket under cover of passing a blanket.',
-      locationClue: 'Campus Zone 3 — Scan the Zone 3 Boarding Pass to inspect the 12-seat cabin map.',
-      zoneName: 'Campus Zone 3 (Passenger Cabin)',
-      qrToken: 'BOARDING-PASS-ZONE-3',
-      nameShardLetters: 'RT',
-      orderIndex: 3,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
-      puzzle: {
-        title: 'Cabin Logic & 8-Bit Binary Ring Matrix',
-        prompt:
-          'Find the right seat on the 12-Seat Cabin Map to power on the 8-bit LED binary bank, then decode the 4 ASCII characters.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['BAND'],
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'Middle seat of Row 3 is Seat 8. Sum the lit green bit weights (A=65, B=66...).',
-            penaltyPoints: 10,
-          },
-        ],
-      },
-    },
-    {
-      code: 'ZONE-4-COIN',
-      title: 'Campus Zone 4 — Item #5: The Coin',
+      code: 'MPH',
+      title: 'MPH — 4:12 AM Blackout Breakers',
       description:
         'At 4:12 a.m., every light in the cabin went out for 12 seconds. The cargo electrical bus tripped.',
-      locationClue: 'Campus Zone 4 — Scan the Zone 4 Boarding Pass to access the breaker panel.',
-      zoneName: 'Campus Zone 4 (Cargo Hold)',
-      qrToken: 'BOARDING-PASS-ZONE-4',
-      nameShardLetters: 'HR',
-      orderIndex: 4,
+      locationClue: 'Proceed to the MPH (Multi-Purpose Hall). Scan the Zone QR to access the breaker panel.',
+      zoneName: 'MPH (Cargo Hold)',
+      qrToken: 'BOARDING-PASS-MPH',
+      nameShardLetters: 'DHA',
+      orderIndex: 1,
       points: 150,
       status: 'published' as const,
       type: 'puzzle' as const,
@@ -176,43 +77,71 @@ async function seedFlight12X(): Promise<void> {
       },
     },
     {
-      code: 'AUD2-KEY-MORSE',
-      title: 'AB1 Auditorium 2 — Item #6: The Key',
+      code: 'PARKING',
+      title: 'Parking — Flight Manifest Script',
       description:
-        'Return to AB1 Auditorium 2. An audio-only emergency beacon is broadcasting on 121.5 MHz.',
-      locationClue: 'AB1 Auditorium 2 — Scan the Return Gate Boarding Pass inside the auditorium.',
-      zoneName: 'AB1 Auditorium 2 (Return)',
-      qrToken: 'BOARDING-PASS-AUD2-RETURN',
-      nameShardLetters: 'AO',
-      orderIndex: 5,
+        'The passenger who signed off on the manifest rewrite dropped his silver pen near the terminal.',
+      locationClue: 'Proceed to the Campus Parking Zone. Scan the Zone QR to open the manifest debugger.',
+      zoneName: 'Parking (Avionics Bay)',
+      qrToken: 'BOARDING-PASS-PARKING',
+      nameShardLetters: 'RTH',
+      orderIndex: 2,
       points: 150,
       status: 'published' as const,
       type: 'puzzle' as const,
       puzzle: {
-        title: 'Emergency Cockpit Radio Morse Audio',
+        title: 'Debug the Flight Manifest Script (The Pen)',
         prompt:
-          'Listen closely to the audio-only Morse transmission (4 letters). Use the Morse Guide if needed and enter the decoded keyword.',
+          'A passenger used this script to hide Seat 12 from the headcount. Click the buggy line in the interactive debugger and apply the right patch.',
         puzzleType: 'text_input' as const,
-        acceptedAnswers: ['LOCK'],
+        acceptedAnswers: ['QUILL12'],
         hints: [
           {
             hintNumber: 1,
-            clue: 'Switch speed to Slow (0.7x) and match each letter’s dits and dahs in the Morse Guide.',
+            clue: 'In Python, range(1, 12) stops at 11! Fix line 4 so Seat 12 is included.',
             penaltyPoints: 10,
           },
         ],
       },
     },
     {
-      code: 'AUD2-FINAL-REVEAL',
-      title: 'AB1 Auditorium 2 — Final Proof: The Safety Card',
+      code: 'AUDI',
+      title: 'Auditorium — Luggage Tag & Radio',
       description:
-        'You have all 12 letters (SI + DD + HA + RT + HR + AO). Inspect the Safety Card nobody ever reads.',
-      locationClue: 'AB1 Auditorium 2 — Final Stage Reveal.',
+        'Seat 12 was still warm, and a torn leather luggage tag was tucked under the armrest.',
+      locationClue: 'Proceed to the Auditorium Zone. Scan the Zone QR to access the compass cipher.',
+      zoneName: 'Auditorium (Gate 12)',
+      qrToken: 'BOARDING-PASS-AUDI',
+      nameShardLetters: 'RAO',
+      orderIndex: 3,
+      points: 150,
+      status: 'published' as const,
+      type: 'puzzle' as const,
+      puzzle: {
+        title: 'Luggage Tag ROT-12 Compass Cipher',
+        prompt:
+          'Inspect the luggage tag rendered below. Flight 12X drifted 12 degrees — rotate the inner compass dial to reverse the shift and decode the missing cabin item.',
+        puzzleType: 'text_input' as const,
+        acceptedAnswers: ['BLANKET'],
+        hints: [
+          {
+            hintNumber: 1,
+            clue: 'Set Dial Shift to 12 until N X M Z W Q F forms an English word.',
+            penaltyPoints: 10,
+          },
+        ],
+      },
+    },
+    {
+      code: 'FINALE-AUDI',
+      title: 'AB1 Auditorium 2 — The Safety Card Reveal',
+      description:
+        'You have cleared all 4 campus zones and recovered all 12 letters (SID, DHA, RTH, RAO). Inspect the Safety Card nobody ever reads.',
+      locationClue: 'Return to AB1 Auditorium 2 for the Final Reveal.',
       zoneName: 'AB1 Auditorium 2 (Finale)',
       qrToken: 'BOARDING-PASS-FINALE',
       nameShardLetters: '',
-      orderIndex: 6,
+      orderIndex: 4,
       points: 250,
       status: 'published' as const,
       type: 'puzzle' as const,
@@ -225,7 +154,7 @@ async function seedFlight12X(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'Click "Inspect Safety Card" and set Zoom to 3.5x to read the designer credit line.',
+            clue: 'Click "Inspect Safety Card" and zoom in to read the designer credit line.',
             penaltyPoints: 15,
           },
         ],
@@ -233,13 +162,11 @@ async function seedFlight12X(): Promise<void> {
     },
   ];
 
-  // Clean previous checkpoints/puzzles so route matches the 7-step 1h 45m flow
   await Puzzle.deleteMany({});
   await Checkpoint.deleteMany({});
-  await TeamProgress.deleteMany({ teamId: team._id });
 
-  for (let i = 0; i < stationsData.length; i++) {
-    const s = stationsData[i];
+  const cpMap = new Map<string, typeof Checkpoint.prototype>();
+  for (const s of stationsData) {
     const checkpoint = await Checkpoint.create({
       code: s.code,
       title: s.title,
@@ -264,22 +191,54 @@ async function seedFlight12X(): Promise<void> {
       orderIndex: 0,
     });
 
-    await TeamProgress.create({
-      teamId: team._id,
-      checkpointId: checkpoint._id,
-      status: i === 0 ? 'unlocked' : 'locked',
-      unlockedAt: i === 0 ? new Date() : null,
-      isStationCheckedIn: false,
-      hintsUnlocked: [],
-      penaltyPointsIncurred: 0,
-      pointsAwarded: 0,
-      attemptsCount: 0,
-    });
-
-    console.log(`[Flight 12X Seeder] Station ${i + 1}/7 ready: [${checkpoint.code}] ${checkpoint.title}`);
+    cpMap.set(s.code, checkpoint);
   }
 
-  console.log('[Flight 12X Seeder] All 7 Flight 12X stations seeded! Team: TEAM-ALPHA / PIN: 1212');
+  // 2. Seed 4 Staggered Team Groups (plus TEAM-ALPHA on Route A)
+  const pinHash = await Team.hashPin('1212');
+  const teamRoutes: { code: string; name: string; route: string[] }[] = [
+    { code: 'TEAM-ALPHA', name: 'Flight 12X (Group A)', route: ['GARDEN', 'MPH', 'AUDI', 'PARKING', 'FINALE-AUDI'] },
+    { code: 'TEAM-A', name: 'Route A Squad', route: ['GARDEN', 'MPH', 'AUDI', 'PARKING', 'FINALE-AUDI'] },
+    { code: 'TEAM-B', name: 'Route B Squad', route: ['MPH', 'PARKING', 'GARDEN', 'AUDI', 'FINALE-AUDI'] },
+    { code: 'TEAM-C', name: 'Route C Squad', route: ['PARKING', 'AUDI', 'MPH', 'GARDEN', 'FINALE-AUDI'] },
+    { code: 'TEAM-D', name: 'Route D Squad', route: ['AUDI', 'GARDEN', 'PARKING', 'MPH', 'FINALE-AUDI'] },
+  ];
+
+  for (const tr of teamRoutes) {
+    const team = await Team.findOneAndUpdate(
+      { teamCode: tr.code },
+      {
+        teamCode: tr.code,
+        teamName: tr.name,
+        pinHash,
+        score: 0,
+        status: 'active',
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
+
+    await TeamProgress.deleteMany({ teamId: team._id });
+
+    for (let idx = 0; idx < tr.route.length; idx++) {
+      const cp = cpMap.get(tr.route[idx]);
+      if (!cp) continue;
+      await TeamProgress.create({
+        teamId: team._id,
+        checkpointId: cp._id,
+        routeOrder: idx,
+        status: idx === 0 ? 'unlocked' : 'locked',
+        unlockedAt: idx === 0 ? new Date() : null,
+        isStationCheckedIn: false,
+        hintsUnlocked: [],
+        penaltyPointsIncurred: 0,
+        pointsAwarded: 0,
+        attemptsCount: 0,
+      });
+    }
+    console.log(`[Flight 12X Seeder] Team ${tr.code} (PIN: 1212) -> ${tr.route.join(' -> ')}`);
+  }
+
+  console.log('[Flight 12X Seeder] Done! All 4 staggered routes + Finale seeded.');
   await disconnectDatabase();
 }
 

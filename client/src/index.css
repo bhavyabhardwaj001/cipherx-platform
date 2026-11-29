@@ -3,9 +3,10 @@
 @layer base {
   html,
   body {
-    background-color: #020503;
-    color: #e2f5e9;
+    background-color: #070a09;
+    color: #e6efe9;
     font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
   }
 
   code,
@@ -16,21 +17,12 @@
 }
 
 .cipherx-grid-bg {
-  background-color: #020503;
+  background-color: #070a09;
   background-image:
-    linear-gradient(to right, rgba(0, 255, 102, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.cipherx-panel {
-  background-color: #050c08;
-  border: 1px solid rgba(0, 255, 102, 0.22);
-}
-
-.cipherx-panel-strong {
-  background-color: #040906;
-  border: 1px solid rgba(0, 255, 102, 0.45);
+    radial-gradient(ellipse 85% 45% at 50% 0%, rgba(16, 185, 129, 0.14), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
 }
 
 @keyframes scan-line {

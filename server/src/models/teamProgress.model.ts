@@ -5,6 +5,7 @@ export type ProgressStatus = 'locked' | 'unlocked' | 'completed' | 'skipped';
 export interface ITeamProgress {
   teamId: Types.ObjectId;
   checkpointId: Types.ObjectId;
+  routeOrder?: number | null;
   status: ProgressStatus;
   unlockedAt: Date | null;
   completedAt: Date | null;
@@ -34,6 +35,10 @@ const teamProgressSchema = new Schema<ITeamProgress, TeamProgressModel>(
       ref: 'Checkpoint',
       required: [true, 'Checkpoint reference is required'],
       index: true,
+    },
+    routeOrder: {
+      type: Number,
+      default: null,
     },
     status: {
       type: String,

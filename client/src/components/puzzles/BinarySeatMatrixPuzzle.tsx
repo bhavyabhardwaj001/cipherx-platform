@@ -96,14 +96,14 @@ export const BinarySeatMatrixPuzzle: React.FC = () => {
             </div>
           </div>
 
-          {/* LED Bulbs (No copyable 0101 text) */}
-          <div className="grid grid-cols-8 gap-1.5 sm:gap-2">
+          {/* LED Bulbs (Mobile-friendly 4x2 grid -> 8 across on sm+) */}
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-2">
             {activeBits.map((bit, bIdx) => (
               <div key={bIdx} className="flex flex-col items-center space-y-1.5">
                 <div
-                  className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full border transition-all ${
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border transition-all ${
                     bit === 1
-                      ? 'bg-emerald-400 border-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.9)]'
+                      ? 'bg-emerald-400 border-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.75)]'
                       : 'bg-slate-950 border-slate-800'
                   }`}
                 />
