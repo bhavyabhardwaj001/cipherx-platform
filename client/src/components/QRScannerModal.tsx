@@ -23,12 +23,31 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const isRunningRef = useRef(false);
+  const onScanSuccessRef = useRef(onScanSuccess);
+
+  // Keep latest callback in ref so timer re-renders in parent NEVER restart the camera
+  useEffect(() => {
+    onScanSuccessRef.current = onScanSuccess;
+  }, [onScanSuccess]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     let mounted = true;
     const scannerId = 'cipherx-qr-reader';
+
+    const stopCamera = async () => {
+      if (scannerRef.current && isRunningRef.current) {
+        try {
+          await scannerRef.current.stop();
+          scannerRef.current.clear();
+        } catch {
+          // Ignore cleanup errors
+        } finally {
+          isRunningRef.current = false;
+        }
+      }
+    };
 
     const startCamera = async () => {
       try {
@@ -42,54 +61,42 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           { facingMode: 'environment' },
           {
             fps: 10,
-            qrbox: { width: 250, height: 250 },
-            aspectRatio: 1.0,
+            qrbox: { width: 240, height: 240 },
           },
           (decodedText) => {
-            if (mounted) {
-              // Trigger haptic vibration if supported
-              if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-                try {
-                  navigator.vibrate([40, 60, 40]);
-                } catch {
-                  // Ignore vibration errors
-                }
+            if (!mounted) return;
+            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+              try {
+                navigator.vibrate([40, 60, 40]);
+              } catch {
+                // Ignore vibration errors
               }
-              stopCamera().then(() => {
-                onScanSuccess(decodedText);
-              });
             }
+            void stopCamera().then(() => {
+              onScanSuccessRef.current(decodedText);
+            });
           },
           () => {
-            // Frame decode error (silent frame scan)
+            // Silent per-frame miss
           }
         );
-        isRunningRef.current = true;
+
+        if (mounted) {
+          isRunningRef.current = true;
+        } else {
+          await stopCamera();
+        }
       } catch (err: unknown) {
         if (mounted) {
           setIsScanning(false);
           const msg =
-            err instanceof Error ? err.message : 'Unable to access camera. Please allow camera permissions.';
+            err instanceof Error ? err.message : 'Camera access blocked or unavailable.';
           setScannerError(msg);
           setShowManualInput(true);
         }
       }
     };
 
-    const stopCamera = async () => {
-      if (scannerRef.current && isRunningRef.current) {
-        try {
-          await scannerRef.current.stop();
-          scannerRef.current.clear();
-        } catch {
-          // Ignore stop errors
-        } finally {
-          isRunningRef.current = false;
-        }
-      }
-    };
-
-    // Small delay to allow modal DOM container to render
     const timer = setTimeout(() => {
       void startCamera();
     }, 150);
@@ -99,113 +106,98 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
       clearTimeout(timer);
       void stopCamera();
     };
-  }, [isOpen, onScanSuccess]);
+  }, [isOpen]);
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualCode.trim()) return;
-    onScanSuccess(manualCode.trim());
+    onScanSuccessRef.current(manualCode.trim());
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md bg-slate-950 border-2 border-emerald-500/50 rounded-2xl shadow-2xl shadow-emerald-950/50 overflow-hidden flex flex-col">
-        {/* Scanner HUD Header */}
-        <div className="bg-slate-900/90 border-b border-emerald-500/30 px-5 py-4 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+      <div className="relative w-full max-w-md bg-[#040906] border border-[#00ff66]/50 rounded-md overflow-hidden flex flex-col">
+        {/* Top Bar */}
+        <div className="bg-black border-b border-[#00ff66]/25 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-400">
-              FLIGHT 12X &bull; ZONE SCANNER
+            <span className="w-2 h-2 bg-[#00ff66]" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#00ff66]">
+              GATE SCANNER // {expectedStationCode || 'ZONE'}
             </span>
           </div>
           <button
             onClick={onClose}
             type="button"
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition text-sm cursor-pointer"
+            className="px-2 py-1 text-xs font-mono text-slate-400 hover:text-white border border-slate-800 hover:border-slate-600 rounded cursor-pointer"
           >
-            &#x2715;
+            ESC
           </button>
         </div>
 
-        {/* Station Target Brief */}
-        <div className="px-5 py-3 bg-emerald-950/20 border-b border-emerald-900/40 text-xs font-mono text-slate-300 flex items-center justify-between">
-          <span>TARGET: {expectedStationCode || 'CURRENT ZONE'}</span>
-          <span className="text-emerald-400 truncate max-w-[200px]">
-            {expectedStationTitle || 'Physical Checkpoint'}
-          </span>
+        {/* Target Info */}
+        <div className="px-4 py-2 bg-[#07120c] border-b border-[#00ff66]/15 text-[11px] font-mono text-slate-300 truncate">
+          {expectedStationTitle || 'Physical Checkpoint Verification'}
         </div>
 
-        {/* Scanner Viewport */}
-        <div className="relative w-full bg-black min-h-[300px] flex items-center justify-center overflow-hidden">
-          {/* Target Reticle Graphic Overlay */}
+        {/* Camera Viewport */}
+        <div className="relative w-full bg-black min-h-[290px] flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
-            <div className="relative w-64 h-64 border border-emerald-500/30 rounded-lg">
-              {/* Corner crosshairs */}
-              <div className="absolute -top-1 -left-1 w-6 h-6 border-t-2 border-l-2 border-emerald-400" />
-              <div className="absolute -top-1 -right-1 w-6 h-6 border-t-2 border-r-2 border-emerald-400" />
-              <div className="absolute -bottom-1 -left-1 w-6 h-6 border-b-2 border-l-2 border-emerald-400" />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b-2 border-r-2 border-emerald-400" />
-
-              {/* Sweeping Laser Line Animation */}
+            <div className="relative w-60 h-60 border border-[#00ff66]/30">
+              <div className="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-2 border-l-2 border-[#00ff66]" />
+              <div className="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-2 border-r-2 border-[#00ff66]" />
+              <div className="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-2 border-l-2 border-[#00ff66]" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-2 border-r-2 border-[#00ff66]" />
               {isScanning && !scannerError && (
-                <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#10b981] animate-laserSweep" />
+                <div className="absolute inset-x-0 h-0.5 bg-[#00ff66] shadow-[0_0_8px_#00ff66] animate-scan" />
               )}
             </div>
           </div>
 
-          {/* HTML5 QR Code Mount Node */}
-          <div id="cipherx-qr-reader" className="w-full h-full min-h-[300px]" />
+          <div id="cipherx-qr-reader" className="w-full h-full [&>video]:object-cover" />
 
-          {/* Camera Access Error Fallback */}
           {scannerError && (
-            <div className="absolute inset-0 bg-slate-950/95 p-6 flex flex-col items-center justify-center text-center space-y-3 z-20">
-              <span className="text-amber-400 text-3xl font-mono">&#9888;</span>
-              <p className="text-sm font-medium text-amber-200">{scannerError}</p>
-              <p className="text-xs text-slate-400">
-                You can manually enter the code printed below the station QR poster.
+            <div className="absolute inset-0 z-20 bg-black/95 flex flex-col items-center justify-center p-6 text-center space-y-2">
+              <p className="font-mono text-xs font-bold text-amber-400 uppercase">
+                Camera Feed Unavailable
               </p>
+              <p className="text-xs text-slate-400 max-w-xs">{scannerError}</p>
             </div>
           )}
         </div>
 
-        {/* Manual Fallback Input */}
-        <div className="p-5 bg-slate-900 border-t border-slate-800 space-y-3">
-          {showManualInput || scannerError ? (
-            <form onSubmit={handleManualSubmit} className="space-y-3">
-              <label htmlFor="manual-code-input" className="block text-xs font-mono uppercase text-slate-400 tracking-wider">
-                Enter Zone Code / QR Token:
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="manual-code-input"
-                  type="text"
-                  value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value)}
-                  placeholder="e.g. CP-01 or FLIGHT12X-CP01"
-                  className="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 uppercase"
-                />
-                <button
-                  type="submit"
-                  disabled={!manualCode.trim()}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-xs rounded-xl transition cursor-pointer"
-                >
-                  Verify
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-              <span>Align camera with station poster</span>
+        {/* Manual Code Entry */}
+        <div className="p-4 bg-[#040906] border-t border-[#00ff66]/20 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono text-slate-400">
+              Point camera at the zone boarding pass QR
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowManualInput((prev) => !prev)}
+              className="text-[11px] font-mono font-bold text-[#00ff66] hover:underline cursor-pointer"
+            >
+              {showManualInput ? 'Hide Manual' : 'Manual Code'}
+            </button>
+          </div>
+
+          {showManualInput && (
+            <form onSubmit={handleManualSubmit} className="flex space-x-2">
+              <input
+                type="text"
+                placeholder="BOARDING-PASS-..."
+                value={manualCode}
+                onChange={(e) => setManualCode(e.target.value)}
+                className="flex-1 px-3 py-2 rounded bg-black border border-[#00ff66]/40 text-white font-mono text-xs uppercase focus:outline-none focus:border-[#00ff66]"
+              />
               <button
-                type="button"
-                onClick={() => setShowManualInput(true)}
-                className="text-emerald-400 hover:underline cursor-pointer"
+                type="submit"
+                className="px-4 py-2 rounded bg-[#00ff66] hover:bg-emerald-400 text-black font-mono text-xs font-bold cursor-pointer"
               >
-                Enter code manually &rarr;
+                VERIFY
               </button>
-            </div>
+            </form>
           )}
         </div>
       </div>

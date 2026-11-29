@@ -277,56 +277,55 @@ export const TeamDashboardPage: React.FC = () => {
   const revealedLettersCount = Math.min(12, completedCount * lettersPerStation);
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+    <div className="flex-1 cipherx-grid-bg">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-5">
       {/* Flight 12X Cockpit Telemetry Banner */}
-      <div className="bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 sm:p-6 shadow-2xl shadow-emerald-950/20 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-[#040906] border border-[#00ff66]/35 rounded-md p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-400">
+            <span className="w-2 h-2 bg-[#00ff66]" />
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#00ff66]">
               <span>TEAM PORTAL</span>
               <span> &bull; FLIGHT 12X &bull; IN-FLIGHT INVESTIGATION TERMINAL</span>
             </span>
           </div>
-          <h1 aria-label={user?.name} className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center space-x-3">
+          <h1 aria-label={user?.name} className="text-xl sm:text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2.5">
             <span>{user?.name}</span>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono font-normal">
+            <span className="text-xs px-2 py-0.5 rounded-sm bg-black border border-[#00ff66]/30 text-emerald-300 font-mono font-normal">
               PASSENGER ID: <span>{user?.identifier}</span>
             </span>
           </h1>
-          <p className="text-xs text-slate-400 font-mono">
+          <p className="text-[11px] text-slate-400 font-mono">
             AIRBORNE OVER OPEN OCEAN &bull; 11 ON MANIFEST &bull; 12 IN CABIN
           </p>
         </div>
 
         {/* Flight Telemetry Status Badges */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Touchdown Countdown Instrument */}
-          <div className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-center">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="px-3.5 py-2 rounded-sm bg-black border border-[#00ff66]/25 text-center">
             <span className="text-[10px] font-mono uppercase text-slate-400 block tracking-widest">
               TIME TO TOUCHDOWN
             </span>
-            <span className="text-lg font-black font-mono text-amber-400">
+            <span className="text-base font-black font-mono text-amber-400 tabular-nums">
               {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:
               {String(timeLeft.seconds).padStart(2, '0')}
             </span>
           </div>
 
-          {/* Points Score Badge */}
-          <div className="px-4 py-2 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-center">
-            <span className="text-[10px] font-mono uppercase text-emerald-400/80 block tracking-widest">
+          <div className="px-3.5 py-2 rounded-sm bg-black border border-[#00ff66]/40 text-center">
+            <span className="text-[10px] font-mono uppercase text-[#00ff66]/80 block tracking-widest">
               SCORE
             </span>
-            <span className="text-lg font-black font-mono text-emerald-300">{teamScore} pts</span>
+            <span className="text-base font-black font-mono text-[#00ff66] tabular-nums">{teamScore} pts</span>
           </div>
 
-          <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-800">
+          <span className="inline-flex items-center px-2.5 py-1.5 rounded-sm text-[11px] font-mono bg-emerald-950/60 text-emerald-300 border border-[#00ff66]/30">
             Active Team Account
           </span>
 
           <button
             onClick={() => void logout()}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-mono transition cursor-pointer border border-slate-800"
+            className="px-3 py-2 rounded-sm bg-black hover:bg-slate-900 text-slate-400 hover:text-white text-xs font-mono transition cursor-pointer border border-slate-800"
           >
             Logout
           </button>
@@ -334,30 +333,27 @@ export const TeamDashboardPage: React.FC = () => {
       </div>
 
       {/* The 12th Passenger Mystery Shards HUD */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-cyan-500/30 rounded-2xl p-5 sm:p-6 space-y-3 shadow-xl shadow-cyan-950/20">
+      <div className="bg-[#040906] border border-[#00ff66]/30 rounded-md p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-          <div className="flex items-center space-x-2">
-            <span className="text-cyan-400 font-mono text-sm font-bold">&#x2727;</span>
-            <h2 className="text-sm font-bold font-mono tracking-wider text-cyan-300 uppercase">
-              The 12th Passenger Cipher Decryption Shards
-            </h2>
-          </div>
-          <span className="text-xs font-mono text-slate-400">
+          <h2 className="text-xs font-bold font-mono tracking-wider text-[#00ff66] uppercase">
+            The 12th Passenger Cipher Decryption Shards
+          </h2>
+          <span className="text-xs font-mono text-slate-400 tabular-nums">
             {revealedLettersCount} / 12 Letters Decoded
           </span>
         </div>
 
         {/* 12-Slot Character Grid */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 py-2">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-1">
           {THE_12TH_PASSENGER_NAME.map((char, idx) => {
             const isRevealed = idx < revealedLettersCount;
             return (
               <div
                 key={idx}
-                className={`w-9 h-11 sm:w-11 sm:h-14 rounded-xl border flex flex-col items-center justify-center font-mono font-black text-base sm:text-xl transition-all duration-500 ${
+                className={`w-8 h-10 sm:w-10 sm:h-12 rounded-sm border flex flex-col items-center justify-center font-mono font-black text-sm sm:text-lg transition-colors ${
                   isRevealed
-                    ? 'bg-cyan-950/70 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.4)] scale-105'
-                    : 'bg-slate-950/80 border-slate-800 text-slate-700'
+                    ? 'bg-[#071a0e] border-[#00ff66] text-[#00ff66]'
+                    : 'bg-black border-slate-800 text-slate-700'
                 }`}
               >
                 <span>{isRevealed ? char : '?'}</span>
@@ -366,22 +362,19 @@ export const TeamDashboardPage: React.FC = () => {
             );
           })}
         </div>
-        <p className="text-center text-xs text-slate-400 font-mono italic">
-          &ldquo;Ask, and they went blank... Seat 12 was empty, and still warm. Find his name before touchdown.&rdquo;
-        </p>
       </div>
 
       {/* Flight Progress Telemetry Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+      <div className="bg-[#040906] border border-[#00ff66]/25 rounded-md px-4 py-3 space-y-2">
+        <div className="flex items-center justify-between text-xs font-mono">
+          <span className="font-bold uppercase tracking-wider text-slate-300">
             Flight 12X Zone Investigation Route
           </span>
-          <span className="text-sm font-mono font-bold text-emerald-400">{completionPercentage}% Cleared</span>
+          <span className="font-bold text-[#00ff66] tabular-nums">{completionPercentage}% Cleared</span>
         </div>
-        <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+        <div className="w-full bg-black border border-[#00ff66]/20 rounded-sm h-2 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-emerald-500 to-cyan-500 h-2.5 rounded-full transition-all duration-500"
+            className="bg-[#00ff66] h-2 transition-all duration-500"
             style={{ width: `${completionPercentage}%` }}
           />
         </div>
@@ -439,39 +432,39 @@ export const TeamDashboardPage: React.FC = () => {
         <div className="space-y-6">
           {/* Active Checkpoint Card */}
           {currentCheckpoint && (
-            <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border-2 border-emerald-500/50 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl shadow-emerald-950/30">
+            <div className="bg-[#040906] border border-[#00ff66]/45 rounded-md p-5 sm:p-6 space-y-5">
               {/* Header tags */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center space-x-3">
-                  <span className="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-lg text-xs font-mono font-bold tracking-wider">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#00ff66]/20 pb-3">
+                <div className="flex items-center space-x-2.5">
+                  <span className="px-2.5 py-1 bg-[#00ff66] text-black rounded-sm text-xs font-mono font-black tracking-wider">
                     CURRENT OBJECTIVE &bull; {currentCheckpoint.code}
                   </span>
-                  <span className="text-xs font-medium px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-black border border-[#00ff66]/30 text-slate-200 font-mono">
                     {currentCheckpoint.points} pts
                   </span>
                   {currentCheckpoint.penaltyPointsIncurred !== undefined &&
                     currentCheckpoint.penaltyPointsIncurred > 0 && (
-                      <span className="text-xs font-medium px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-mono">
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-amber-950 text-amber-300 border border-amber-700 font-mono">
                         -{currentCheckpoint.penaltyPointsIncurred} pts penalty
                       </span>
                     )}
                 </div>
-                <div className="text-xs text-emerald-400 font-mono font-bold">
+                <div className="text-xs text-[#00ff66] font-mono font-bold">
                   CABIN ZONE #{currentCheckpoint.orderIndex + 1}
                 </div>
               </div>
 
               {/* Station Titles & Location Clue */}
               <div>
-                <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   {currentCheckpoint.title}
                 </h3>
                 {currentCheckpoint.locationClue && (
-                  <div className="mt-3 p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-start space-x-3">
-                    <span className="text-emerald-400 font-mono text-xs font-bold shrink-0 pt-0.5">
-                      PHYSICAL LOCATION:
+                  <div className="mt-3 p-3.5 rounded-sm bg-black border-l-2 border-[#00ff66] flex items-start space-x-3">
+                    <span className="text-[#00ff66] font-mono text-xs font-bold shrink-0 pt-0.5">
+                      LOCATION:
                     </span>
-                    <p className="text-sm text-slate-200 italic font-medium leading-relaxed">
+                    <p className="text-sm text-slate-200 font-medium leading-relaxed">
                       {currentCheckpoint.locationClue}
                     </p>
                   </div>
@@ -479,15 +472,15 @@ export const TeamDashboardPage: React.FC = () => {
               </div>
 
               {/* In-App QR Scanner Verification Action */}
-              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="p-4 rounded-sm bg-black border border-[#00ff66]/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
                     PHYSICAL CHECK-IN STATUS:
                   </span>
                   <div className="flex items-center space-x-2">
                     <span
-                      className={`w-2.5 h-2.5 rounded-full ${
-                        currentCheckpoint.isStationCheckedIn ? 'bg-emerald-400' : 'bg-amber-400 animate-ping'
+                      className={`w-2 h-2 ${
+                        currentCheckpoint.isStationCheckedIn ? 'bg-[#00ff66]' : 'bg-amber-400'
                       }`}
                     />
                     <span className="text-xs font-mono font-bold text-white">
@@ -501,9 +494,12 @@ export const TeamDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsQRScannerOpen(true)}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold rounded-xl transition cursor-pointer flex items-center justify-center space-x-2 shrink-0 shadow-lg shadow-emerald-950/50"
+                  className="px-4 py-2.5 bg-[#00ff66] hover:bg-emerald-400 text-black font-mono text-xs font-black rounded-sm transition cursor-pointer flex items-center justify-center space-x-2 shrink-0"
                 >
-                  <span>📷</span>
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <rect x="7" y="7" width="10" height="10" rx="1" />
+                  </svg>
                   <span>{currentCheckpoint.isStationCheckedIn ? 'RE-SCAN ZONE QR' : 'SCAN ZONE BOARDING PASS'}</span>
                 </button>
               </div>
@@ -511,20 +507,20 @@ export const TeamDashboardPage: React.FC = () => {
               {/* Checkin Alert Banner */}
               {checkinMessage && (
                 <div
-                  className={`p-3.5 rounded-xl text-xs font-mono border flex items-center space-x-2 ${
+                  className={`p-3 rounded-sm text-xs font-mono border flex items-center space-x-2 ${
                     checkinMessage.type === 'success'
-                      ? 'bg-emerald-950 border-emerald-500 text-emerald-200'
-                      : 'bg-red-950 border-red-500 text-red-200'
+                      ? 'bg-[#071a0e] border-[#00ff66] text-emerald-200'
+                      : 'bg-red-950/80 border-red-500 text-red-200'
                   }`}
                 >
-                  <span>{checkinMessage.type === 'success' ? '✓' : '✗'}</span>
+                  <span>{checkinMessage.type === 'success' ? '[OK]' : '[ERR]'}</span>
                   <span>{checkinMessage.text}</span>
                 </div>
               )}
 
               {/* Interactive Challenge & Embedded Gadgets */}
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-6">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="bg-black border border-[#00ff66]/20 rounded-md p-4 sm:p-5 space-y-5">
+                <div className="flex items-center justify-between border-b border-[#00ff66]/15 pb-2.5">
                   <h4 className="text-xs font-mono font-bold text-slate-300 tracking-wider uppercase">
                     Cabin Objective &bull; {activePuzzles.length} Challenge Assigned
                   </h4>
@@ -903,6 +899,7 @@ export const TeamDashboardPage: React.FC = () => {
         isOpen={isSafetyCardOpen}
         onClose={() => setIsSafetyCardOpen(false)}
       />
+      </div>
     </div>
   );
 };

@@ -5,41 +5,46 @@
   body {
     background-color: #020503;
     color: #e2f5e9;
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
-/* CIPHER X Matrix Grid & Neon Glow Utilities */
 .cipherx-grid-bg {
   background-color: #020503;
   background-image:
-    linear-gradient(to right, rgba(34, 197, 94, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(34, 197, 94, 0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(0, 255, 102, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-.cipherx-terminal-card {
-  background: linear-gradient(180deg, rgba(6, 16, 10, 0.96) 0%, rgba(2, 7, 4, 0.98) 100%);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  box-shadow: 0 0 25px rgba(34, 197, 94, 0.08);
+.cipherx-panel {
+  background-color: #050c08;
+  border: 1px solid rgba(0, 255, 102, 0.22);
 }
 
-.cipherx-neon-text {
-  text-shadow: 0 0 18px rgba(34, 197, 94, 0.55);
+.cipherx-panel-strong {
+  background-color: #040906;
+  border: 1px solid rgba(0, 255, 102, 0.45);
 }
 
 @keyframes scan-line {
   0% {
-    top: 0%;
+    top: 4%;
   }
   50% {
-    top: 95%;
+    top: 92%;
   }
   100% {
-    top: 0%;
+    top: 4%;
   }
 }
 
 .animate-scan {
-  animation: scan-line 2.5s linear infinite;
+  animation: scan-line 2.4s ease-in-out infinite;
 }

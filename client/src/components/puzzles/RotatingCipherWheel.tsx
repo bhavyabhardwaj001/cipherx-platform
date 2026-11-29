@@ -11,41 +11,31 @@ export const RotatingCipherWheel: React.FC<RotatingCipherWheelProps> = () => {
   const [scratchpad, setScratchpad] = useState<string>('');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Draw ciphertext onto an HTML5 Canvas so it cannot be copy-pasted into AI
+  // Render ciphertext onto HTML5 Canvas so it cannot be copy-pasted
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#030a06';
+    ctx.fillStyle = '#030805';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle diagonal security lines
-    ctx.strokeStyle = 'rgba(34, 197, 94, 0.12)';
+    ctx.strokeStyle = 'rgba(0, 255, 102, 0.14)';
     ctx.lineWidth = 1;
-    for (let x = -canvas.height; x < canvas.width; x += 18) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + canvas.height, canvas.height);
-      ctx.stroke();
-    }
+    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
 
-    // Tag header
-    ctx.fillStyle = '#4ade80';
-    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = '#00ff66';
+    ctx.font = 'bold 10px monospace';
     ctx.fillText('FLIGHT 12X // LUGGAGE TAG #04 (SHIFT = 12)', 14, 22);
 
-    // Ciphertext (ROT+12 of BLANKET)
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 28px monospace';
-    ctx.letterSpacing = '6px';
-    ctx.fillText('N X M Z W Q F', 16, 62);
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText('N  X  M  Z  W  Q  F', 16, 58);
 
-    // Subtle noise dots
-    ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
-    for (let i = 0; i < 45; i++) {
-      ctx.fillRect((i * 37) % canvas.width, (i * 19) % canvas.height, 2, 2);
+    ctx.fillStyle = 'rgba(0, 255, 102, 0.25)';
+    for (let i = 0; i < 36; i++) {
+      ctx.fillRect((i * 41) % canvas.width, (i * 23) % canvas.height, 1.5, 1.5);
     }
   }, []);
 
@@ -59,8 +49,7 @@ export const RotatingCipherWheel: React.FC<RotatingCipherWheelProps> = () => {
   };
 
   const handleScratchpadChange = (val: string) => {
-    const cleaned = val.toUpperCase().replace(/[^A-Z]/g, '');
-    setScratchpad(cleaned);
+    setScratchpad(val.toUpperCase().replace(/[^A-Z]/g, ''));
   };
 
   const decodeWithCurrentShift = (text: string) => {
@@ -68,136 +57,196 @@ export const RotatingCipherWheel: React.FC<RotatingCipherWheelProps> = () => {
       .split('')
       .map((char) => {
         const idx = ALPHABET.indexOf(char);
-        if (idx === -1) return char;
-        return getMappedLetter(idx);
+        return idx === -1 ? char : getMappedLetter(idx);
       })
       .join('');
   };
 
+  const stepAngle = 360 / 26;
+
   return (
-    <div className="bg-[#030a06] border border-emerald-500/35 rounded-xl p-5 space-y-5 shadow-lg">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-500/20 pb-3">
+    <div className="bg-[#040906] border border-[#00ff66]/30 rounded-md p-4 sm:p-5 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#00ff66]/20 pb-3">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">
-            ITEM #1 &bull; CRYPTOGRAPHY WHEEL (ANTI-COPY CANVAS)
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#00ff66] block">
+            ITEM #1 &bull; PRECISION CIPHER INSTRUMENT
           </span>
           <h4 className="text-sm font-bold text-white font-mono">
-            Flight 12X Luggage Tag Compass Dial
+            Luggage Tag Compass Dial
           </h4>
         </div>
-        <span className="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold">
-          DIAL SHIFT: {shift}
+        <span className="px-2.5 py-1 bg-black border border-[#00ff66]/40 text-[#00ff66] font-mono text-xs font-bold tabular-nums">
+          SHIFT: {String(shift).padStart(2, '0')}
         </span>
       </div>
 
       {/* Non-copyable Canvas Luggage Tag */}
-      <div className="flex flex-col items-center space-y-1">
+      <div className="flex flex-col items-center space-y-1.5">
         <canvas
           ref={canvasRef}
           width={340}
-          height={82}
-          className="rounded-lg border border-emerald-500/40 max-w-full select-none pointer-events-none"
+          height={76}
+          className="border border-[#00ff66]/35 max-w-full select-none pointer-events-none"
         />
-        <span className="text-[10px] font-mono text-slate-500">
-          Align the inner dial to reverse the Flight 12X shift, then type the decoded word below.
-        </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-        {/* Interactive Concentric Ring Dial */}
-        <div className="flex flex-col items-center space-y-4">
-          <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-black border-2 border-emerald-500/30 flex items-center justify-center shadow-inner select-none">
-            {/* Outer Static Ring (Ciphertext) */}
+        {/* Precision SVG Dual-Ring Dial */}
+        <div className="flex flex-col items-center space-y-3">
+          <svg viewBox="-140 -140 280 280" className="w-60 h-60 sm:w-64 sm:h-64 select-none">
+            {/* Outer Ring Base */}
+            <circle cx="0" cy="0" r="132" fill="#020503" stroke="#00ff66" strokeOpacity="0.35" strokeWidth="1.5" />
+            <circle cx="0" cy="0" r="96" fill="none" stroke="#00ff66" strokeOpacity="0.2" strokeWidth="1" />
+
+            {/* Top Alignment Marker */}
+            <polygon points="0,-136 -5,-128 5,-128" fill="#00ff66" />
+
+            {/* Outer Static Letters & Sector Ticks */}
             {ALPHABET.map((letter, idx) => {
-              const angle = (idx / 26) * 360 - 90;
+              const deg = idx * stepAngle;
+              const rad = ((deg - 90) * Math.PI) / 180;
+              const tickRad = (((deg - stepAngle / 2) - 90) * Math.PI) / 180;
+              const x = Math.cos(rad) * 114;
+              const y = Math.sin(rad) * 114;
+              const tx1 = Math.cos(tickRad) * 96;
+              const ty1 = Math.sin(tickRad) * 96;
+              const tx2 = Math.cos(tickRad) * 132;
+              const ty2 = Math.sin(tickRad) * 132;
               return (
-                <div
-                  key={`outer-${letter}`}
-                  className="absolute inset-0 flex items-start justify-center pointer-events-none"
-                  style={{ transform: `rotate(${angle + 90}deg)` }}
-                >
-                  <span className="mt-1.5 text-[10px] sm:text-xs font-mono font-bold text-slate-400">
+                <g key={`outer-${letter}`}>
+                  <line x1={tx1} y1={ty1} x2={tx2} y2={ty2} stroke="#00ff66" strokeOpacity="0.12" strokeWidth="1" />
+                  <text
+                    x={x}
+                    y={y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#94a3b8"
+                    fontSize="11"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontWeight="700"
+                  >
                     {letter}
-                  </span>
-                </div>
+                  </text>
+                </g>
               );
             })}
 
-            {/* Inner Rotating Ring (Plaintext) */}
-            <div
-              className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-emerald-950/30 border border-emerald-500/50 flex items-center justify-center transition-transform duration-300 shadow-[0_0_20px_rgba(34,197,94,0.15)]"
-              style={{ transform: `rotate(${(shift / 26) * 360}deg)` }}
+            {/* Rotating Inner Ring */}
+            <g
+              style={{
+                transform: `rotate(${shift * stepAngle}deg)`,
+                transformOrigin: '0px 0px',
+                transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
             >
+              <circle cx="0" cy="0" r="92" fill="#06140c" stroke="#00ff66" strokeOpacity="0.6" strokeWidth="1.5" />
+              <circle cx="0" cy="0" r="56" fill="#020503" stroke="#00ff66" strokeOpacity="0.3" strokeWidth="1" />
+
               {ALPHABET.map((letter, idx) => {
-                const angle = (idx / 26) * 360 - 90;
+                const deg = idx * stepAngle;
+                const rad = ((deg - 90) * Math.PI) / 180;
+                const x = Math.cos(rad) * 74;
+                const y = Math.sin(rad) * 74;
                 return (
-                  <div
+                  <text
                     key={`inner-${letter}`}
-                    className="absolute inset-0 flex items-start justify-center pointer-events-none"
-                    style={{ transform: `rotate(${angle + 90}deg)` }}
+                    x={x}
+                    y={y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#00ff66"
+                    fontSize="10"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontWeight="800"
                   >
-                    <span className="mt-1.5 text-[9px] sm:text-[11px] font-mono font-black text-emerald-400">
-                      {letter}
-                    </span>
-                  </div>
+                    {letter}
+                  </text>
                 );
               })}
+            </g>
 
-              {/* Center Hub */}
-              <div
-                className="w-16 h-16 rounded-full bg-black border border-emerald-500/60 flex flex-col items-center justify-center text-center shadow-md transition-transform duration-300"
-                style={{ transform: `rotate(-${(shift / 26) * 360}deg)` }}
-              >
-                <span className="text-[9px] font-mono text-emerald-500 uppercase">SHIFT</span>
-                <span className="text-lg font-black font-mono text-white">{shift}</span>
-              </div>
-            </div>
-          </div>
+            {/* Center Hub Readout */}
+            <text
+              x="0"
+              y="-6"
+              textAnchor="middle"
+              fill="#64748b"
+              fontSize="8"
+              fontFamily="JetBrains Mono, monospace"
+            >
+              OFFSET
+            </text>
+            <text
+              x="0"
+              y="12"
+              textAnchor="middle"
+              fill="#ffffff"
+              fontSize="20"
+              fontFamily="JetBrains Mono, monospace"
+              fontWeight="800"
+            >
+              {shift}
+            </text>
+          </svg>
 
-          {/* Dial Rotation Controls */}
-          <div className="flex items-center space-x-2">
+          {/* Precision Dial Controls */}
+          <div className="flex items-center space-x-1.5 font-mono text-xs">
             <button
               type="button"
-              onClick={() => rotateShift(-1)}
-              className="px-3 py-1.5 rounded-lg bg-black hover:bg-emerald-950/50 text-emerald-300 font-mono text-xs border border-emerald-500/30 transition cursor-pointer"
+              onClick={() => rotateShift(-5)}
+              className="px-2.5 py-1.5 bg-black hover:bg-[#08150e] text-slate-300 border border-[#00ff66]/25 rounded-sm cursor-pointer"
             >
-              &larr; -1
+              -5
             </button>
             <button
               type="button"
-              onClick={() => rotateShift(1)}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-bold transition cursor-pointer"
+              onClick={() => rotateShift(-1)}
+              className="px-3 py-1.5 bg-black hover:bg-[#08150e] text-[#00ff66] border border-[#00ff66]/40 rounded-sm cursor-pointer font-bold"
             >
-              +1 &rarr;
+              -1
             </button>
             <button
               type="button"
               onClick={() => setShift(0)}
-              className="px-2.5 py-1.5 rounded-lg bg-black hover:bg-slate-900 text-slate-400 font-mono text-xs border border-slate-800 transition cursor-pointer"
+              className="px-2.5 py-1.5 bg-black hover:bg-slate-900 text-slate-400 border border-slate-800 rounded-sm cursor-pointer"
             >
-              Reset
+              0
+            </button>
+            <button
+              type="button"
+              onClick={() => rotateShift(1)}
+              className="px-3 py-1.5 bg-[#00ff66] hover:bg-emerald-400 text-black rounded-sm cursor-pointer font-extrabold"
+            >
+              +1
+            </button>
+            <button
+              type="button"
+              onClick={() => rotateShift(5)}
+              className="px-2.5 py-1.5 bg-black hover:bg-[#08150e] text-slate-300 border border-[#00ff66]/25 rounded-sm cursor-pointer"
+            >
+              +5
             </button>
           </div>
         </div>
 
-        {/* Live Scratchpad */}
-        <div className="space-y-3 bg-black/80 border border-emerald-500/20 rounded-xl p-4">
-          <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 block">
-            Dial Scratchpad (Reads Current Alignment):
-          </span>
+        {/* Dial Scratchpad */}
+        <div className="space-y-3 bg-black border border-[#00ff66]/25 rounded-md p-4">
+          <label className="text-[11px] font-mono uppercase tracking-wider text-[#00ff66] block">
+            Dial Scratchpad (Reads Current Alignment)
+          </label>
           <input
             type="text"
             value={scratchpad}
             onChange={(e) => handleScratchpadChange(e.target.value)}
-            placeholder="Type tag letters here..."
-            className="w-full px-3 py-2 rounded-lg bg-[#020503] border border-emerald-500/30 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="TYPE TAG LETTERS..."
+            className="w-full px-3 py-2 rounded-sm bg-[#040906] border border-[#00ff66]/35 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:border-[#00ff66]"
           />
 
-          <div className="p-3 rounded-lg bg-[#020503] border border-emerald-500/20 min-h-[56px] flex flex-col justify-center">
+          <div className="p-3 rounded-sm bg-[#040906] border border-[#00ff66]/20 min-h-[54px] flex flex-col justify-center">
             <span className="text-[10px] font-mono text-slate-500 uppercase">
-              Decoded at Shift {shift}:
+              Decoded Output (Shift {shift}):
             </span>
-            <p className="text-base font-mono font-bold text-emerald-400 tracking-widest mt-0.5 break-all">
+            <p className="text-base font-mono font-bold text-[#00ff66] tracking-[0.2em] mt-0.5 break-all">
               {scratchpad ? decodeWithCurrentShift(scratchpad) : '---'}
             </p>
           </div>
