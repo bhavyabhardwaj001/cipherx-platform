@@ -6,6 +6,12 @@ import {
   unlockHint,
   checkinCheckpoint,
 } from '../controllers/teamProgress.controller.js';
+import {
+  emergencyDecryptCheckpoint,
+  submitBonusQuiz,
+  unlockFinalTerminal,
+  submitFinalTerminal,
+} from '../controllers/vx1998Final.controller.js';
 import { requireAuth, requireTeam } from '../middleware/auth.js';
 
 export const teamRouter = Router();
@@ -18,3 +24,7 @@ teamRouter.get('/checkpoints/:id', getTeamCheckpointDetails);
 teamRouter.post('/checkpoints/:id/checkin', checkinCheckpoint);
 teamRouter.post('/checkpoints/:id/submit', submitCheckpointAnswer);
 teamRouter.post('/checkpoints/:id/hint', unlockHint);
+teamRouter.post('/checkpoints/:id/emergency-decrypt', emergencyDecryptCheckpoint);
+teamRouter.post('/checkpoints/:id/bonus-quiz', submitBonusQuiz);
+teamRouter.post('/final/unlock', unlockFinalTerminal);
+teamRouter.post('/final/submit', submitFinalTerminal);

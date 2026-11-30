@@ -29,7 +29,7 @@ export const Navbar: React.FC = () => {
               CIPHER<span className="text-emerald-400">X</span>
             </span>
             <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-slate-400 uppercase hidden xs:block sm:block">
-              Flight 12X &bull; UX Club
+              Flight VX1998 &bull; UX Club
             </span>
           </div>
         </Link>

@@ -45,7 +45,7 @@ describe('Frontend Rendering', () => {
     // Hero content
     expect(screen.getByRole('heading', { level: 1, name: /cipherx/i })).toBeInTheDocument();
     expect(
-      screen.getByText(/eleven on the manifest\. twelve in the cabin\./i)
+      screen.getByText(/eleven passengers find their seats\. the twelfth never does\./i)
     ).toBeInTheDocument();
 
     // Roles overview cards

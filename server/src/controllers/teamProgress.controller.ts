@@ -11,8 +11,8 @@ export const getTeamCheckpoints = async (
   try {
     const teamId = new Types.ObjectId(req.session.user!.id);
 
-    // Fetch team profile for current score
-    const team = await Team.findById(teamId).select('score teamName teamCode').lean();
+    // Fetch team profile for current score, routeGroup & finalTerminal
+    const team = await Team.findById(teamId).select('score teamName teamCode routeGroup finalTerminal').lean();
 
     // Fetch all published checkpoints in order
     const publishedCheckpoints = await Checkpoint.find({ status: 'published' })
@@ -110,13 +110,22 @@ export const getTeamCheckpoints = async (
           code: cp.code,
           title: cp.title,
           zoneName: cp.zoneName || '',
-          nameShardLetters: cp.nameShardLetters || '',
+          nameShardLetters:
+            (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
+            cp.nameShardLetters ||
+            '',
+          timeCapMinutes: cp.timeCapMinutes ?? 8,
+          crypticClue: cp.crypticClue || '',
+          destinationHints: cp.destinationHints || { hint1: '', hint2: '' },
           orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
           locationClue: cp.locationClue,
           isStationCheckedIn: progress?.isStationCheckedIn || false,
+          checkedInAt: progress?.checkedInAt || null,
+          unlockedAt: progress?.unlockedAt || null,
           penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
+          wrongAttemptsCount: progress?.wrongAttemptsCount || 0,
           hintsUnlocked: progress?.hintsUnlocked || [],
         };
       }
@@ -136,12 +145,21 @@ export const getTeamCheckpoints = async (
       }
 
       // Unlocked or completed: full information available
+      const shardLetter =
+        (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
+        cp.nameShardLetters ||
+        '';
+
       return {
         _id: cp._id,
         code: cp.code,
         title: cp.title,
         zoneName: cp.zoneName || '',
-        nameShardLetters: cp.nameShardLetters || '',
+        nameShardLetters: shardLetter,
+        storyShardTitle: status === 'completed' ? cp.storyShardTitle || '' : '',
+        storyShardQuote: status === 'completed' ? cp.storyShardQuote || '' : '',
+        timeCapMinutes: cp.timeCapMinutes ?? 8,
+        crypticClue: cp.crypticClue || '',
         description: cp.description,
         locationClue: cp.locationClue,
         orderIndex: effectiveOrder,
@@ -149,6 +167,9 @@ export const getTeamCheckpoints = async (
         type: cp.type,
         status,
         isStationCheckedIn: progress?.isStationCheckedIn || false,
+        checkedInAt: progress?.checkedInAt || null,
+        emergencyDecrypted: progress?.emergencyDecrypted || false,
+        bonusQuizCompleted: progress?.bonusQuizCompleted || false,
         pointsAwarded: progress?.pointsAwarded || 0,
         penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
         unlockedAt: progress?.unlockedAt || null,
@@ -156,24 +177,67 @@ export const getTeamCheckpoints = async (
       };
     });
 
-    // Collect unlocked name shards from completed stations
-    const nameShards: { stationOrder: number; letters: string }[] = [];
+    // Collect unlocked name shards from completed stations (ordered by stationNumber 1..6)
+    const nameShards: {
+      stationOrder: number;
+      stationNumber: number;
+      letters: string;
+      title?: string;
+      quote?: string;
+    }[] = [];
     orderedCheckpoints.forEach((cp) => {
       const progress = progressMap.get(cp._id.toString());
-      if (progress && progress.status === 'completed' && cp.nameShardLetters) {
-        nameShards.push({ stationOrder: cp.orderIndex, letters: cp.nameShardLetters });
+      const letter =
+        (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
+        cp.nameShardLetters ||
+        '';
+      if (progress && progress.status === 'completed' && (letter || cp.storyShardQuote)) {
+        nameShards.push({
+          stationOrder: cp.orderIndex,
+          stationNumber: cp.orderIndex + 1,
+          letters: letter,
+          title: cp.storyShardTitle || '',
+          quote: cp.storyShardQuote || '',
+        });
       }
     });
+    nameShards.sort((a, b) => a.stationNumber - b.stationNumber);
+
+    const GROUP_CIPHERTEXTS: Record<string, string> = {
+      A: 'TLOITHFSJTIDZVIGS',
+      B: 'UMPAXNGTKLMJAWJYW',
+      C: 'LAEEOAXHZPDWRKYCN',
+      D: 'XPIZAPJWDKPLDZCXZ',
+      E: 'HMLHMOTTGSBKNWFFL',
+      F: 'SWCXGPEDXIVLYGWVF',
+    };
+
+    const allStationsCompleted =
+      publishedCheckpoints.length > 0 && completedCount >= publishedCheckpoints.length;
 
     res.status(200).json({
       success: true,
       data: {
         summary: {
+          routeGroup: team?.routeGroup ?? null,
           totalCheckpoints: publishedCheckpoints.length,
           completedCheckpoints: completedCount,
           currentCheckpoint,
           unlockedNameShards: nameShards,
           score: team?.score ?? 0,
+          finalTerminal: {
+            isUnlocked: allStationsCompleted,
+            keywordVerified: Boolean(team?.finalTerminal?.keywordVerified),
+            solved: Boolean(team?.finalTerminal?.solved),
+            pointsAwarded: team?.finalTerminal?.pointsAwarded ?? 0,
+            finishRank: team?.finalTerminal?.finishRank ?? null,
+            ciphertext:
+              team?.finalTerminal?.keywordVerified && team?.routeGroup
+                ? GROUP_CIPHERTEXTS[team.routeGroup] || ''
+                : '',
+            emailTwistPrompt:
+              'All 6 black-box shards recovered. Do you remember how you got invited? Check the classified Flight VX1998 transmission (... . . / -.-- --- ..- / .- - / .- -... .----) and the final line: "Seat 12 is still empty. Will you take it?"',
+          },
         },
         checkpoints: formattedCheckpoints,
       },
@@ -216,12 +280,17 @@ export const getTeamCheckpointDetails = async (
     }
 
     // Fetch puzzles for this checkpoint (puzzles.toJSON() strictly hides acceptedAnswers)
+    const team = await Team.findById(teamId).select('routeGroup').lean();
     const puzzles = await Puzzle.find({ checkpointId: id }).sort({ orderIndex: 1, createdAt: 1 });
     const unlockedHintNums = new Set(progress.hintsUnlocked || []);
 
-    // Sanitize hints: only reveal clue text for hints that the team has unlocked
+    // Sanitize hints & resolve group-specific puzzle variant if configured
     const sanitizedPuzzles = puzzles.map((p) => {
-      const pJson = p.toJSON();
+      const pJson = p.toJSON() as unknown as Record<string, unknown>;
+      const variant =
+        p.groupVariants && team?.routeGroup ? p.groupVariants[team.routeGroup] : undefined;
+      delete pJson.groupVariants;
+
       const sanitizedHints = (p.hints || []).map((h) => ({
         hintNumber: h.hintNumber,
         penaltyPoints: h.penaltyPoints,
@@ -231,6 +300,8 @@ export const getTeamCheckpointDetails = async (
 
       return {
         ...pJson,
+        prompt: variant?.prompt || (pJson.prompt as string),
+        variantMetadata: variant?.metadata || null,
         hints: sanitizedHints,
       };
     });
@@ -338,34 +409,60 @@ export const submitCheckpointAnswer = async (
     // Record submission attempt
     progress.attemptsCount = (progress.attemptsCount || 0) + 1;
 
+    const team = await Team.findById(teamId).select('routeGroup').lean();
+    const groupVariant =
+      puzzle.groupVariants && team?.routeGroup ? puzzle.groupVariants[team.routeGroup] : undefined;
+    const candidateAnswers = groupVariant?.acceptedAnswers || puzzle.acceptedAnswers || [];
+
     // Normalize candidate answer: trim, lowercase, collapse whitespace
     const normalizedInput = answer.trim().toLowerCase().replace(/\s+/g, ' ');
 
-    const isCorrect = (puzzle.acceptedAnswers || []).some((accepted) => {
+    const isCorrect = candidateAnswers.some((accepted) => {
       const normalizedAccepted = accepted.trim().toLowerCase().replace(/\s+/g, ' ');
       return normalizedAccepted === normalizedInput;
     });
 
     if (!isCorrect) {
-      progress.penaltyPointsIncurred = (progress.penaltyPointsIncurred || 0) + 1;
+      // Section 4.4: First 3 wrong answers are free, then -5 pts each
+      progress.wrongAttemptsCount = (progress.wrongAttemptsCount || 0) + 1;
+      const incurred = progress.wrongAttemptsCount > 3 ? 5 : 0;
+      if (incurred > 0) {
+        progress.penaltyPointsIncurred = (progress.penaltyPointsIncurred || 0) + incurred;
+      }
       await progress.save();
       res.status(400).json({
         success: false,
         error: {
           code: 'INCORRECT_ANSWER',
-          message: 'Incorrect answer (-1 pt penalty). Check your clues and try again!',
+          message:
+            incurred > 0
+              ? 'Incorrect answer (-5 pts penalty). Check your clues and try again!'
+              : `Incorrect answer (free attempt ${progress.wrongAttemptsCount}/3). Check your clues and try again!`,
         },
       });
       return;
     }
 
-    // Calculate net points awarded (-1 pt wrong attempt, -10/hint, +20 speed bonus if <= 10 mins from check-in)
+    // Section 4.5 Speed Bonus: +50 (<=3m), +35 (<=5m), +20 (<=cap), else 0
     const penalty = progress.penaltyPointsIncurred || 0;
-    const speedBonus =
-      progress.checkedInAt && Date.now() - new Date(progress.checkedInAt).getTime() <= 10 * 60 * 1000
-        ? 20
-        : 0;
+    const startRef = progress.checkedInAt || progress.unlockedAt;
+    const elapsedSeconds = startRef
+      ? (Date.now() - new Date(startRef).getTime()) / 1000
+      : 9999;
+    const capSeconds = (checkpoint.timeCapMinutes || 8) * 60;
+
+    let speedBonus = 0;
+    if (elapsedSeconds <= 180) {
+      speedBonus = 50;
+    } else if (elapsedSeconds <= 300) {
+      speedBonus = 35;
+    } else if (elapsedSeconds <= capSeconds) {
+      speedBonus = 20;
+    }
+
     const netPoints = Math.max(0, checkpoint.points - penalty + speedBonus);
+    const triggerBonusQuiz =
+      elapsedSeconds <= 180 && Boolean(team?.routeGroup) && !progress.bonusQuizCompleted;
 
     progress.status = 'completed';
     progress.completedAt = new Date();
@@ -419,6 +516,17 @@ export const submitCheckpointAnswer = async (
         correct: true,
         message: 'Checkpoint successfully solved and cleared!',
         pointsAwarded: netPoints,
+        speedBonus,
+        triggerBonusQuiz,
+        rewardShard: {
+          stationNumber: checkpoint.orderIndex + 1,
+          title: checkpoint.storyShardTitle || '',
+          quote: checkpoint.storyShardQuote || '',
+          letter:
+            (team?.routeGroup && checkpoint.fragmentLettersByGroup?.[team.routeGroup]) ||
+            checkpoint.nameShardLetters ||
+            '',
+        },
         isEventComplete,
         nextCheckpoint: nextCheckpoint
           ? {

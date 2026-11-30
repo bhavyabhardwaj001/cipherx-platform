@@ -152,9 +152,9 @@ describe('TeamDashboard Component', () => {
       expect(screen.getByText('75 pts')).toBeInTheDocument();
     });
 
-    // Flight 12X HUD check
-    expect(screen.getByText(/FLIGHT 12X • IN-FLIGHT INVESTIGATION TERMINAL/i)).toBeInTheDocument();
-    expect(screen.getByText(/The 12th Passenger Cipher Decryption Shards/i)).toBeInTheDocument();
+    // Flight VX1998 HUD check
+    expect(screen.getByText(/FLIGHT VX1998 • IN-FLIGHT INVESTIGATION TERMINAL/i)).toBeInTheDocument();
+    expect(screen.getByText(/Black-Box Shards & Group Keyword/i)).toBeInTheDocument();
 
     // Wait for checkpoint data to resolve
     await waitFor(() => {
@@ -163,7 +163,7 @@ describe('TeamDashboard Component', () => {
 
     // Check that title and location clue are rendered
     expect(screen.getAllByText('Forward Galley & First Class')).toHaveLength(2);
-    expect(screen.getAllByText('Look behind the seat pocket in row 12')).toHaveLength(2);
+    expect(screen.getByText('Look behind the seat pocket in row 12')).toBeInTheDocument();
 
     // Check puzzle prompt and interactive input form resolved
     await waitFor(() => {

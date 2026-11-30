@@ -16,6 +16,10 @@ export interface ITeamProgress {
   pointsAwarded: number;
   submittedAnswer: string | null;
   attemptsCount: number;
+  wrongAttemptsCount?: number;
+  emergencyDecrypted?: boolean;
+  bonusQuizCompleted?: boolean;
+  bonusQuizPoints?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -85,6 +89,24 @@ const teamProgressSchema = new Schema<ITeamProgress, TeamProgressModel>(
       trim: true,
     },
     attemptsCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    wrongAttemptsCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    emergencyDecrypted: {
+      type: Boolean,
+      default: false,
+    },
+    bonusQuizCompleted: {
+      type: Boolean,
+      default: false,
+    },
+    bonusQuizPoints: {
       type: Number,
       default: 0,
       min: 0,

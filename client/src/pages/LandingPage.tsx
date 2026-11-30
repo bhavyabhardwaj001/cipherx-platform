@@ -8,7 +8,7 @@ export const LandingPage: React.FC = () => {
         {/* Top Event Metadata Bar */}
         <div className="border-y border-white/10 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-slate-400 uppercase tracking-widest">
           <span>UX CLUB &bull; VIT BHOPAL UNIVERSITY</span>
-          <span className="text-emerald-400 font-semibold">06 DEC 2026 &bull; AB1 AUDITORIUM 2 &bull; 1H 45M</span>
+          <span className="text-emerald-400 font-semibold">06 DEC 2026 &bull; AB1 AUDITORIUM 2 &bull; 03:45–05:45 PM</span>
         </div>
 
         {/* Asymmetric 2-Column Editorial Hero */}
@@ -26,36 +26,36 @@ export const LandingPage: React.FC = () => {
                 CIPHER<span className="text-emerald-400">X</span>
               </h1>
               <p className="font-mono text-xs sm:text-base text-slate-300 tracking-wide">
-                CASE FILE: <span className="text-white font-bold">THE 12TH PASSENGER</span> &mdash; FLIGHT 12X
+                CASE FILE: <span className="text-white font-bold">THE 12TH PASSENGER</span> &mdash; FLIGHT VX1998
               </p>
             </div>
 
             <div className="border-l-2 border-emerald-500/70 pl-3.5 sm:pl-4 space-y-2 text-sm sm:text-base text-slate-200 leading-relaxed">
               <p>
-                Eleven on the manifest. Twelve in the cabin. Six missing items hidden in plain sight.
+                Eleven passengers find their seats. The twelfth never does. Seat 12 belongs to Elena Ross, 27 — vanished before takeoff.
               </p>
               <p className="text-slate-400 text-xs sm:text-sm font-mono">
-                Track the clues across Garden, MPH, Parking, and Auditorium before touchdown.
+                Recover all 6 black-box shards across campus, rebuild the keyword, and uncover what happened to Seat 12.
               </p>
             </div>
 
             {/* Key Facts Table */}
             <div className="grid grid-cols-2 sm:grid-cols-4 border border-white/10 bg-[#0d1410]/80 rounded-md divide-y sm:divide-y-0 sm:divide-x divide-white/10 font-mono">
               <div className="p-3">
-                <span className="text-[10px] text-slate-400 block">MANIFEST</span>
-                <span className="text-sm font-bold text-white">11 / 12</span>
+                <span className="text-[10px] text-slate-400 block">FLIGHT</span>
+                <span className="text-sm font-bold text-white">VX1998</span>
               </div>
               <div className="p-3">
-                <span className="text-[10px] text-slate-400 block">BLACKOUT</span>
-                <span className="text-sm font-bold text-white">04:12 (12s)</span>
+                <span className="text-[10px] text-slate-400 block">PASSENGER</span>
+                <span className="text-sm font-bold text-white">ELENA ROSS</span>
               </div>
               <div className="p-3">
-                <span className="text-[10px] text-slate-400 block">ZONES</span>
-                <span className="text-sm font-bold text-white">4 + FINALE</span>
+                <span className="text-[10px] text-slate-400 block">STATIONS</span>
+                <span className="text-sm font-bold text-white">6 ZONES</span>
               </div>
               <div className="p-3">
                 <span className="text-[10px] text-slate-400 block">TARGET</span>
-                <span className="text-sm font-bold text-emerald-400">12 LETTERS</span>
+                <span className="text-sm font-bold text-emerald-400">SEAT 12</span>
               </div>
             </div>
 
@@ -76,19 +76,19 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Flight 12X Boarding Pass #12 Prop */}
+          {/* Right: Flight VX1998 Boarding Pass #12 Prop */}
           <div className="lg:col-span-5 space-y-4">
             <div className="bg-gradient-to-br from-[#111b15] via-[#0b110e] to-[#080b09] border border-white/15 rounded-lg overflow-hidden shadow-xl">
               <div className="bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 px-4 py-2.5 flex items-center justify-between font-mono text-xs font-black tracking-wider">
-                <span>BOARDING PASS // CHARTER 12X</span>
-                <span>SEAT 12</span>
+                <span>CIPHERX AIRLINES // FLIGHT VX1998</span>
+                <span>SEAT 12 ?</span>
               </div>
 
               <div className="p-4 sm:p-5 space-y-4 font-mono">
                 <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-4">
                   <div>
                     <span className="text-[10px] text-slate-400 block">PASSENGER</span>
-                    <span className="text-base sm:text-lg font-black text-white tracking-wider">[ X ] UNKNOWN</span>
+                    <span className="text-base sm:text-lg font-black text-white tracking-wider">ELENA ROSS</span>
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] text-slate-400 block">GATE</span>
@@ -98,16 +98,16 @@ export const LandingPage: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-500 block">DEPARTED</span>
-                    <span className="text-slate-200 font-bold">12:12 AM</span>
+                    <span className="text-[10px] text-slate-500 block">FROM</span>
+                    <span className="text-slate-200 font-bold">BHO</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">SEAT</span>
-                    <span className="text-amber-300 font-bold">WARM</span>
+                    <span className="text-[10px] text-slate-500 block">STATUS</span>
+                    <span className="text-amber-300 font-bold">MISSING</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-500 block">DEST</span>
-                    <span className="text-slate-200 font-bold">AB1 AUD2</span>
+                    <span className="text-[10px] text-slate-500 block">TO</span>
+                    <span className="text-slate-200 font-bold">????</span>
                   </div>
                 </div>
 
@@ -127,17 +127,17 @@ export const LandingPage: React.FC = () => {
                       )
                     )}
                   </svg>
-                  <span className="text-[10px] text-slate-500">12X-SEAT12-X</span>
+                  <span className="text-[10px] text-slate-500">VX1998-SEAT12</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-[#0b100d] border border-white/10 rounded-md p-3.5 font-mono text-xs text-slate-300 space-y-1">
               <p className="text-slate-400">
-                <span className="text-emerald-400">$</span> ./audit_cabin --flight=12X
+                <span className="text-emerald-400">$</span> ./blackbox --flight=VX1998
               </p>
-              <p>&gt; routes: Garden, MPH, Parking, Audi</p>
-              <p className="text-emerald-400">&gt; status: airborne // awaiting investigation</p>
+              <p>&gt; black box: 6 encrypted shards across campus</p>
+              <p className="text-emerald-400">&gt; seat 12 is still empty. will you take it?</p>
             </div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export const LandingPage: React.FC = () => {
           >
             <div>
               <span className="text-[10px] font-mono text-emerald-400 block">02 // Volunteer</span>
-              <span className="text-sm font-bold text-white">Cabin Crew Desk</span>
+              <span className="text-sm font-bold text-white">Station Marshal Desk</span>
             </div>
             <span className="font-mono text-xs text-slate-400 group-hover:text-emerald-400 transition">
               &rarr;

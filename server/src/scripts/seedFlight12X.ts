@@ -7,157 +7,244 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../server/.env') });
 
 import { connectDatabase, disconnectDatabase } from '../database/index.js';
-import { Team } from '../models/team.model.js';
+import { Team, type RouteGroup } from '../models/team.model.js';
 import { Checkpoint } from '../models/checkpoint.model.js';
 import { Puzzle } from '../models/puzzle.model.js';
 import { TeamProgress } from '../models/teamProgress.model.js';
 
-async function seedFlight12X(): Promise<void> {
-  console.log('[Flight 12X Seeder] Connecting to database...');
+async function seedVX1998(): Promise<void> {
+  console.log('[VX1998 Seeder] Connecting to database...');
   await connectDatabase();
 
-  console.log('[Flight 12X Seeder] Seeding 4 Campus Locations + Finale with 4-Route Distribution...');
+  console.log('[VX1998 Seeder] Seeding 6 Stations x 6 Group Variants (36 puzzles)...');
 
-  // 1. Define the 4 physical campus zones + 1 shared Finale
-  const stationsData = [
-    {
-      code: 'GARDEN',
-      title: 'Garden — Cabin Blackout Photograph',
-      description:
-        'A dark, underexposed cabin photograph captured during the 4:12 a.m. blackout.',
-      locationClue: 'Proceed to the Campus Garden. Locate the Boarding Pass QR to open the forensic darkroom.',
-      zoneName: 'Garden (Cabin Zone)',
-      qrToken: 'BOARDING-PASS-GARDEN',
-      nameShardLetters: 'SID',
-      orderIndex: 0,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
-      puzzle: {
-        title: 'Forensic Blackout Photograph Enhancer',
-        prompt:
-          'Nothing is visible in the raw 4:12 a.m. photograph. Adjust the Exposure and Contrast sliders to recover the hidden reflection.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['FLASH412'],
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'Drag Exposure above 500% and Contrast above 300% to reveal the hidden text.',
-            penaltyPoints: 10,
-          },
-        ],
-      },
-    },
+  const stations = [
     {
       code: 'MPH',
-      title: 'MPH — 4:12 AM Blackout Breakers',
+      title: "MPH — The Lion's Ledger",
       description:
-        'At 4:12 a.m., every light in the cabin went out for 12 seconds. The cargo electrical bus tripped.',
-      locationClue: 'Proceed to the MPH (Multi-Purpose Hall). Scan the Zone QR to access the breaker panel.',
-      zoneName: 'MPH (Cargo Hold)',
-      qrToken: 'BOARDING-PASS-MPH',
-      nameShardLetters: 'DHA',
+        "Before dawn the ground crew logged a radio check from the apron. The lion statue has guarded this gate longer than anyone has worked here. The log was typed in binary shorthand and shifted by a pilot's Caesar.",
+      locationClue: 'Multi-Purpose Hall garden — look for the university mascot (lion statue).',
+      zoneName: 'Station 1 · The Ground Crew Apron (MPH)',
+      qrToken: 'VX1998-MPH',
+      timeCapMinutes: 8,
+      storyShardTitle: 'SHARD 1: GROUND CREW LOG · recorded by the ground crew chief',
+      storyShardQuote:
+        '“04:40 hours. Ross walked the apron alone before dawn and signed the pre-flight sheet herself. Strange request: she asked us to repaint the number on Seat 12. ‘Not for me,’ she said. ‘For whoever sits there.’ We painted it.”',
+      fragmentLettersByGroup: { A: 'B', B: 'C', C: 'T', D: 'F', E: 'P', F: 'A' },
+      crypticClue:
+        'Bronze and stone, the pride of campus never sleeps. Where shuttlecocks fly and spikes land, ringed by courts, a garden hides its king. Beyond it, hands heal and hands build from scratch, on wheels.',
+      destinationHints: {
+        hint1: "Look for the university's mascot.",
+        hint2: 'The Multi-Purpose Hall garden, with the courts around it.',
+      },
+      orderIndex: 0,
+      points: 100,
+      puzzle: {
+        title: "The Lion's Ledger (Binary + Caesar -3)",
+        prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.',
+        hints: [
+          { hintNumber: 1, clue: 'Each group of 8 digits is one ASCII letter. Convert binary to text first.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Move each letter 3 places back in the alphabet (D becomes A).', penaltyPoints: 25 },
+        ],
+        groupVariants: {
+          A: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['ROAR'], metadata: { type: 'binary_caesar', binary: '01010101 01010010 01000100 01010101', shift: -3 } },
+          B: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['PRIDE'], metadata: { type: 'binary_caesar', binary: '01010011 01010101 01001100 01000111 01001000', shift: -3 } },
+          C: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['MANE'], metadata: { type: 'binary_caesar', binary: '01010000 01000100 01010001 01001000', shift: -3 } },
+          D: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['CLAW'], metadata: { type: 'binary_caesar', binary: '01000110 01001111 01000100 01011010', shift: -3 } },
+          E: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['GROWL'], metadata: { type: 'binary_caesar', binary: '01001010 01010101 01010010 01011010 01001111', shift: -3 } },
+          F: { prompt: 'Each group of eight is one letter. Caesar was a pilot too. Shift every letter back by three.', acceptedAnswers: ['FANG'], metadata: { type: 'binary_caesar', binary: '01001001 01000100 01010001 01001010', shift: -3 } },
+        },
+      },
+    },
+    {
+      code: 'LAB-COMPLEX',
+      title: 'Lab Complex — Radio Check',
+      description:
+        'The Lab Complex is the radio room. The cyber lab listens, the drone lab watches, and a real aircraft sits in the aerospace lab. The last transmission from Ross is hidden in a coded signal.',
+      locationClue: 'Lab Complex lobby — do not enter labs.',
+      zoneName: 'Station 2 · The Radio Room (Lab Complex)',
+      qrToken: 'VX1998-LAB',
+      timeCapMinutes: 8,
+      storyShardTitle: 'SHARD 2: RADIO CHECK · recorded by the radio operator',
+      storyShardQuote:
+        '“Last transmission from Ross, 06:12: ‘If I disappear, do not search for me. Search for the person who reads this message. Tell them I kept their seat warm.’ Then static.”',
+      fragmentLettersByGroup: { A: 'H', B: 'I', C: 'W', D: 'L', E: 'I', F: 'S' },
+      crypticClue:
+        'A house of glass where careers take off, and so does something that was never meant to leave the ground. Hackers train within, drones practise above.',
+      destinationHints: {
+        hint1: 'Placement cell, cyber lab and drone lab share one glass building.',
+        hint2: 'The Lab Complex, with the real aircraft inside.',
+      },
       orderIndex: 1,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
+      points: 100,
       puzzle: {
-        title: '4:12 AM Blackout Circuit Breakers',
-        prompt:
-          'Follow the Flight 12X wiring rules and balance the bus voltage to exactly 120V to pop open the coin locker.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['MINT12'],
+        title: 'Incoming Transmission (Morse Code)',
+        prompt: 'Decode the aviation word in the incoming Morse transmission (listen or read the dots and dashes).',
         hints: [
-          {
-            hintNumber: 1,
-            clue: 'Keep C (40V) ON, then add A (50V) + B (30V) = 120V with D and E OFF.',
-            penaltyPoints: 10,
-          },
+          { hintNumber: 1, clue: 'A short beep is a dot (.) and a long beep is a dash (-). Spaces separate letters.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Open the Morse Code Reference Guide below to match each letter.', penaltyPoints: 25 },
         ],
+        groupVariants: {
+          A: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['MAYDAY'], metadata: { type: 'morse', morse: '-- .- -.-- -.. .- -.--' } },
+          B: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['RUNWAY'], metadata: { type: 'morse', morse: '.-. ..- -. .-- .- -.--' } },
+          C: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['COCKPIT'], metadata: { type: 'morse', morse: '-.-. --- -.-. -.- .--. .. -' } },
+          D: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['HANGAR'], metadata: { type: 'morse', morse: '.... .- -. --. .- .-.' } },
+          E: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['FLAPS'], metadata: { type: 'morse', morse: '..-. .-.. .- .--. ...' } },
+          F: { prompt: 'Decode the incoming Morse transmission.', acceptedAnswers: ['RADAR'], metadata: { type: 'morse', morse: '.-. .- -.. .- .-.' } },
+        },
       },
     },
     {
-      code: 'PARKING',
-      title: 'Parking — Flight Manifest Script',
+      code: 'CANTEENS',
+      title: 'Mayuri & Underbelly — The Galley Receipt',
       description:
-        'The passenger who signed off on the manifest rewrite dropped his silver pen near the terminal.',
-      locationClue: 'Proceed to the Campus Parking Zone. Scan the Zone QR to open the manifest debugger.',
-      zoneName: 'Parking (Avionics Bay)',
-      qrToken: 'BOARDING-PASS-PARKING',
-      nameShardLetters: 'RTH',
+        'The galley steward wrote the order for Seat 12 on a receipt in two layers of code: letters turned into numbers, and the alphabet read in a mirror.',
+      locationClue: 'Mayuri or Underbelly canteen entrance/side wall (either plate works).',
+      zoneName: 'Station 3 · The Galley (Canteens)',
+      qrToken: 'VX1998-CANTEEN',
+      timeCapMinutes: 7,
+      storyShardTitle: 'SHARD 3: GALLEY REPORT · recorded by the catering steward',
+      storyShardQuote:
+        '“Seat 12’s breakfast tray came back untouched, with a note under the cup: SAVE MY SEAT. Nobody has touched the tray since. It is still warm, and I cannot explain why.”',
+      fragmentLettersByGroup: { A: 'O', B: 'P', C: 'E', D: 'I', E: 'L', F: 'C' },
+      crypticClue:
+        'Two kitchens: one named for a feathered dancer, one that hides below the surface. When the trail goes cold, follow your stomach.',
+      destinationHints: {
+        hint1: 'Mayuri names a bird that dances.',
+        hint2: 'The campus canteens: Mayuri and Underbelly.',
+      },
       orderIndex: 2,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
+      points: 100,
       puzzle: {
-        title: 'Debug the Flight Manifest Script (The Pen)',
-        prompt:
-          'A passenger used this script to hide Seat 12 from the headcount. Click the buggy line in the interactive debugger and apply the right patch.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['QUILL12'],
+        title: 'The Galley Receipt (A1Z26 + Atbash)',
+        prompt: 'Numbers are letters (A=1, B=2 ... Z=26). The steward wrote in a mirror (A<->Z, B<->Y). Decode the food item Seat 12 ordered.',
         hints: [
-          {
-            hintNumber: 1,
-            clue: 'In Python, range(1, 12) stops at 11! Fix line 4 so Seat 12 is included.',
-            penaltyPoints: 10,
-          },
+          { hintNumber: 1, clue: 'First convert each number to a letter: A=1, B=2, ..., Z=26.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Then mirror the alphabet (Atbash): A swaps with Z, B with Y, C with X.', penaltyPoints: 25 },
         ],
+        groupVariants: {
+          A: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['SAMOSA'], metadata: { type: 'atbash_a1z26', receipt: '8-26-14-12-8-26' } },
+          B: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['CHAI'], metadata: { type: 'atbash_a1z26', receipt: '24-19-26-18' } },
+          C: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['NOODLES'], metadata: { type: 'atbash_a1z26', receipt: '13-12-12-23-15-22-8' } },
+          D: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['PARATHA'], metadata: { type: 'atbash_a1z26', receipt: '11-26-9-26-7-19-26' } },
+          E: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['COFFEE'], metadata: { type: 'atbash_a1z26', receipt: '24-12-21-21-22-22' } },
+          F: { prompt: 'Decode the Seat 12 galley receipt: numbers (A=1..Z=26) then mirror alphabet (A<->Z).', acceptedAnswers: ['MAGGI'], metadata: { type: 'atbash_a1z26', receipt: '14-26-20-20-18' } },
+        },
       },
     },
     {
-      code: 'AUDI',
-      title: 'Auditorium — Luggage Tag & Radio',
+      code: 'ARCH-BLOCK',
+      title: 'Architecture Block — The Blueprint Chain',
       description:
-        'Seat 12 was still warm, and a torn leather luggage tag was tucked under the armrest.',
-      locationClue: 'Proceed to the Auditorium Zone. Scan the Zone QR to access the compass cipher.',
-      zoneName: 'Auditorium (Gate 12)',
-      qrToken: 'BOARDING-PASS-AUDI',
-      nameShardLetters: 'RAO',
+        "The architect's sheets were split into three blueprint panels (Sheet I, II, III). Solve the three number patterns and join them with hyphens (e.g. 32-8-27).",
+      locationClue: 'Architecture Block front — three A3 stand-up boards (Sheet I, II, III).',
+      zoneName: 'Station 4 · The Drawing Office (Architecture Block)',
+      qrToken: 'VX1998-ARCH',
+      timeCapMinutes: 9,
+      storyShardTitle: 'SHARD 4: BLUEPRINT ADDENDUM · recorded by the aircraft draughtsman',
+      storyShardQuote:
+        '“The drawings show a hatch beneath Seat 12 that exists in no manufacturer’s design. Someone added it in pencil, with a note: ‘Open only for the one who reaches the final key.’”',
+      fragmentLettersByGroup: { A: 'P', B: 'H', C: 'L', D: 'G', E: 'O', F: 'E' },
+      crypticClue:
+        'Its neighbour is glass too, but here nothing computes. Things are drawn before they exist. Find the twin of the house that holds a plane.',
+      destinationHints: {
+        hint1: 'It stands right next to the Lab Complex.',
+        hint2: 'The Architecture Block.',
+      },
       orderIndex: 3,
-      points: 150,
-      status: 'published' as const,
-      type: 'puzzle' as const,
+      points: 100,
       puzzle: {
-        title: 'Luggage Tag ROT-12 Compass Cipher',
-        prompt:
-          'Inspect the luggage tag rendered below. Flight 12X drifted 12 degrees — rotate the inner compass dial to reverse the shift and decode the missing cabin item.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['BLANKET'],
+        title: 'The Blueprint Chain (3 Number Patterns)',
+        prompt: 'Find the next number in Sheet I, Sheet II, and Sheet III. Submit them in order I-II-III separated by hyphens.',
         hints: [
-          {
-            hintNumber: 1,
-            clue: 'Set Dial Shift to 12 until N X M Z W Q F forms an English word.',
-            penaltyPoints: 10,
-          },
+          { hintNumber: 1, clue: 'Sheet I multiplies by a constant. Sheet II adds the previous two terms. Sheet III follows n^2 + k.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Format your answer strictly with hyphens, like: 32-8-27.', penaltyPoints: 25 },
         ],
+        groupVariants: {
+          A: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['32-8-27'], metadata: { type: 'pattern_chain', s1: '2, 4, 8, 16, ?', s2: '1, 1, 2, 3, 5, ?', s3: '3, 6, 11, 18, ?' } },
+          B: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['48-11-26'], metadata: { type: 'pattern_chain', s1: '3, 6, 12, 24, ?', s2: '2, 1, 3, 4, 7, ?', s3: '2, 5, 10, 17, ?' } },
+          C: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['162-18-28'], metadata: { type: 'pattern_chain', s1: '2, 6, 18, 54, ?', s2: '1, 3, 4, 7, 11, ?', s3: '4, 7, 12, 19, ?' } },
+          D: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['80-16-30'], metadata: { type: 'pattern_chain', s1: '5, 10, 20, 40, ?', s2: '2, 2, 4, 6, 10, ?', s3: '6, 9, 14, 21, ?' } },
+          E: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['243-14-29'], metadata: { type: 'pattern_chain', s1: '3, 9, 27, 81, ?', s2: '3, 1, 4, 5, 9, ?', s3: '5, 8, 13, 20, ?' } },
+          F: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['64-13-31'], metadata: { type: 'pattern_chain', s1: '4, 8, 16, 32, ?', s2: '1, 2, 3, 5, 8, ?', s3: '7, 10, 15, 22, ?' } },
+        },
       },
     },
     {
-      code: 'FINALE-AUDI',
-      title: 'AB1 Auditorium 2 — The Safety Card Reveal',
+      code: 'AB-FRONT',
+      title: 'Academic Block Front — Jet-Bridge Diagnostics',
       description:
-        'You have cleared all 4 campus zones and recovered all 12 letters (SID, DHA, RTH, RAO). Inspect the Safety Card nobody ever reads.',
-      locationClue: 'Return to AB1 Auditorium 2 for the Final Reveal.',
-      zoneName: 'AB1 Auditorium 2 (Finale)',
-      qrToken: 'BOARDING-PASS-FINALE',
-      nameShardLetters: '',
+        "The attendant's gate-counter program prints the wrong code. Fix the two Python bugs in your mind or the interactive debugger and submit its true output.",
+      locationClue: 'Academic Block Front near the big red pipe (stay 5m back from the drain).',
+      zoneName: 'Station 5 · The Jet Bridge (AB Front)',
+      qrToken: 'VX1998-ABFRONT',
+      timeCapMinutes: 9,
+      storyShardTitle: 'SHARD 5: JET-BRIDGE COUNT · recorded by the boarding attendant',
+      storyShardQuote:
+        '“I counted eleven passengers through the bridge. The scanner logged twelve. The twelfth boarding pass was scanned twice: once at 05:58 by Ross, and once at a time that has not happened yet.”',
+      fragmentLettersByGroup: { A: 'A', B: 'E', C: 'V', D: 'H', E: 'T', F: 'N' },
+      crypticClue:
+        'A channel carries what nobody wants to name. Beside it, a giant crimson tube where travellers sit and wait for boarding.',
+      destinationHints: {
+        hint1: 'The front of an academic block, beside a drain.',
+        hint2: 'The big red pipe at the Academic Block Front. Stay well back from the drain.',
+      },
       orderIndex: 4,
-      points: 250,
-      status: 'published' as const,
-      type: 'puzzle' as const,
+      points: 100,
       puzzle: {
-        title: 'Identify the 12th Passenger (Safety Card)',
-        prompt:
-          'Open the Flight 12X Safety Card, zoom in on the tiny micro-print at the bottom corner, and name the 12th Passenger before touchdown.',
-        puzzleType: 'text_input' as const,
-        acceptedAnswers: ['SIDDHARTH RAO', 'SIDDHARTHRAO'],
+        title: 'Jet-Bridge Diagnostics (Python 2-Bug Fix)',
+        prompt: 'Find the two bugs in the Python gate-counter script and submit the fixed output.',
         hints: [
-          {
-            hintNumber: 1,
-            clue: 'Click "Inspect Safety Card" and zoom in to read the designer credit line.',
-            penaltyPoints: 15,
-          },
+          { hintNumber: 1, clue: 'The loop skips the first gate! Check where range() starts.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Gate values must be whole integers, so wrap the square root in int().', penaltyPoints: 25 },
         ],
+        groupVariants: {
+          A: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['2345'], metadata: { type: 'python_debug', gates: [4, 9, 16, 25] } },
+          B: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['3456'], metadata: { type: 'python_debug', gates: [9, 16, 25, 36] } },
+          C: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['4567'], metadata: { type: 'python_debug', gates: [16, 25, 36, 49] } },
+          D: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['5678'], metadata: { type: 'python_debug', gates: [25, 36, 49, 64] } },
+          E: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['1234'], metadata: { type: 'python_debug', gates: [1, 4, 9, 16] } },
+          F: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['6789'], metadata: { type: 'python_debug', gates: [36, 49, 64, 81] } },
+        },
+      },
+    },
+    {
+      code: 'OPEN-AUDI',
+      title: 'Open Auditorium — Bus Bay Shuffle',
+      description:
+        'The tower controller needs four buses (A, B, C, D) lined up in bays 1 to 4 from left to right before Flight VX1998 can be cleared.',
+      locationClue: 'Open Auditorium pedestrian side near bus parking (stay out of vehicle lanes).',
+      zoneName: 'Station 6 · The Control Tower (Open Auditorium)',
+      qrToken: 'VX1998-OPENAUDI',
+      timeCapMinutes: 8,
+      storyShardTitle: 'SHARD 6: TOWER CLEARANCE · recorded by the tower controller',
+      storyShardQuote:
+        '“VX1998 was cleared for departure with a special remark: ‘Seat 12 reserved. Passenger: INVESTIGATOR. Arrival pending.’ Hold the aircraft at the gate until the passenger boards.”',
+      fragmentLettersByGroup: { A: 'L', B: 'R', C: 'E', D: 'T', E: 'S', F: 'T' },
+      crypticClue:
+        'Where wheels rest for the night, facing a white house of authority. The tower that cleared Flight 1998 is in front of you.',
+      destinationHints: {
+        hint1: 'Bus parking opposite a white residence.',
+        hint2: 'The Open Auditorium and the bus parking.',
+      },
+      orderIndex: 5,
+      points: 100,
+      puzzle: {
+        title: 'Bus Bay Shuffle (Logic Grid)',
+        prompt: 'Order buses A, B, C, and D from Bay 1 to Bay 4 using the four clues.',
+        hints: [
+          { hintNumber: 1, clue: 'Draw four boxes for Bays 1 to 4 and cross out impossible positions.', penaltyPoints: 10 },
+          { hintNumber: 2, clue: 'Lock down the fixed bay clues first, then place the relative left/right clues.', penaltyPoints: 25 },
+        ],
+        groupVariants: {
+          A: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['BDAC'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 2.', '2. Bus C is in bay 4.', '3. Bus B is parked somewhere to the left of Bus A.', '4. Bus B is right next to Bus D.'] } },
+          B: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['ACBD'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 4.', '2. Bus A is not next to Bus D.', '3. Bus A is not next to Bus B.', '4. Bus A is right next to Bus C.'] } },
+          C: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['CDBA'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 2.', '2. Bus C is not in bay 3.', '3. Bus B is parked somewhere to the left of Bus A.', '4. Bus B is in bay 3.'] } },
+          D: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['CADB'], metadata: { type: 'bus_logic', clues: ['1. Bus C is parked somewhere to the left of Bus A.', '2. Bus A is in bay 2.', '3. Bus B is in bay 4.', '4. Bus A is not next to Bus B.'] } },
+          E: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['DCAB'], metadata: { type: 'bus_logic', clues: ['1. Bus A is in bay 3.', '2. Bus B is not in bay 1.', '3. Bus C is in bay 2.', '4. Bus D is parked somewhere to the left of Bus C.'] } },
+          F: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['ADCB'], metadata: { type: 'bus_logic', clues: ['1. Bus A is not in bay 2.', '2. Bus A is in bay 1.', '3. Bus B is in bay 4.', '4. Bus B is not next to Bus D.'] } },
+        },
       },
     },
   ];
@@ -166,7 +253,7 @@ async function seedFlight12X(): Promise<void> {
   await Checkpoint.deleteMany({});
 
   const cpMap = new Map<string, typeof Checkpoint.prototype>();
-  for (const s of stationsData) {
+  for (const s of stations) {
     const checkpoint = await Checkpoint.create({
       code: s.code,
       title: s.title,
@@ -174,19 +261,25 @@ async function seedFlight12X(): Promise<void> {
       locationClue: s.locationClue,
       zoneName: s.zoneName,
       qrToken: s.qrToken,
-      nameShardLetters: s.nameShardLetters,
+      timeCapMinutes: s.timeCapMinutes,
+      storyShardTitle: s.storyShardTitle,
+      storyShardQuote: s.storyShardQuote,
+      fragmentLettersByGroup: s.fragmentLettersByGroup,
+      crypticClue: s.crypticClue,
+      destinationHints: s.destinationHints,
       orderIndex: s.orderIndex,
       points: s.points,
-      status: s.status,
-      type: s.type,
+      status: 'published',
+      type: 'puzzle',
     });
 
     await Puzzle.create({
       checkpointId: checkpoint._id,
       title: s.puzzle.title,
       prompt: s.puzzle.prompt,
-      puzzleType: s.puzzle.puzzleType,
-      acceptedAnswers: s.puzzle.acceptedAnswers,
+      puzzleType: 'text_input',
+      acceptedAnswers: s.puzzle.groupVariants.A.acceptedAnswers,
+      groupVariants: s.puzzle.groupVariants,
       hints: s.puzzle.hints,
       orderIndex: 0,
     });
@@ -194,33 +287,53 @@ async function seedFlight12X(): Promise<void> {
     cpMap.set(s.code, checkpoint);
   }
 
-  // 2. Seed 4 Staggered Team Groups (plus TEAM-ALPHA on Route A)
+  // Latin square routes from Section 4.1
+  const latinSquare: Record<RouteGroup, string[]> = {
+    A: ['CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK'],
+    B: ['MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS'],
+    C: ['AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH'],
+    D: ['LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT'],
+    E: ['OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX'],
+    F: ['ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI'],
+  };
+
   const pinHash = await Team.hashPin('1212');
-  const teamRoutes: { code: string; name: string; route: string[] }[] = [
-    { code: 'TEAM-ALPHA', name: 'Flight 12X (Group A)', route: ['GARDEN', 'MPH', 'AUDI', 'PARKING', 'FINALE-AUDI'] },
-    { code: 'TEAM-A', name: 'Route A Squad', route: ['GARDEN', 'MPH', 'AUDI', 'PARKING', 'FINALE-AUDI'] },
-    { code: 'TEAM-B', name: 'Route B Squad', route: ['MPH', 'PARKING', 'GARDEN', 'AUDI', 'FINALE-AUDI'] },
-    { code: 'TEAM-C', name: 'Route C Squad', route: ['PARKING', 'AUDI', 'MPH', 'GARDEN', 'FINALE-AUDI'] },
-    { code: 'TEAM-D', name: 'Route D Squad', route: ['AUDI', 'GARDEN', 'PARKING', 'MPH', 'FINALE-AUDI'] },
+  const demoTeams: { code: string; name: string; group: RouteGroup }[] = [
+    { code: 'TEAM-ALPHA', name: 'Investigators Alpha (Group A)', group: 'A' },
+    { code: 'GROUP-A', name: 'Flight VX1998 Group A', group: 'A' },
+    { code: 'GROUP-B', name: 'Flight VX1998 Group B', group: 'B' },
+    { code: 'GROUP-C', name: 'Flight VX1998 Group C', group: 'C' },
+    { code: 'GROUP-D', name: 'Flight VX1998 Group D', group: 'D' },
+    { code: 'GROUP-E', name: 'Flight VX1998 Group E', group: 'E' },
+    { code: 'GROUP-F', name: 'Flight VX1998 Group F', group: 'F' },
   ];
 
-  for (const tr of teamRoutes) {
+  for (const t of demoTeams) {
     const team = await Team.findOneAndUpdate(
-      { teamCode: tr.code },
+      { teamCode: t.code },
       {
-        teamCode: tr.code,
-        teamName: tr.name,
+        teamCode: t.code,
+        teamName: t.name,
         pinHash,
         score: 0,
         status: 'active',
+        routeGroup: t.group,
+        finalTerminal: {
+          keywordVerified: false,
+          solved: false,
+          solvedAt: null,
+          pointsAwarded: 0,
+          finishRank: null,
+        },
       },
       { upsert: true, returnDocument: 'after' }
     );
 
     await TeamProgress.deleteMany({ teamId: team._id });
 
-    for (let idx = 0; idx < tr.route.length; idx++) {
-      const cp = cpMap.get(tr.route[idx]);
+    const route = latinSquare[t.group];
+    for (let idx = 0; idx < route.length; idx++) {
+      const cp = cpMap.get(route[idx]);
       if (!cp) continue;
       await TeamProgress.create({
         teamId: team._id,
@@ -231,20 +344,25 @@ async function seedFlight12X(): Promise<void> {
         isStationCheckedIn: false,
         hintsUnlocked: [],
         penaltyPointsIncurred: 0,
+        wrongAttemptsCount: 0,
+        emergencyDecrypted: false,
+        bonusQuizCompleted: false,
+        bonusQuizPoints: 0,
         pointsAwarded: 0,
         attemptsCount: 0,
       });
     }
-    console.log(`[Flight 12X Seeder] Team ${tr.code} (PIN: 1212) -> ${tr.route.join(' -> ')}`);
+
+    console.log(`[VX1998 Seeder] ${t.code} (PIN: 1212, Group ${t.group}) -> ${route.join(' -> ')}`);
   }
 
-  console.log('[Flight 12X Seeder] Done! All 4 staggered routes + Finale seeded.');
+  console.log('[VX1998 Seeder] Successfully seeded Flight VX1998 (6 stations, 36 variants, 6 Latin-square routes)!');
   await disconnectDatabase();
 }
 
-seedFlight12X()
+seedVX1998()
   .then(() => process.exit(0))
   .catch((err) => {
-    console.error('[Flight 12X Seeder] Error:', err);
+    console.error('[VX1998 Seeder] Error:', err);
     process.exit(1);
   });

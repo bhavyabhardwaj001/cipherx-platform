@@ -8,6 +8,12 @@ export interface IPuzzleHint {
   penaltyPoints: number;
 }
 
+export interface IGroupPuzzleVariant {
+  prompt: string;
+  acceptedAnswers: string[];
+  metadata?: Record<string, unknown>;
+}
+
 export interface IPuzzle {
   checkpointId: Types.ObjectId;
   title: string;
@@ -15,6 +21,7 @@ export interface IPuzzle {
   puzzleType: PuzzleType;
   options: string[];
   acceptedAnswers: string[];
+  groupVariants?: Record<string, IGroupPuzzleVariant>;
   hints: IPuzzleHint[];
   orderIndex: number;
   createdAt: Date;
@@ -83,6 +90,10 @@ const puzzleSchema = new Schema<IPuzzle, PuzzleModel>(
       type: [String],
       default: [],
       select: false, // Hidden by default in queries
+    },
+    groupVariants: {
+      type: Schema.Types.Mixed,
+      default: null,
     },
     hints: {
       type: [hintSchema],

@@ -12,6 +12,11 @@ export interface Checkpoint {
   zoneName?: string;
   qrToken?: string;
   nameShardLetters?: string;
+  timeCapMinutes?: number;
+  storyShardTitle?: string;
+  storyShardQuote?: string;
+  crypticClue?: string;
+  destinationHints?: { hint1: string; hint2: string };
   orderIndex: number;
   points: number;
   status: CheckpointStatus;
@@ -28,6 +33,20 @@ export interface PuzzleHint {
   isUnlocked?: boolean;
 }
 
+export interface PuzzleVariantMetadata {
+  type?: string;
+  binary?: string;
+  shift?: number;
+  morse?: string;
+  receipt?: string;
+  s1?: string;
+  s2?: string;
+  s3?: string;
+  gates?: number[];
+  clues?: string[];
+  [key: string]: unknown;
+}
+
 export interface Puzzle {
   _id: string;
   checkpointId: string;
@@ -35,6 +54,7 @@ export interface Puzzle {
   prompt: string;
   puzzleType: PuzzleType;
   options?: string[];
+  variantMetadata?: PuzzleVariantMetadata | null;
   hints: PuzzleHint[];
   orderIndex: number;
   acceptedAnswers?: string[]; // Only available in admin context
@@ -49,34 +69,67 @@ export interface TeamCheckpointProgress {
   locationClue?: string;
   zoneName?: string;
   nameShardLetters?: string;
+  storyShardTitle?: string;
+  storyShardQuote?: string;
+  timeCapMinutes?: number;
+  crypticClue?: string;
   orderIndex: number;
   points: number;
   type: CheckpointType;
   status: ProgressStatus;
   isStationCheckedIn?: boolean;
+  checkedInAt?: string | null;
+  emergencyDecrypted?: boolean;
+  bonusQuizCompleted?: boolean;
   pointsAwarded?: number;
   penaltyPointsIncurred?: number;
   unlockedAt?: string | null;
   completedAt?: string | null;
 }
 
+export interface UnlockedShard {
+  stationOrder: number;
+  stationNumber: number;
+  letters: string;
+  title?: string;
+  quote?: string;
+}
+
+export interface FinalTerminalSummary {
+  isUnlocked: boolean;
+  keywordVerified: boolean;
+  solved: boolean;
+  pointsAwarded: number;
+  finishRank: number | null;
+  ciphertext: string;
+  emailTwistPrompt: string;
+}
+
 export interface TeamProgressSummary {
+  routeGroup?: string | null;
   totalCheckpoints: number;
   completedCheckpoints: number;
   score: number;
-  unlockedNameShards?: { stationOrder: number; letters: string }[];
+  unlockedNameShards?: UnlockedShard[];
+  finalTerminal?: FinalTerminalSummary;
   currentCheckpoint: {
     _id: string;
     code: string;
     title: string;
     zoneName?: string;
     nameShardLetters?: string;
+    timeCapMinutes?: number;
+    crypticClue?: string;
+    destinationHints?: { hint1: string; hint2: string };
     orderIndex: number;
     points: number;
     type: CheckpointType;
     locationClue?: string;
     isStationCheckedIn?: boolean;
+    checkedInAt?: string | null;
+    unlockedAt?: string | null;
     penaltyPointsIncurred?: number;
+    wrongAttemptsCount?: number;
     hintsUnlocked?: number[];
   } | null;
 }
@@ -92,6 +145,14 @@ export interface SubmitAnswerResponse {
     correct: boolean;
     message: string;
     pointsAwarded: number;
+    speedBonus?: number;
+    triggerBonusQuiz?: boolean;
+    rewardShard?: {
+      stationNumber: number;
+      title: string;
+      quote: string;
+      letter: string;
+    };
     isEventComplete: boolean;
     nextCheckpoint: {
       _id: string;

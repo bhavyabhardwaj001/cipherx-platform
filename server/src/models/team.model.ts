@@ -1,12 +1,24 @@
 import { Schema, model, type Model, type Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export type RouteGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+
+export interface IFinalTerminalState {
+  keywordVerified: boolean;
+  solved: boolean;
+  solvedAt: Date | null;
+  pointsAwarded: number;
+  finishRank: number | null;
+}
+
 export interface ITeam {
   teamCode: string;
   teamName: string;
   pinHash: string;
   score: number;
   status: 'active' | 'disabled';
+  routeGroup?: RouteGroup | null;
+  finalTerminal?: IFinalTerminalState;
   createdBy?: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
@@ -57,6 +69,18 @@ const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
       },
       default: 'active',
       index: true,
+    },
+    routeGroup: {
+      type: String,
+      enum: ['A', 'B', 'C', 'D', 'E', 'F', null],
+      default: null,
+    },
+    finalTerminal: {
+      keywordVerified: { type: Boolean, default: false },
+      solved: { type: Boolean, default: false },
+      solvedAt: { type: Date, default: null },
+      pointsAwarded: { type: Number, default: 0 },
+      finishRank: { type: Number, default: null },
     },
     createdBy: {
       type: Schema.Types.ObjectId,

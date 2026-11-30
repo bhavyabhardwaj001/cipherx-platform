@@ -11,6 +11,12 @@ export interface ICheckpoint {
   zoneName?: string;
   qrToken?: string;
   nameShardLetters?: string;
+  timeCapMinutes?: number;
+  storyShardTitle?: string;
+  storyShardQuote?: string;
+  fragmentLettersByGroup?: Record<string, string>;
+  crypticClue?: string;
+  destinationHints?: { hint1: string; hint2: string };
   orderIndex: number;
   points: number;
   status: CheckpointStatus;
@@ -72,6 +78,34 @@ const checkpointSchema = new Schema<ICheckpoint, CheckpointModel>(
       uppercase: true,
       default: '',
       maxlength: [12, 'Name shard letters cannot exceed 12 characters'],
+    },
+    timeCapMinutes: {
+      type: Number,
+      default: 8,
+      min: 1,
+    },
+    storyShardTitle: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    storyShardQuote: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    fragmentLettersByGroup: {
+      type: Schema.Types.Mixed,
+      default: {},
+    },
+    crypticClue: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    destinationHints: {
+      hint1: { type: String, trim: true, default: '' },
+      hint2: { type: String, trim: true, default: '' },
     },
     orderIndex: {
       type: Number,
