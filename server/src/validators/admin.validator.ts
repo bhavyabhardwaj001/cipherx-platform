@@ -16,6 +16,7 @@ export const createTeamSchema = z.object({
     .trim()
     .min(4, 'PIN must be at least 4 digits/characters')
     .max(10, 'PIN cannot exceed 10 characters'),
+  routeGroup: z.enum(['A', 'B', 'C', 'D', 'E', 'F']).nullable().optional(),
 });
 
 export const updateTeamSchema = z.object({
@@ -32,6 +33,7 @@ export const updateTeamSchema = z.object({
     .max(10, 'PIN cannot exceed 10 characters')
     .optional(),
   status: z.enum(['active', 'disabled']).optional(),
+  routeGroup: z.enum(['A', 'B', 'C', 'D', 'E', 'F']).nullable().optional(),
 });
 
 export const createStaffSchema = z.object({

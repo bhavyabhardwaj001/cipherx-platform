@@ -537,13 +537,15 @@ export const TeamDashboardPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Station Timer & Auto Emergency Decrypt */}
-                <StationTimer
-                  startIso={currentCheckpoint.checkedInAt || currentCheckpoint.unlockedAt}
-                  capMinutes={currentCheckpoint.timeCapMinutes || 8}
-                  onEmergencyDecrypt={() => void handleEmergencyDecrypt()}
-                  decrypting={decrypting}
-                />
+                {/* Station Timer & Auto Emergency Decrypt (Starts after Case Plate Check-in) */}
+                {currentCheckpoint.isStationCheckedIn && (
+                  <StationTimer
+                    startIso={currentCheckpoint.checkedInAt || currentCheckpoint.unlockedAt}
+                    capMinutes={currentCheckpoint.timeCapMinutes || 8}
+                    onEmergencyDecrypt={() => void handleEmergencyDecrypt()}
+                    decrypting={decrypting}
+                  />
+                )}
 
                 {/* QR Check-In Bar */}
                 <div className="p-3.5 rounded-md bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -579,7 +581,17 @@ export const TeamDashboardPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Station Challenge Area */}
+                {/* Station Challenge Area (Gated Behind Case Plate Check-In) */}
+                {!currentCheckpoint.isStationCheckedIn ? (
+                  <div className="bg-black/40 border border-amber-500/30 rounded-lg p-5 text-center space-y-2 font-mono">
+                    <p className="text-xs font-bold text-amber-300 uppercase">
+                      STATION PUZZLE LOCKED UNTIL ARRIVAL
+                    </p>
+                    <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+                      Walk to the destination above, find the laminated Case Plate, and scan its QR (or tap &ldquo;SCAN / ENTER STATION CODE&rdquo;) to start your {currentCheckpoint.timeCapMinutes || 8}-minute clock and unlock the puzzle.
+                    </p>
+                  </div>
+                ) : (
                 <div className="bg-black/40 border border-white/10 rounded-lg p-4 sm:p-5 space-y-5">
                   {loadingPuzzles ? (
                     <p className="text-xs font-mono text-slate-400 py-3">Loading station challenge...</p>
@@ -757,6 +769,7 @@ export const TeamDashboardPage: React.FC = () => {
                     </div>
                   )}
                 </div>
+                )}
               </div>
             )}
 

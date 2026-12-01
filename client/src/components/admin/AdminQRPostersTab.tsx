@@ -41,9 +41,9 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
     <div className="space-y-6">
       <div className="bg-[#0c120f] border border-white/10 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4 print:hidden">
         <div>
-          <h2 className="text-lg font-bold text-white">Printable Google Lens Zone QR Posters</h2>
+          <h2 className="text-lg font-bold text-white">Printable Flight VX1998 Case Plates</h2>
           <p className="text-xs font-mono text-slate-400">
-            Scanning any QR with Google Lens or Phone Camera opens /team/checkin and unlocks that team&apos;s zone.
+            Print and laminate these A4 Case Plates. Scanning with Google Lens or entering the Station Code starts the team&apos;s clock and unlocks their Group (A–F) puzzle.
           </p>
         </div>
         <button
@@ -51,7 +51,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
           onClick={() => window.print()}
           className="px-4 py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black uppercase tracking-wider cursor-pointer"
         >
-          Print All Posters
+          Print All Case Plates
         </button>
       </div>
 
@@ -62,14 +62,16 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
           return (
             <div
               key={cp._id}
-              className="bg-white text-slate-950 rounded-lg border-4 border-emerald-600 p-6 space-y-4 text-center break-inside-avoid"
+              className="bg-white text-slate-950 rounded-lg border-4 border-slate-900 p-6 space-y-4 text-center break-inside-avoid"
             >
               <div className="border-b-2 border-slate-900 pb-3">
                 <p className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-700">
-                  CIPHER X // FLIGHT 12X BOARDING PASS
+                  CIPHERX // FLIGHT VX1998 CASE PLATE
                 </p>
                 <h3 className="text-2xl font-black tracking-tight mt-1">{cp.zoneName || cp.title}</h3>
-                <p className="text-xs font-mono text-slate-600 mt-0.5">ZONE CODE: {cp.code}</p>
+                <p className="text-xs font-mono text-slate-600 mt-0.5">
+                  TIME CAP: {cp.timeCapMinutes || 8} MIN
+                </p>
               </div>
 
               <div className="flex justify-center py-2">
@@ -86,14 +88,18 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
                 )}
               </div>
 
-              <div className="bg-slate-100 rounded p-3 space-y-1 font-mono text-xs">
+              <div className="bg-slate-900 text-white rounded p-3.5 space-y-1 font-mono">
+                <p className="text-[10px] text-emerald-400 uppercase tracking-widest">
+                  STATION CODE (MANUAL BACKUP)
+                </p>
+                <p className="text-xl font-black tracking-widest">{token}</p>
+              </div>
+
+              <div className="bg-slate-100 rounded p-2.5 space-y-1 font-mono text-xs">
                 <p className="font-bold text-slate-900">
                   SCAN WITH GOOGLE LENS OR PHONE CAMERA
                 </p>
-                <p className="text-[11px] text-slate-600">
-                  Backup Manual Code: <span className="font-bold text-slate-900">{token}</span>
-                </p>
-                <p className="text-[9px] text-slate-400 break-all">{checkinUrl}</p>
+                <p className="text-[9px] text-slate-500 break-all">{checkinUrl}</p>
               </div>
             </div>
           );

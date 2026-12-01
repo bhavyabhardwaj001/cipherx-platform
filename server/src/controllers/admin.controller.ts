@@ -37,7 +37,7 @@ export async function createTeam(req: Request, res: Response, next: NextFunction
       return;
     }
 
-    const { teamCode, teamName, pin } = parseResult.data;
+    const { teamCode, teamName, pin, routeGroup } = parseResult.data;
     const normalizedCode = teamCode.trim().toUpperCase();
 
     const existing = await Team.findOne({ teamCode: normalizedCode });
@@ -60,8 +60,42 @@ export async function createTeam(req: Request, res: Response, next: NextFunction
       teamName: teamName.trim(),
       pinHash,
       status: 'active',
+      routeGroup: routeGroup ?? null,
       createdBy,
     });
+
+    // If routeGroup A-F is assigned, initialize Latin-square TeamProgress rows automatically
+    if (routeGroup) {
+      const latinSquare: Record<string, string[]> = {
+        A: ['CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK'],
+        B: ['MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS'],
+        C: ['AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH'],
+        D: ['LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT'],
+        E: ['OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX'],
+        F: ['ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI'],
+      };
+      const routeCodes = latinSquare[routeGroup] || [];
+      const cps = await Checkpoint.find({ code: { $in: routeCodes }, status: 'published' }).lean();
+      const cpMap = new Map(cps.map((c) => [c.code, c._id]));
+
+      const records = routeCodes
+        .map((code, idx) => {
+          const cpId = cpMap.get(code);
+          if (!cpId) return null;
+          return {
+            teamId: team._id,
+            checkpointId: cpId,
+            routeOrder: idx,
+            status: idx === 0 ? ('unlocked' as const) : ('locked' as const),
+            unlockedAt: idx === 0 ? new Date() : null,
+          };
+        })
+        .filter((r): r is NonNullable<typeof r> => r !== null);
+
+      if (records.length > 0) {
+        await TeamProgress.insertMany(records);
+      }
+    }
 
     res.status(201).json({
       success: true,

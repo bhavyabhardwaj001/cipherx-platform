@@ -8,6 +8,7 @@ interface TeamItem {
   _id: string;
   teamCode: string;
   teamName: string;
+  routeGroup?: string | null;
   status: 'active' | 'disabled';
   createdAt: string;
 }
@@ -32,6 +33,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [newTeamCode, setNewTeamCode] = useState('');
   const [newTeamName, setNewTeamName] = useState('');
   const [newTeamPin, setNewTeamPin] = useState('');
+  const [newTeamGroup, setNewTeamGroup] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F'>('A');
   const [creatingTeam, setCreatingTeam] = useState(false);
 
   // Staff state
@@ -141,6 +143,7 @@ export const AdminDashboardPage: React.FC = () => {
           teamCode: newTeamCode.trim().toUpperCase(),
           teamName: newTeamName.trim(),
           pin: newTeamPin.trim(),
+          routeGroup: newTeamGroup,
         }),
       });
 
@@ -512,6 +515,23 @@ export const AdminDashboardPage: React.FC = () => {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  Route Group (Latin Square A–F)
+                </label>
+                <select
+                  value={newTeamGroup}
+                  onChange={(e) => setNewTeamGroup(e.target.value as 'A' | 'B' | 'C' | 'D' | 'E' | 'F')}
+                  className="w-full px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500 font-mono"
+                >
+                  {(['A', 'B', 'C', 'D', 'E', 'F'] as const).map((g) => (
+                    <option key={g} value={g}>
+                      Group {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <button
                 type="submit"
                 disabled={creatingTeam}
@@ -551,7 +571,14 @@ export const AdminDashboardPage: React.FC = () => {
                   <tbody className="divide-y divide-slate-800">
                     {teams.map((t) => (
                       <tr key={t._id} className="hover:bg-slate-800/40 transition">
-                        <td className="px-6 py-4 font-mono font-medium text-white">{t.teamCode}</td>
+                        <td className="px-6 py-4 font-mono font-medium text-white">
+                          {t.teamCode}
+                          {t.routeGroup && (
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px]">
+                              Grp {t.routeGroup}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-6 py-4">{t.teamName}</td>
                         <td className="px-6 py-4">
                           <span
