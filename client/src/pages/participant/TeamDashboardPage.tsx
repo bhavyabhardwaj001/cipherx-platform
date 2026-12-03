@@ -41,8 +41,6 @@ export const TeamDashboardPage: React.FC = () => {
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // VX1998 Pacing & Rewards state
-  const [showDestHint1, setShowDestHint1] = useState(false);
-  const [showDestHint2, setShowDestHint2] = useState(false);
   const [decrypting, setDecrypting] = useState(false);
   const [bonusQuizCpId, setBonusQuizCpId] = useState<string | null>(null);
   const [selectedShardModal, setSelectedShardModal] = useState<UnlockedShard | null>(null);
@@ -79,9 +77,6 @@ export const TeamDashboardPage: React.FC = () => {
 
   const activeCheckpointId = data?.summary?.currentCheckpoint?._id;
   useEffect(() => {
-    setShowDestHint1(false);
-    setShowDestHint2(false);
-
     if (!activeCheckpointId) {
       setActivePuzzles([]);
       return;
@@ -480,7 +475,7 @@ export const TeamDashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Cryptic Destination Clue & Hints */}
+                {/* Cryptic Destination Clue (Before Check-In) -> Location Confirmed (After Check-In) */}
                 <div className="space-y-3">
                   <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                     {currentCheckpoint.isStationCheckedIn
@@ -488,50 +483,21 @@ export const TeamDashboardPage: React.FC = () => {
                       : 'Encrypted Campus Destination'}
                   </h3>
 
-                  {currentCheckpoint.crypticClue && (
-                    <div className="p-3.5 rounded-md bg-black/50 border-l-2 border-amber-400 space-y-2">
-                      <span className="text-[10px] font-mono text-amber-300 font-bold uppercase block">
-                        CRYPTIC DESTINATION CLUE:
-                      </span>
-                      <p className="text-sm text-slate-200 italic leading-relaxed">
-                        {currentCheckpoint.crypticClue}
-                      </p>
-
-                      {(currentCheckpoint.destinationHints?.hint1 ||
-                        currentCheckpoint.destinationHints?.hint2) && (
-                        <div className="pt-2 flex flex-wrap gap-2">
-                          {currentCheckpoint.destinationHints.hint1 && (
-                            <button
-                              type="button"
-                              onClick={() => setShowDestHint1((v) => !v)}
-                              className="px-2.5 py-1 rounded bg-white/5 border border-white/15 text-[11px] font-mono text-slate-300 cursor-pointer"
-                            >
-                              {showDestHint1 ? 'Hide Nav Hint 1' : 'Nav Hint 1'}
-                            </button>
-                          )}
-                          {currentCheckpoint.destinationHints.hint2 && (
-                            <button
-                              type="button"
-                              onClick={() => setShowDestHint2((v) => !v)}
-                              className="px-2.5 py-1 rounded bg-white/5 border border-white/15 text-[11px] font-mono text-slate-300 cursor-pointer"
-                            >
-                              {showDestHint2 ? 'Hide Nav Hint 2' : 'Reveal Location'}
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {showDestHint1 && currentCheckpoint.destinationHints?.hint1 && (
-                        <p className="text-xs font-mono text-emerald-300 pt-1">
-                          Hint 1: {currentCheckpoint.destinationHints.hint1}
-                        </p>
-                      )}
-                      {showDestHint2 && currentCheckpoint.destinationHints?.hint2 && (
-                        <p className="text-xs font-mono text-amber-300 pt-1">
-                          Location: {currentCheckpoint.destinationHints.hint2}
-                        </p>
-                      )}
+                  {currentCheckpoint.isStationCheckedIn ? (
+                    <div className="p-3.5 rounded-md bg-emerald-500/15 border border-emerald-400/60 font-mono text-xs text-emerald-200 font-bold">
+                      GOOD! YOU HAVE REACHED THE CORRECT LOCATION &mdash; STATION CHALLENGE UNLOCKED.
                     </div>
+                  ) : (
+                    currentCheckpoint.crypticClue && (
+                      <div className="p-3.5 rounded-md bg-black/50 border-l-2 border-amber-400 space-y-2">
+                        <span className="text-[10px] font-mono text-amber-300 font-bold uppercase block">
+                          CRYPTIC DESTINATION CLUE:
+                        </span>
+                        <p className="text-sm text-slate-200 italic leading-relaxed">
+                          {currentCheckpoint.crypticClue}
+                        </p>
+                      </div>
+                    )
                   )}
 
                   {!currentCheckpoint.crypticClue && currentCheckpoint.locationClue && (
