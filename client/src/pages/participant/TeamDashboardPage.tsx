@@ -491,11 +491,7 @@ export const TeamDashboardPage: React.FC = () => {
                       : 'Encrypted Campus Destination'}
                   </h3>
 
-                  {currentCheckpoint.isStationCheckedIn ? (
-                    <div className="p-3.5 rounded-md bg-emerald-500/15 border border-emerald-400/60 font-mono text-xs text-emerald-200 font-bold">
-                      GOOD! YOU HAVE REACHED THE CORRECT LOCATION &mdash; STATION CHALLENGE UNLOCKED.
-                    </div>
-                  ) : (
+                  {!currentCheckpoint.isStationCheckedIn &&
                     currentCheckpoint.crypticClue && (
                       <div className="p-3.5 rounded-md bg-black/50 border-l-2 border-amber-400 space-y-2">
                         <span className="text-[10px] font-mono text-amber-300 font-bold uppercase block">
@@ -505,8 +501,7 @@ export const TeamDashboardPage: React.FC = () => {
                           {currentCheckpoint.crypticClue}
                         </p>
                       </div>
-                    )
-                  )}
+                    )}
 
                   {!currentCheckpoint.crypticClue && currentCheckpoint.locationClue && (
                     <div className="p-3.5 rounded-md bg-black/50 border-l-2 border-emerald-500 text-sm text-slate-200">
