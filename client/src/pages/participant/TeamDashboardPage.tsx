@@ -157,6 +157,7 @@ export const TeamDashboardPage: React.FC = () => {
         if (json.data.triggerBonusQuiz) {
           setBonusQuizCpId(checkpointId);
         } else {
+          setCheckinMessage(null);
           setLevelClearedModal({
             pointsAwarded: json.data.pointsAwarded ?? 0,
             shardLetter: json.data.rewardShard?.letter,
@@ -512,7 +513,7 @@ export const TeamDashboardPage: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                ) : checkinMessage?.type === 'success' ? (
+                ) : checkinMessage?.type === 'success' && currentCheckpoint.isStationCheckedIn ? (
                   <div
                     role="status"
                     className="p-4 rounded-lg border bg-emerald-500/20 border-emerald-400 text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.28)] transition-all duration-300"
