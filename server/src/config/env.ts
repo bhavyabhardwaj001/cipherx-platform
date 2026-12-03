@@ -10,6 +10,22 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
+const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
+
+function isolateTestMongoUri(rawUri: string): string {
+  if (!rawUri) return 'mongodb://127.0.0.1:27017/cipherx_test';
+  try {
+    const parsed = new URL(rawUri);
+    const dbName = parsed.pathname.replace(/^\/+/, '');
+    if (!dbName || !dbName.endsWith('_test')) {
+      parsed.pathname = '/cipherx_test';
+    }
+    return parsed.toString();
+  } catch {
+    return rawUri;
+  }
+}
+
 const envSchema = z.object({
   PORT: z
     .string()
@@ -25,10 +41,11 @@ const envSchema = z.object({
   MONGODB_URI: z
     .string()
     .default(
-      process.env.NODE_ENV === 'test'
+      isTestEnv
         ? 'mongodb://127.0.0.1:27017/cipherx_test'
         : ''
     )
+    .transform((uri) => (isTestEnv ? isolateTestMongoUri(process.env.TEST_MONGODB_URI || uri) : uri))
     .refine(
       (uri) => uri.startsWith('mongodb://') || uri.startsWith('mongodb+srv://'),
       {
