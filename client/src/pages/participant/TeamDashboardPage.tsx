@@ -48,6 +48,11 @@ export const TeamDashboardPage: React.FC = () => {
     quote: string;
     letter: string;
   } | null>(null);
+  const [levelClearedModal, setLevelClearedModal] = useState<{
+    pointsAwarded: number;
+    shardLetter?: string;
+    shardTitle?: string;
+  } | null>(null);
 
   const fetchCheckpoints = useCallback(async () => {
     try {
@@ -152,6 +157,14 @@ export const TeamDashboardPage: React.FC = () => {
         if (json.data.triggerBonusQuiz) {
           setBonusQuizCpId(checkpointId);
         } else {
+          setLevelClearedModal({
+            pointsAwarded: json.data.pointsAwarded ?? 0,
+            shardLetter: json.data.rewardShard?.letter,
+            shardTitle: json.data.rewardShard?.title,
+          });
+          setTimeout(() => {
+            setLevelClearedModal(null);
+          }, 2800);
           setTimeout(() => {
             void fetchCheckpoints();
           }, 1200);
@@ -794,7 +807,50 @@ export const TeamDashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* QR Scanner Modal */}
+        {/* Level Cleared Celebration Overlay */}
+      {levelClearedModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="max-w-sm w-full bg-[#0a1410] border-2 border-emerald-400 rounded-xl p-6 text-center space-y-4 shadow-[0_0_50px_rgba(16,185,129,0.4)] animate-[pulse_1.8s_ease-in-out_1]">
+            <div className="w-16 h-16 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-3xl font-mono font-black mx-auto shadow-[0_0_25px_rgba(16,185,129,0.6)] animate-bounce">
+              ✓
+            </div>
+            <div className="space-y-1">
+              <span className="inline-block px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-300">
+                LEVEL CLEARED
+              </span>
+              <h3 className="text-2xl font-black text-white tracking-tight">
+                Station Complete!
+              </h3>
+              <p className="text-sm font-mono font-bold text-emerald-300">
+                +{levelClearedModal.pointsAwarded} pts awarded
+              </p>
+            </div>
+            {levelClearedModal.shardLetter && (
+              <div className="p-3 rounded-lg bg-black/50 border border-emerald-500/40 font-mono space-y-1">
+                <span className="text-[10px] uppercase text-slate-400 block">
+                  BLACK-BOX SHARD RECOVERED
+                </span>
+                <span className="text-xl font-black text-emerald-300 tracking-widest">
+                  [{levelClearedModal.shardLetter}]
+                </span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setLevelClearedModal(null)}
+              className="w-full py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black uppercase tracking-wider transition cursor-pointer"
+            >
+              Continue to Next Clue
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* QR Scanner Modal */}
         <QRScannerModal
           isOpen={isQRScannerOpen}
           onClose={() => setIsQRScannerOpen(false)}
