@@ -33,7 +33,7 @@ async function seedVX1998(): Promise<void> {
         '“04:40 hours. Ross walked the apron alone before dawn and signed the pre-flight sheet herself. Strange request: she asked us to repaint the number on Seat 12. ‘Not for me,’ she said. ‘For whoever sits there.’ We painted it.”',
       fragmentLettersByGroup: { A: 'B', B: 'C', C: 'T', D: 'F', E: 'P', F: 'A' },
       crypticClue:
-        'Bronze and stone, the pride of campus never sleeps. Where shuttlecocks fly and spikes land, ringed by courts, a garden hides its king. Beyond it, hands heal and hands build from scratch, on wheels.',
+        "Follow the sound of rallies and hoops; beside the clinic and a garden's bronze .-.. .. --- -. , seek the hall of many -.-. --- ..- .-. - ... .",
       destinationHints: {
         hint1: "Look for the university's mascot.",
         hint2: 'The Multi-Purpose Hall garden, with the courts around it.',
@@ -71,7 +71,7 @@ async function seedVX1998(): Promise<void> {
         '“Last transmission from Ross, 06:12: ‘If I disappear, do not search for me. Search for the person who reads this message. Tell them I kept their seat warm.’ Then static.”',
       fragmentLettersByGroup: { A: 'H', B: 'I', C: 'W', D: 'L', E: 'I', F: 'S' },
       crypticClue:
-        'A house of glass where careers take off, and so does something that was never meant to leave the ground. Hackers train within, drones practise above.',
+        'Inside this block of department labs, .--. .-.. .- -. . wings rest indoors while futures launch at the .--. .-.. .- -.-. . -- . -. - cell.',
       destinationHints: {
         hint1: 'Placement cell, cyber lab and drone lab share one glass building.',
         hint2: 'The Lab Complex, with the real aircraft inside.',
@@ -109,7 +109,7 @@ async function seedVX1998(): Promise<void> {
         '“Seat 12’s breakfast tray came back untouched, with a note under the cup: SAVE MY SEAT. Nobody has touched the tray since. It is still warm, and I cannot explain why.”',
       fragmentLettersByGroup: { A: 'O', B: 'P', C: 'E', D: 'I', E: 'L', F: 'C' },
       crypticClue:
-        'Two kitchens: one named for a feathered dancer, one that hides below the surface. When the trail goes cold, follow your stomach.',
+        'Two -.- .. - -.-. .... . -. ... : one named for a feathered dancer, one that hides below the surface. When the trail goes cold, follow your stomach.',
       destinationHints: {
         hint1: 'Mayuri names a bird that dances.',
         hint2: 'The campus canteens: Mayuri and Underbelly.',
@@ -147,7 +147,7 @@ async function seedVX1998(): Promise<void> {
         '“The drawings show a hatch beneath Seat 12 that exists in no manufacturer’s design. Someone added it in pencil, with a note: ‘Open only for the one who reaches the final key.’”',
       fragmentLettersByGroup: { A: 'P', B: 'H', C: 'L', D: 'G', E: 'O', F: 'E' },
       crypticClue:
-        'Its neighbour is glass too, but here nothing computes. Things are drawn before they exist. Find the twin of the house that holds a plane.',
+        'No code compiles here—only .- .-. -.-. .... .. - . -.-. - ..- .-. . models, drafting tables, and design ... - ..- -.. .. --- ... .',
       destinationHints: {
         hint1: 'It stands right next to the Lab Complex.',
         hint2: 'The Architecture Block.',
@@ -185,7 +185,7 @@ async function seedVX1998(): Promise<void> {
         '“I counted eleven passengers through the bridge. The scanner logged twelve. The twelfth boarding pass was scanned twice: once at 05:58 by Ross, and once at a time that has not happened yet.”',
       fragmentLettersByGroup: { A: 'A', B: 'E', C: 'V', D: 'H', E: 'T', F: 'N' },
       crypticClue:
-        'A channel carries what nobody wants to name. Beside it, a giant crimson tube where travellers sit and wait for boarding.',
+        'In front of the oldest .- -.-. .- -.. . -- .. -.-. block, beside the open drain and lawn, students wait along a giant -.-. .-. .. -- ... --- -. pipe.',
       destinationHints: {
         hint1: 'The front of an academic block, beside a drain.',
         hint2: 'The big red pipe at the Academic Block Front. Stay well back from the drain.',
@@ -223,7 +223,7 @@ async function seedVX1998(): Promise<void> {
         '“VX1998 was cleared for departure with a special remark: ‘Seat 12 reserved. Passenger: INVESTIGATOR. Arrival pending.’ Hold the aircraft at the gate until the passenger boards.”',
       fragmentLettersByGroup: { A: 'L', B: 'R', C: 'E', D: 'T', E: 'S', F: 'T' },
       crypticClue:
-        'Where wheels rest for the night, facing a white house of authority. The tower that cleared Flight 1998 is in front of you.',
+        'Covered overhead yet named for the open air—where -... ..- ... . ... rest for the night, step toward the event ... - .- --. . .',
       destinationHints: {
         hint1: 'Bus parking opposite a white residence.',
         hint2: 'The Open Auditorium and the bus parking.',
