@@ -463,7 +463,10 @@ export const TeamDashboardPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-1 bg-emerald-500 text-slate-950 rounded text-xs font-mono font-black">
-                      CURRENT OBJECTIVE &bull; {currentCheckpoint.code}
+                      CURRENT OBJECTIVE &bull;{' '}
+                      {currentCheckpoint.isStationCheckedIn
+                        ? currentCheckpoint.code
+                        : `STEP #${currentCheckpoint.orderIndex + 1}`}
                     </span>
                     <span className="text-xs px-2 py-0.5 rounded bg-black/50 border border-white/10 text-slate-200 font-mono">
                       {currentCheckpoint.points} pts
@@ -480,7 +483,9 @@ export const TeamDashboardPage: React.FC = () => {
                 {/* Cryptic Destination Clue & Hints */}
                 <div className="space-y-3">
                   <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                    {currentCheckpoint.title}
+                    {currentCheckpoint.isStationCheckedIn
+                      ? currentCheckpoint.title
+                      : 'Encrypted Campus Destination'}
                   </h3>
 
                   {currentCheckpoint.crypticClue && (
@@ -795,7 +800,9 @@ export const TeamDashboardPage: React.FC = () => {
                       <span className="uppercase text-[10px]">{cp.status}</span>
                     </div>
                     <p className="font-semibold truncate">
-                      {cp.status === 'locked' ? 'Encrypted Destination' : cp.title}
+                      {cp.status === 'locked' || (cp.status === 'unlocked' && !cp.isStationCheckedIn)
+                        ? 'Encrypted Destination'
+                        : cp.title}
                     </p>
                   </div>
                 ))}
@@ -809,8 +816,14 @@ export const TeamDashboardPage: React.FC = () => {
           isOpen={isQRScannerOpen}
           onClose={() => setIsQRScannerOpen(false)}
           onScanSuccess={(payload) => void handleStationQRScan(payload)}
-          expectedStationCode={currentCheckpoint?.code}
-          expectedStationTitle={currentCheckpoint?.title}
+          expectedStationCode={
+            currentCheckpoint?.isStationCheckedIn ? currentCheckpoint.code : `STEP #${(currentCheckpoint?.orderIndex ?? 0) + 1}`
+          }
+          expectedStationTitle={
+            currentCheckpoint?.isStationCheckedIn
+              ? currentCheckpoint.title
+              : 'Scan the Case Plate QR at your destination'
+          }
         />
 
         {/* 5-Question Fast-Solver Bonus Quiz Modal */}
