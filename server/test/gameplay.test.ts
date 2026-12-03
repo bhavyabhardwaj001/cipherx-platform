@@ -150,7 +150,7 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
   });
 
   describe('Station QR Check-in & Physical Arrival', () => {
-    it('rejects invalid station QR payload with 400', async () => {
+    it('rejects invalid station QR payload with 400 without leaking station identity', async () => {
       const response = await teamAgent
         .post(`/api/v1/team/checkpoints/${cp1Id}/checkin`)
         .send({ qrPayload: 'WRONG-QR-CODE' });
@@ -158,6 +158,7 @@ describe('Gameplay Engine — Answer Evaluation, Hint Unlocks & Route Advancemen
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
       expect(response.body.error.code).toBe('INVALID_STATION_QR');
+      expect(response.body.error.message).not.toContain('GP-STATION-1');
     });
 
     it('accepts valid station QR code and records check-in state', async () => {

@@ -235,13 +235,17 @@ export const TeamDashboardPage: React.FC = () => {
       if (res.ok && json.success && json.data) {
         setCheckinMessage({
           type: 'success',
-          text: json.data.message || 'Station Plate Verified! Challenge Unlocked.',
+          text:
+            json.data.message ||
+            'Station Plate Verified! You have reached the right location. Presenting your puzzle now...',
         });
         void fetchCheckpoints();
       } else {
         setCheckinMessage({
           type: 'error',
-          text: json.error?.message || 'Invalid Station QR for your current objective.',
+          text:
+            json.error?.message ||
+            'Wrong Case Plate! This location does not match your current cryptic clue.',
         });
       }
     } catch {
@@ -519,15 +523,32 @@ export const TeamDashboardPage: React.FC = () => {
                 )}
 
                 {/* QR Check-In Bar */}
-                <div className="p-3.5 rounded-md bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div
+                  className={`p-3.5 rounded-md border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all duration-300 ${
+                    currentCheckpoint.isStationCheckedIn
+                      ? 'bg-emerald-950/35 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+                      : 'bg-black/50 border-white/10'
+                  }`}
+                >
                   <div className="space-y-0.5">
                     <span className="text-[10px] font-mono uppercase text-slate-400 block">
                       CASE PLATE CHECK-IN:
                     </span>
-                    <span className="text-xs font-mono font-bold text-white">
-                      {currentCheckpoint.isStationCheckedIn
-                        ? 'STATION PLATE VERIFIED'
-                        : 'SCAN WITH GOOGLE LENS OR ENTER CODE'}
+                    <span
+                      className={`text-xs font-mono font-bold flex items-center gap-2 ${
+                        currentCheckpoint.isStationCheckedIn ? 'text-emerald-300' : 'text-white'
+                      }`}
+                    >
+                      {currentCheckpoint.isStationCheckedIn ? (
+                        <>
+                          <span className="inline-flex w-4 h-4 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 items-center justify-center text-[10px]">
+                            ✓
+                          </span>
+                          STATION PLATE VERIFIED • PUZZLE UNLOCKED
+                        </>
+                      ) : (
+                        'SCAN WITH GOOGLE LENS OR ENTER CODE'
+                      )}
                     </span>
                   </div>
 
@@ -542,13 +563,30 @@ export const TeamDashboardPage: React.FC = () => {
 
                 {checkinMessage && (
                   <div
-                    className={`p-3 rounded text-xs font-mono border ${
+                    role="status"
+                    className={`p-4 rounded-lg border transition-all duration-300 ${
                       checkinMessage.type === 'success'
-                        ? 'bg-emerald-500/15 border-emerald-400 text-emerald-200'
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.28)]'
                         : 'bg-red-500/15 border-red-400 text-red-200'
                     }`}
                   >
-                    {checkinMessage.text}
+                    {checkinMessage.type === 'success' ? (
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono font-black text-base shrink-0 animate-bounce">
+                          ✓
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-xs font-mono font-black uppercase tracking-wider text-emerald-300">
+                            GOOD! YOU REACHED THE RIGHT LOCATION
+                          </p>
+                          <p className="text-xs font-mono text-emerald-100 leading-relaxed">
+                            {checkinMessage.text}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs font-mono leading-relaxed">{checkinMessage.text}</p>
+                    )}
                   </div>
                 )}
 

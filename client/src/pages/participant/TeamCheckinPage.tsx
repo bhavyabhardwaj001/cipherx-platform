@@ -36,8 +36,6 @@ export const TeamCheckinPage: React.FC = () => {
           return;
         }
 
-        if (active) setZoneTitle(currentCp.title);
-
         const res = await fetch(`/api/v1/team/checkpoints/${currentCp._id}/checkin`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -49,16 +47,20 @@ export const TeamCheckinPage: React.FC = () => {
         if (!active) return;
 
         if (res.ok && json.success && json.data) {
+          setZoneTitle(json.data.title || 'Location Verified');
           setStatus('success');
-          setMessage(json.data.message || 'Boarding Pass Verified! Unlocking zone challenge...');
+          setMessage(
+            json.data.message ||
+              'Station Plate Verified! You have reached the right location. Presenting your puzzle now...'
+          );
           setTimeout(() => {
             if (active) navigate('/team/dashboard', { replace: true });
-          }, 1400);
+          }, 1600);
         } else {
           setStatus('error');
           setMessage(
             json.error?.message ||
-              `Wrong zone! Your current objective is: ${currentCp.title}`
+              'Wrong Case Plate! This location does not match your current cryptic clue. Re-read your clue and try again.'
           );
         }
       } catch {
@@ -90,12 +92,18 @@ export const TeamCheckinPage: React.FC = () => {
         )}
 
         {status === 'success' && (
-          <div className="space-y-3 py-2">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-xl mx-auto font-mono font-bold">
-              OK
+          <div className="space-y-3.5 py-3">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 flex items-center justify-center text-2xl mx-auto font-mono font-bold shadow-[0_0_24px_rgba(16,185,129,0.45)] animate-bounce">
+              ✓
             </div>
-            <h1 className="text-xl font-black text-white">{zoneTitle || 'Zone Unlocked'}</h1>
-            <p className="text-xs font-mono text-emerald-300">{message}</p>
+            <span className="inline-block px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-300">
+              STATION PLATE VERIFIED
+            </span>
+            <h1 className="text-xl font-black text-white">{zoneTitle || 'Location Verified'}</h1>
+            <p className="text-xs font-mono text-emerald-200 leading-relaxed">{message}</p>
+            <p className="text-[11px] font-mono text-slate-400 animate-pulse">
+              Opening your station puzzle...
+            </p>
           </div>
         )}
 
@@ -104,13 +112,8 @@ export const TeamCheckinPage: React.FC = () => {
             <div className="w-12 h-12 rounded-full bg-red-500/15 border border-red-400/60 text-red-300 flex items-center justify-center text-sm mx-auto font-mono font-bold">
               ERR
             </div>
-            <h1 className="text-lg font-bold text-white">Check-In Rejected</h1>
+            <h1 className="text-lg font-bold text-white">Wrong Location</h1>
             <p className="text-xs font-mono text-red-300 leading-relaxed">{message}</p>
-            {zoneTitle && (
-              <p className="text-xs font-mono text-slate-400">
-                Active Zone: <span className="text-white">{zoneTitle}</span>
-              </p>
-            )}
           </div>
         )}
 

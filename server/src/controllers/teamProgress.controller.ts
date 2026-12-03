@@ -706,7 +706,8 @@ export const checkinCheckpoint = async (
         success: false,
         error: {
           code: 'INVALID_STATION_QR',
-          message: `Station verification mismatch. The scanned QR does not match station ${checkpoint.code}.`,
+          message:
+            'Wrong Case Plate! This location does not match your current cryptic clue. Check your clue and try another station.',
         },
       });
       return;
@@ -724,7 +725,7 @@ export const checkinCheckpoint = async (
         code: checkpoint.code,
         title: checkpoint.title,
         zoneName: checkpoint.zoneName || checkpoint.title,
-        message: `Boarding QR verified! Access granted to ${checkpoint.title}.`,
+        message: `Station Plate Verified! You have reached ${checkpoint.title}. Presenting your puzzle now...`,
       },
     });
   } catch (error) {
