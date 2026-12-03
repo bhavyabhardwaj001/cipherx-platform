@@ -38,6 +38,7 @@ export const TeamDashboardPage: React.FC = () => {
 
   const [unlockingHintKey, setUnlockingHintKey] = useState<string | null>(null);
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
+  const [isVerifyingQR, setIsVerifyingQR] = useState(false);
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // VX1998 Pacing & Rewards state
@@ -222,6 +223,7 @@ export const TeamDashboardPage: React.FC = () => {
 
     try {
       setIsQRScannerOpen(false);
+      setIsVerifyingQR(true);
       setCheckinMessage(null);
 
       const res = await fetch(`/api/v1/team/checkpoints/${activeCpId}/checkin`, {
@@ -253,6 +255,8 @@ export const TeamDashboardPage: React.FC = () => {
         type: 'error',
         text: 'Network error during station verification. Please retry.',
       });
+    } finally {
+      setIsVerifyingQR(false);
     }
   };
 
@@ -522,72 +526,90 @@ export const TeamDashboardPage: React.FC = () => {
                   />
                 )}
 
-                {/* QR Check-In Bar */}
-                <div
-                  className={`p-3.5 rounded-md border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all duration-300 ${
-                    currentCheckpoint.isStationCheckedIn
-                      ? 'bg-emerald-950/35 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
-                      : 'bg-black/50 border-white/10'
-                  }`}
-                >
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 block">
-                      CASE PLATE CHECK-IN:
-                    </span>
-                    <span
-                      className={`text-xs font-mono font-bold flex items-center gap-2 ${
-                        currentCheckpoint.isStationCheckedIn ? 'text-emerald-300' : 'text-white'
-                      }`}
-                    >
-                      {currentCheckpoint.isStationCheckedIn ? (
-                        <>
-                          <span className="inline-flex w-4 h-4 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 items-center justify-center text-[10px]">
-                            ✓
-                          </span>
-                          STATION PLATE VERIFIED • PUZZLE UNLOCKED
-                        </>
-                      ) : (
-                        'SCAN WITH GOOGLE LENS OR ENTER CODE'
-                      )}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsQRScannerOpen(true)}
-                    className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black rounded-md transition cursor-pointer shrink-0"
-                  >
-                    {currentCheckpoint.isStationCheckedIn ? 'RE-SCAN PLATE' : 'SCAN / ENTER STATION CODE'}
-                  </button>
-                </div>
-
-                {checkinMessage && (
+                {/* QR Check-In Bar / Verifying Loader / Success Affirmation */}
+                {isVerifyingQR ? (
                   <div
                     role="status"
-                    className={`p-4 rounded-lg border transition-all duration-300 ${
-                      checkinMessage.type === 'success'
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.28)]'
-                        : 'bg-red-500/15 border-red-400 text-red-200'
-                    }`}
+                    className="p-4 rounded-lg border border-emerald-500/40 bg-emerald-950/30 flex items-center gap-3"
                   >
-                    {checkinMessage.type === 'success' ? (
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono font-black text-base shrink-0 animate-bounce">
-                          ✓
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-xs font-mono font-black uppercase tracking-wider text-emerald-300">
-                            GOOD! YOU REACHED THE RIGHT LOCATION
-                          </p>
-                          <p className="text-xs font-mono text-emerald-100 leading-relaxed">
-                            {checkinMessage.text}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs font-mono leading-relaxed">{checkinMessage.text}</p>
-                    )}
+                    <div className="w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300">
+                        VERIFYING CASE PLATE...
+                      </p>
+                      <p className="text-xs font-mono text-slate-300">
+                        Checking your scanned QR against this station.
+                      </p>
+                    </div>
                   </div>
+                ) : checkinMessage?.type === 'success' ? (
+                  <div
+                    role="status"
+                    className="p-4 rounded-lg border bg-emerald-500/20 border-emerald-400 text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.28)] transition-all duration-300"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono font-black text-base shrink-0 animate-bounce">
+                        ✓
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs font-mono font-black uppercase tracking-wider text-emerald-300">
+                          GOOD! YOU REACHED THE RIGHT LOCATION
+                        </p>
+                        <p className="text-xs font-mono text-emerald-100 leading-relaxed">
+                          {checkinMessage.text}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={`p-3.5 rounded-md border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all duration-300 ${
+                        currentCheckpoint.isStationCheckedIn
+                          ? 'bg-emerald-950/35 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+                          : 'bg-black/50 border-white/10'
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-mono uppercase text-slate-400 block">
+                          CASE PLATE CHECK-IN:
+                        </span>
+                        <span
+                          className={`text-xs font-mono font-bold flex items-center gap-2 ${
+                            currentCheckpoint.isStationCheckedIn ? 'text-emerald-300' : 'text-white'
+                          }`}
+                        >
+                          {currentCheckpoint.isStationCheckedIn ? (
+                            <>
+                              <span className="inline-flex w-4 h-4 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 items-center justify-center text-[10px]">
+                                ✓
+                              </span>
+                              STATION PLATE VERIFIED • PUZZLE UNLOCKED
+                            </>
+                          ) : (
+                            'SCAN WITH GOOGLE LENS OR ENTER CODE'
+                          )}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsQRScannerOpen(true)}
+                        className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black rounded-md transition cursor-pointer shrink-0"
+                      >
+                        {currentCheckpoint.isStationCheckedIn ? 'RE-SCAN PLATE' : 'SCAN / ENTER STATION CODE'}
+                      </button>
+                    </div>
+
+                    {checkinMessage?.type === 'error' && (
+                      <div
+                        role="status"
+                        className="p-4 rounded-lg border bg-red-500/15 border-red-400 text-red-200 transition-all duration-300"
+                      >
+                        <p className="text-xs font-mono leading-relaxed">{checkinMessage.text}</p>
+                      </div>
+                    )}
+                  </>
                 )}
 
                 {/* Station Challenge Area (Gated Behind Case Plate Check-In) */}
