@@ -10,7 +10,6 @@ import type {
 } from '../../types/gameplay';
 import { QRScannerModal } from '../../components/QRScannerModal';
 import { FlightCountdown } from '../../components/FlightCountdown';
-import { StationTimer } from '../../components/StationTimer';
 import { BonusQuizModal } from '../../components/BonusQuizModal';
 import { FinalTerminalPanel } from '../../components/FinalTerminalPanel';
 import { BinaryCaesarPuzzle } from '../../components/puzzles/BinaryCaesarPuzzle';
@@ -21,7 +20,7 @@ import { PythonDebuggerPuzzle } from '../../components/puzzles/PythonDebuggerPuz
 import { BusBayLogicPuzzle } from '../../components/puzzles/BusBayLogicPuzzle';
 
 export const TeamDashboardPage: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const [data, setData] = useState<TeamCheckpointsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,7 +41,6 @@ export const TeamDashboardPage: React.FC = () => {
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // VX1998 Pacing & Rewards state
-  const [decrypting, setDecrypting] = useState(false);
   const [bonusQuizCpId, setBonusQuizCpId] = useState<string | null>(null);
   const [selectedShardModal, setSelectedShardModal] = useState<UnlockedShard | null>(null);
   const [recentShardBanner, setRecentShardBanner] = useState<{
@@ -260,33 +258,6 @@ export const TeamDashboardPage: React.FC = () => {
     }
   };
 
-  const handleEmergencyDecrypt = async () => {
-    const activeCpId = data?.summary?.currentCheckpoint?._id;
-    if (!activeCpId) return;
-    setDecrypting(true);
-    try {
-      const res = await fetch(`/api/v1/team/checkpoints/${activeCpId}/emergency-decrypt`, {
-        method: 'POST',
-      });
-      const json = (await res.json()) as {
-        success: boolean;
-        data?: {
-          rewardShard?: { title: string; quote: string; letter: string };
-        };
-      };
-      if (res.ok && json.success) {
-        if (json.data?.rewardShard?.quote) {
-          setRecentShardBanner(json.data.rewardShard);
-        }
-        void fetchCheckpoints();
-      }
-    } catch {
-      // Non-fatal
-    } finally {
-      setDecrypting(false);
-    }
-  };
-
   const totalCheckpoints = data?.summary?.totalCheckpoints ?? 0;
   const completedCount = data?.summary?.completedCheckpoints ?? 0;
   const teamScore = data?.summary?.score ?? 0;
@@ -349,13 +320,6 @@ export const TeamDashboardPage: React.FC = () => {
             <span className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
               Active Team Account
             </span>
-
-            <button
-              onClick={() => void logout()}
-              className="col-span-2 sm:col-span-1 px-3 py-2 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-mono transition cursor-pointer border border-white/10"
-            >
-              Logout
-            </button>
           </div>
         </div>
 
@@ -493,11 +457,17 @@ export const TeamDashboardPage: React.FC = () => {
 
                   {!currentCheckpoint.isStationCheckedIn &&
                     currentCheckpoint.crypticClue && (
-                      <div className="p-3.5 rounded-md bg-black/50 border-l-2 border-amber-400 space-y-2">
-                        <span className="text-[10px] font-mono text-amber-300 font-bold uppercase block">
-                          CRYPTIC DESTINATION CLUE:
-                        </span>
-                        <p className="text-sm text-slate-200 italic leading-relaxed">
+                      <div className="p-4 sm:p-5 rounded-lg bg-gradient-to-br from-amber-950/50 via-[#12100a] to-black/80 border border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.14)] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-amber-300 font-bold uppercase tracking-widest">
+                            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                            INCOMING TRANSMISSION // DECODE DESTINATION
+                          </span>
+                          <span className="text-[10px] font-mono text-amber-400/80 uppercase">
+                            YOUR NEXT MOVE
+                          </span>
+                        </div>
+                        <p className="text-sm sm:text-base text-amber-50 font-medium leading-relaxed">
                           {currentCheckpoint.crypticClue}
                         </p>
                       </div>
@@ -511,15 +481,7 @@ export const TeamDashboardPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Station Timer & Auto Emergency Decrypt (Starts after Case Plate Check-in) */}
-                {currentCheckpoint.isStationCheckedIn && (
-                  <StationTimer
-                    startIso={currentCheckpoint.checkedInAt || currentCheckpoint.unlockedAt}
-                    capMinutes={currentCheckpoint.timeCapMinutes || 8}
-                    onEmergencyDecrypt={() => void handleEmergencyDecrypt()}
-                    decrypting={decrypting}
-                  />
-                )}
+                {/* Station Challenge Area */}
 
                 {/* QR Check-In Bar / Verifying Loader / Success Affirmation */}
                 {isVerifyingQR ? (
@@ -609,12 +571,12 @@ export const TeamDashboardPage: React.FC = () => {
 
                 {/* Station Challenge Area (Gated Behind Case Plate Check-In) */}
                 {!currentCheckpoint.isStationCheckedIn ? (
-                  <div className="bg-black/40 border border-amber-500/30 rounded-lg p-5 text-center space-y-2 font-mono">
-                    <p className="text-xs font-bold text-amber-300 uppercase">
-                      STATION PUZZLE LOCKED UNTIL ARRIVAL
+                  <div className="bg-black/40 border border-white/10 rounded-lg p-4 text-center space-y-1.5 font-mono">
+                    <p className="text-xs font-bold text-slate-300 uppercase">
+                      STATION PUZZLE LOCKED
                     </p>
-                    <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
-                      Walk to the destination above, find the laminated Case Plate, and scan its QR (or tap &ldquo;SCAN / ENTER STATION CODE&rdquo;) to start your {currentCheckpoint.timeCapMinutes || 8}-minute clock and unlock the puzzle.
+                    <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                      Decode the clue above, go to the destination, and scan its QR to unlock the puzzle.
                     </p>
                   </div>
                 ) : (
