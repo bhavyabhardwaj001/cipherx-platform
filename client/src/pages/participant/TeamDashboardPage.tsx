@@ -601,6 +601,16 @@ export const TeamDashboardPage: React.FC = () => {
                     <p className="text-xs text-slate-400">No puzzle attached to this station.</p>
                   ) : (
                     <div className="space-y-5">
+                      {currentCheckpoint.description && (
+                        <div className="p-3.5 rounded-md bg-emerald-950/25 border-l-2 border-emerald-400 space-y-1">
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block">
+                            CASE FILE // STATION BRIEFING
+                          </span>
+                          <p className="text-xs sm:text-sm text-slate-300 italic leading-relaxed">
+                            {currentCheckpoint.description}
+                          </p>
+                        </div>
+                      )}
                       {activePuzzles.map((puz, idx) => {
                         const puzzleId = puz._id;
                         const currentAnswer = answers[puzzleId] || '';
@@ -736,7 +746,9 @@ export const TeamDashboardPage: React.FC = () => {
                                           Clue #{h.hintNumber}
                                         </span>
                                         {h.isUnlocked && h.clue ? (
-                                          <p className="text-xs text-emerald-300 mt-1">{h.clue}</p>
+                                          <p className="text-xs font-mono whitespace-pre-wrap text-emerald-300 mt-1">
+                                            {h.clue}
+                                          </p>
                                         ) : (
                                           <span className="text-[11px] font-mono text-amber-400 ml-2">
                                             (-{h.penaltyPoints} pts)

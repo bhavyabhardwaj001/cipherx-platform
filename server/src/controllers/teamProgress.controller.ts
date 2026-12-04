@@ -247,6 +247,12 @@ export const getTeamCheckpoints = async (
   }
 };
 
+function resolveHintClue(clue: string, metadata?: Record<string, unknown> | null): string {
+  if (!clue || !metadata) return clue;
+  const morse = typeof metadata.morse === 'string' ? metadata.morse : '';
+  return clue.replace('{VARIANT_MORSE}', morse);
+}
+
 export const getTeamCheckpointDetails = async (
   req: Request,
   res: Response,
@@ -294,7 +300,9 @@ export const getTeamCheckpointDetails = async (
       const sanitizedHints = (p.hints || []).map((h) => ({
         hintNumber: h.hintNumber,
         penaltyPoints: h.penaltyPoints,
-        clue: unlockedHintNums.has(h.hintNumber) ? h.clue : undefined,
+        clue: unlockedHintNums.has(h.hintNumber)
+          ? resolveHintClue(h.clue, variant?.metadata as Record<string, unknown> | undefined)
+          : undefined,
         isUnlocked: unlockedHintNums.has(h.hintNumber),
       }));
 
@@ -609,13 +617,21 @@ export const unlockHint = async (
       return;
     }
 
+    const team = await Team.findById(teamId).select('routeGroup').lean();
+    const variant =
+      puzzle.groupVariants && team?.routeGroup ? puzzle.groupVariants[team.routeGroup] : undefined;
+    const resolvedClue = resolveHintClue(
+      targetHint.clue,
+      variant?.metadata as Record<string, unknown> | undefined
+    );
+
     // Check if already unlocked
     if (progress.hintsUnlocked.includes(hintNumber)) {
       res.status(200).json({
         success: true,
         data: {
           hintNumber,
-          clue: targetHint.clue,
+          clue: resolvedClue,
           penaltyPoints: targetHint.penaltyPoints,
           alreadyUnlocked: true,
           totalPenalty: progress.penaltyPointsIncurred,
@@ -633,7 +649,7 @@ export const unlockHint = async (
       success: true,
       data: {
         hintNumber,
-        clue: targetHint.clue,
+        clue: resolvedClue,
         penaltyPoints: targetHint.penaltyPoints,
         alreadyUnlocked: false,
         totalPenalty: progress.penaltyPointsIncurred,
