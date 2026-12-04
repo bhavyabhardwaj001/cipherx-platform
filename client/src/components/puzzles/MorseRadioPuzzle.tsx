@@ -10,6 +10,7 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
   const [activeTone, setActiveTone] = useState<boolean>(false);
+  const [frameIdx, setFrameIdx] = useState<number>(0);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeOscRef = useRef<OscillatorNode | null>(null);
@@ -129,6 +130,8 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
   };
 
   const letterGroups = morseCode.trim().split(/\s+/);
+  const safeIdx = Math.min(frameIdx, Math.max(0, letterGroups.length - 1));
+  const currentGroup = letterGroups[safeIdx] || '';
 
   return (
     <div className="bg-[#0c120f] border border-white/10 rounded-lg p-4 sm:p-5 space-y-4">
@@ -138,7 +141,7 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
             STATION 2 // COCKPIT SIGNAL INTERCEPT
           </span>
           <h4 className="text-sm font-bold text-white font-mono">
-            Oscilloscope Pulse Trace + Audio
+            Oscilloscope Pulse Tuner + Audio
           </h4>
         </div>
         <span
@@ -148,43 +151,56 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
               : 'bg-black/50 border-white/10 text-slate-400'
           }`}
         >
-          {isPlaying ? 'RECEIVING...' : `${letterGroups.length} LETTERS`}
+          {isPlaying ? 'RECEIVING...' : `FRAME ${safeIdx + 1} / ${letterGroups.length}`}
         </span>
       </div>
 
-      {/* Visual Oscilloscope Pulse Trace (No copy-pasteable dots/dashes text!) */}
-      <div className="p-3.5 sm:p-4 rounded-md bg-black/80 border border-emerald-500/30 space-y-3 select-none">
+      {/* One-Letter-at-a-Time Oscilloscope Pulse Tuner (Breaks single-screenshot AI!) */}
+      <div className="p-4 rounded-md bg-black/80 border border-emerald-500/30 space-y-4 select-none">
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span>SIGNAL TRACE // 750 Hz</span>
+          <span>SIGNAL TUNER // 750 Hz</span>
           <span>SHORT BAR = DOT &bull; WIDE BAR = DASH</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {letterGroups.map((group, idx) => (
-            <div
-              key={idx}
-              className="px-2.5 py-2 rounded bg-[#0c1511] border border-white/10 flex flex-col items-center gap-1.5"
-            >
-              <span className="text-[9px] font-mono text-slate-500">#{idx + 1}</span>
-              <div className="flex items-center gap-1.5 h-5" aria-hidden="true">
-                {group.split('').map((sym, sIdx) => (
-                  <span
-                    key={sIdx}
-                    className={`h-3.5 rounded-sm ${
-                      sym === '-'
-                        ? 'w-6 bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.5)]'
-                        : 'w-2 bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.45)]'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="py-4 px-3 rounded bg-[#0c1511] border border-white/10 flex flex-col items-center justify-center gap-2.5">
+          <span className="text-[10px] font-mono text-emerald-400/80 uppercase tracking-widest">
+            LETTER #{safeIdx + 1} OF {letterGroups.length}
+          </span>
+          <div className="flex items-center justify-center gap-2 h-7" aria-hidden="true">
+            {currentGroup.split('').map((sym, sIdx) => (
+              <span
+                key={sIdx}
+                className={`h-5 rounded-sm ${
+                  sym === '-'
+                    ? 'w-8 bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.55)]'
+                    : 'w-2.5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
-        <p className="text-xs italic text-amber-300 font-mono text-center pt-1">
-          ⚠ Tape Reel Notice: The cockpit reel was captured playing backwards (last letter first). Decode the letters, then flip the word.
-        </p>
+        <div className="flex items-center justify-between gap-2 font-mono text-xs">
+          <button
+            type="button"
+            disabled={safeIdx === 0}
+            onClick={() => setFrameIdx((i) => Math.max(0, i - 1))}
+            className="px-3.5 py-2 rounded bg-white/5 hover:bg-white/10 disabled:opacity-35 border border-white/15 text-slate-200 font-bold cursor-pointer disabled:cursor-default transition"
+          >
+            &larr; Prev
+          </button>
+          <span className="text-[11px] text-slate-400">
+            Step through each frame to transcribe
+          </span>
+          <button
+            type="button"
+            disabled={safeIdx >= letterGroups.length - 1}
+            onClick={() => setFrameIdx((i) => Math.min(letterGroups.length - 1, i + 1))}
+            className="px-3.5 py-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-35 border border-emerald-400/50 text-emerald-200 font-bold cursor-pointer disabled:cursor-default transition"
+          >
+            Next &rarr;
+          </button>
+        </div>
       </div>
 
       {/* Audio Companion Controls */}
