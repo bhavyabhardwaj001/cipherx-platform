@@ -221,19 +221,28 @@ async function seedVX1998(): Promise<void> {
       orderIndex: 4,
       points: 100,
       puzzle: {
-        title: 'Jet-Bridge Diagnostics (Python 2-Bug Fix)',
-        prompt: 'Find the two bugs in the Python gate-counter script and submit the fixed output.',
+        title: 'Jet-Bridge Diagnostics (2-Stage Matrix Checksum)',
+        prompt:
+          'Stage 1: Trace the 4 wrap-around hops across the 4×4 Sensor Matrix starting at (R1, C1) to collect 4 digits. Stage 2: Apply the Boarding Checksum transform to get the 4-digit passcode.',
         hints: [
-          { hintNumber: 1, clue: 'The loop skips the first gate! Check where range() starts.', penaltyPoints: 10 },
-          { hintNumber: 2, clue: 'Gate values must be whole integers, so wrap the square root in int().', penaltyPoints: 25 },
+          {
+            hintNumber: 1,
+            clue: 'In Stage 1, wrap around whenever you pass Row 4 (→ R1) or Col 4 (→ C1). Record only the 4 cells you land on after each hop (not the starting cell).',
+            penaltyPoints: 10,
+          },
+          {
+            hintNumber: 2,
+            clue: 'In Stage 2, mod 10 means keep only the last digit (ones place) of (d[i] * i + d[4]) for i = 1, 2, 3, 4.',
+            penaltyPoints: 25,
+          },
         ],
         groupVariants: {
-          A: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['2345'], metadata: { type: 'python_debug', gates: [4, 9, 16, 25] } },
-          B: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['3456'], metadata: { type: 'python_debug', gates: [9, 16, 25, 36] } },
-          C: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['4567'], metadata: { type: 'python_debug', gates: [16, 25, 36, 49] } },
-          D: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['5678'], metadata: { type: 'python_debug', gates: [25, 36, 49, 64] } },
-          E: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['1234'], metadata: { type: 'python_debug', gates: [1, 4, 9, 16] } },
-          F: { prompt: 'Fix the two bugs in the gate-counter script and submit its true output.', acceptedAnswers: ['6789'], metadata: { type: 'python_debug', gates: [36, 49, 64, 81] } },
+          A: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['6995'], metadata: { type: 'python_debug', matrix: [[7,3,9,2],[4,8,1,6],[5,2,7,3],[9,6,4,8]], hops: [[0,2],[1,1],[2,3],[1,2]] } },
+          B: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['0375'], metadata: { type: 'python_debug', matrix: [[3,8,2,7],[6,1,9,4],[2,5,3,8],[7,4,6,1]], hops: [[1,2],[2,1],[1,3],[3,1]] } },
+          C: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['7800'], metadata: { type: 'python_debug', matrix: [[9,4,6,1],[2,7,3,8],[8,1,5,2],[3,9,4,6]], hops: [[2,1],[1,2],[3,1],[1,3]] } },
+          D: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['9905'], metadata: { type: 'python_debug', matrix: [[5,9,1,4],[8,3,6,2],[1,7,2,9],[4,6,8,3]], hops: [[1,3],[2,2],[1,1],[2,3]] } },
+          E: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['7565'], metadata: { type: 'python_debug', matrix: [[2,6,8,5],[9,4,1,7],[3,8,4,6],[6,1,9,2]], hops: [[2,2],[1,3],[2,1],[1,2]] } },
+          F: { prompt: 'Complete Stage 1 (4×4 Matrix trace) and Stage 2 (Boarding Checksum) to recover the 4-digit gate passcode.', acceptedAnswers: ['9280'], metadata: { type: 'python_debug', matrix: [[8,1,4,9],[3,6,2,5],[7,9,8,1],[2,5,3,4]], hops: [[3,1],[1,2],[2,3],[1,1]] } },
         },
       },
     },

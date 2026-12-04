@@ -647,7 +647,10 @@ export const TeamDashboardPage: React.FC = () => {
                               />
                             )}
                             {vType === 'python_debug' && (
-                              <PythonDebuggerPuzzle gates={puz.variantMetadata?.gates} />
+                              <PythonDebuggerPuzzle
+                                matrix={puz.variantMetadata?.matrix}
+                                hops={puz.variantMetadata?.hops}
+                              />
                             )}
                             {vType === 'bus_logic' && (
                               <BusBayLogicPuzzle

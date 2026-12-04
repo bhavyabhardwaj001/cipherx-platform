@@ -46,6 +46,8 @@ export interface PuzzleVariantMetadata {
   frontMax?: number[];
   westMax?: number[];
   letters?: string[][];
+  matrix?: number[][];
+  hops?: [number, number][];
   gates?: number[];
   clues?: string[];
   [key: string]: unknown;
