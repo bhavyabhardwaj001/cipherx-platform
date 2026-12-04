@@ -52,6 +52,7 @@ export const TeamDashboardPage: React.FC = () => {
     pointsAwarded: number;
     shardLetter?: string;
     shardTitle?: string;
+    shardQuote?: string;
   } | null>(null);
 
   const fetchCheckpoints = useCallback(async () => {
@@ -146,29 +147,25 @@ export const TeamDashboardPage: React.FC = () => {
           },
         }));
 
-        if (json.data.rewardShard?.quote) {
-          setRecentShardBanner({
-            title: json.data.rewardShard.title,
-            quote: json.data.rewardShard.quote,
-            letter: json.data.rewardShard.letter,
-          });
-        }
-
         if (json.data.triggerBonusQuiz) {
+          if (json.data.rewardShard?.quote) {
+            setRecentShardBanner({
+              title: json.data.rewardShard.title,
+              quote: json.data.rewardShard.quote,
+              letter: json.data.rewardShard.letter,
+            });
+          }
           setBonusQuizCpId(checkpointId);
         } else {
+          setRecentShardBanner(null);
           setCheckinMessage(null);
           setLevelClearedModal({
             pointsAwarded: json.data.pointsAwarded ?? 0,
             shardLetter: json.data.rewardShard?.letter,
             shardTitle: json.data.rewardShard?.title,
+            shardQuote: json.data.rewardShard?.quote,
           });
-          setTimeout(() => {
-            setLevelClearedModal(null);
-          }, 2800);
-          setTimeout(() => {
-            void fetchCheckpoints();
-          }, 1200);
+          void fetchCheckpoints();
         }
       } else {
         setSubmissionFeedback((prev) => ({
@@ -843,13 +840,18 @@ export const TeamDashboardPage: React.FC = () => {
               </p>
             </div>
             {levelClearedModal.shardLetter && (
-              <div className="p-3 rounded-lg bg-black/50 border border-emerald-500/40 font-mono space-y-1">
+              <div className="p-3 rounded-lg bg-black/50 border border-emerald-500/40 font-mono space-y-1.5">
                 <span className="text-[10px] uppercase text-slate-400 block">
-                  BLACK-BOX SHARD RECOVERED
+                  {levelClearedModal.shardTitle || 'BLACK-BOX SHARD RECOVERED'}
                 </span>
-                <span className="text-xl font-black text-emerald-300 tracking-widest">
+                <span className="text-xl font-black text-emerald-300 tracking-widest block">
                   [{levelClearedModal.shardLetter}]
                 </span>
+                {levelClearedModal.shardQuote && (
+                  <p className="text-[11px] text-slate-300 italic leading-relaxed pt-1 border-t border-white/10">
+                    {levelClearedModal.shardQuote}
+                  </p>
+                )}
               </div>
             )}
             <button
