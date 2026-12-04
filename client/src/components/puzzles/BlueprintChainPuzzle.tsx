@@ -157,59 +157,68 @@ export const BlueprintChainPuzzle: React.FC<BlueprintChainPuzzleProps> = ({
       {stage === 1 ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Top View */}
+            {/* Top View with explicit R1..R3 and C1..C3 axis labels */}
             <div className="p-3 rounded-md bg-[#091422] border border-cyan-500/30 space-y-2 select-none">
               <div className="text-center">
                 <span className="text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider block">
                   TOP VIEW (PLAN)
                 </span>
                 <span className="text-[9px] font-mono text-slate-400 block">
-                  N ↑ &bull; W ← → E (Tap ■ to note height)
+                  Tap ■ to mark height (1, 2, or 3)
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 max-w-[132px] mx-auto pt-1">
-                {occ.map((row, r) =>
-                  row.map((built, c) => {
-                    const marked = scratch[r]?.[c] || 0;
-                    return (
-                      <button
-                        key={`${r}-${c}`}
-                        type="button"
-                        disabled={!built}
-                        onClick={() => cycleCell(r, c)}
-                        className={`h-9 rounded border font-mono text-xs font-black transition ${
-                          built
-                            ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 cursor-pointer hover:bg-cyan-500/40'
-                            : 'bg-black/60 border-white/10 text-slate-600 cursor-default'
-                        }`}
-                      >
-                        {built ? (marked > 0 ? marked : '■') : '0'}
-                      </button>
-                    );
-                  })
-                )}
+              <div className="max-w-[156px] mx-auto pt-1 font-mono">
+                <div className="grid grid-cols-[18px_1fr_1fr_1fr] gap-1 items-center text-[9px] text-slate-400 text-center mb-1">
+                  <span />
+                  <span>C1</span>
+                  <span>C2</span>
+                  <span>C3</span>
+                </div>
+                {occ.map((row, r) => (
+                  <div key={r} className="grid grid-cols-[18px_1fr_1fr_1fr] gap-1 items-center mb-1">
+                    <span className="text-[9px] text-slate-400 text-right pr-1">R{r + 1}</span>
+                    {row.map((built, c) => {
+                      const marked = scratch[r]?.[c] || 0;
+                      return (
+                        <button
+                          key={`${r}-${c}`}
+                          type="button"
+                          disabled={!built}
+                          onClick={() => cycleCell(r, c)}
+                          className={`h-9 rounded border font-mono text-xs font-black transition ${
+                            built
+                              ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 cursor-pointer hover:bg-cyan-500/40'
+                              : 'bg-black/60 border-white/10 text-slate-600 cursor-default'
+                          }`}
+                        >
+                          {built ? (marked > 0 ? marked : '■') : '0'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
 
             {/* Front Elevation */}
             <ElevationSVG
-              title="FRONT VIEW"
-              subtitle="Looking North (W → E)"
+              title="FRONT VIEW (COLUMNS)"
+              subtitle="Tallest block in C1, C2, C3"
               heights={frontMax}
               labels={['C1', 'C2', 'C3']}
             />
 
-            {/* West Elevation */}
+            {/* Side Elevation */}
             <ElevationSVG
-              title="WEST-SIDE VIEW"
-              subtitle="Looking East (N → S)"
+              title="SIDE VIEW (ROWS)"
+              subtitle="Tallest block in R1, R2, R3"
               heights={westMax}
               labels={['R1', 'R2', 'R3']}
             />
           </div>
 
           <p className="text-[11px] font-mono text-slate-300 leading-relaxed">
-            Deduce the unique cube height (<span className="text-cyan-300 font-bold">1, 2, or 3</span>) of each built cell (<span className="text-cyan-300 font-bold">■</span>), then switch to <span className="text-amber-300 font-bold">Stage 2: Vault Grid</span>.
+            <strong className="text-cyan-300">Goal (Stage 1):</strong> Each <span className="text-cyan-300 font-bold">■</span> has height <span className="text-white font-bold">1, 2, or 3</span> (<span className="text-slate-400">0</span> = empty). Use the Front (column max) and Side (row max) views to find every <span className="text-cyan-300 font-bold">■</span>&apos;s exact height, then open <span className="text-amber-300 font-bold">Stage 2: Vault Grid</span>.
           </p>
         </div>
       ) : (
@@ -220,7 +229,7 @@ export const BlueprintChainPuzzle: React.FC<BlueprintChainPuzzleProps> = ({
                 ARCHITECTURAL ROOM VAULT (3×3)
               </span>
               <span className="text-[10px] font-mono text-slate-400 block">
-                N ↑ &bull; Read built rooms in row order (R1 L→R, R2 L→R, R3 L→R)
+                Rows R1 → R3, Columns C1 → C3 (matches Top View)
               </span>
             </div>
 
@@ -250,7 +259,7 @@ export const BlueprintChainPuzzle: React.FC<BlueprintChainPuzzleProps> = ({
           </div>
 
           <p className="text-[11px] font-mono text-slate-300 leading-relaxed">
-            Take only the <span className="text-cyan-300 font-bold">built rooms</span> from Stage 1 in reading order and advance each room&apos;s letter forward in <span className="text-white font-bold">A–Z</span> by its exact cube height <span className="text-cyan-300 font-bold">h</span>.
+            <strong className="text-amber-300">Goal (Stage 2):</strong> Ignore <span className="text-slate-400">0</span> rooms. For each of the 5 built rooms (<span className="text-cyan-300 font-bold">■</span>) in reading order (R1 C1→C3, then R2, then R3), shift its letter <span className="text-white font-bold">forward in A–Z</span> by its Stage 1 cube height <span className="text-cyan-300 font-bold">h</span> (wrapping Z→A).
           </p>
         </div>
       )}
