@@ -77,7 +77,7 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(700, ctx.currentTime);
+      osc.frequency.setValueAtTime(750, ctx.currentTime);
       gain.gain.setValueAtTime(0, ctx.currentTime);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -154,7 +154,7 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
       <div className="p-4 rounded-md bg-black/70 border border-emerald-500/25 flex items-center justify-between gap-4">
         <div className="space-y-1 font-mono">
           <span className="text-[10px] uppercase tracking-widest text-slate-400 block">
-            CARRIER: 700 Hz &bull; {speed === 1 ? '12 WPM' : '8 WPM'}
+            CARRIER: 750 Hz &bull; {speed === 1 ? '12 WPM' : '8 WPM'}
           </span>
           <p className="text-xs text-slate-300">
             Listen carefully. Use headphones or raise volume. Need help? Station Hints below unlock the Morse Chart or written signal.
