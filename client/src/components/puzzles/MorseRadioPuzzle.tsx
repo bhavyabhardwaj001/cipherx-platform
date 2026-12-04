@@ -128,15 +128,17 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
     }
   };
 
+  const letterGroups = morseCode.trim().split(/\s+/);
+
   return (
     <div className="bg-[#0c120f] border border-white/10 rounded-lg p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div>
           <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">
-            STATION 2 // COCKPIT AUDIO INTERCEPT
+            STATION 2 // COCKPIT SIGNAL INTERCEPT
           </span>
           <h4 className="text-sm font-bold text-white font-mono">
-            Distress Signal Receiver (Audio Only)
+            Oscilloscope Pulse Trace + Audio
           </h4>
         </div>
         <span
@@ -146,58 +148,80 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
               : 'bg-black/50 border-white/10 text-slate-400'
           }`}
         >
-          {isPlaying ? 'RECEIVING...' : 'STANDBY'}
+          {isPlaying ? 'RECEIVING...' : `${letterGroups.length} LETTERS`}
         </span>
       </div>
 
-      {/* Audio Signal Visualizer (No visual dots/dashes!) */}
-      <div className="p-4 rounded-md bg-black/70 border border-emerald-500/25 flex items-center justify-between gap-4">
-        <div className="space-y-1 font-mono">
-          <span className="text-[10px] uppercase tracking-widest text-slate-400 block">
-            CARRIER: 750 Hz &bull; {speed === 1 ? '12 WPM' : '8 WPM'}
-          </span>
-          <p className="text-xs text-slate-300">
-            Listen carefully. Use headphones or raise volume. Need help? Station Hints below unlock the Morse Chart or written signal.
-          </p>
-          <p className="text-xs italic text-amber-300 pt-1">
-            ⚠ Tape Reel Notice: The cockpit reel was captured playing backwards (last letter first). Decode the letters you hear, then flip the word.
-          </p>
+      {/* Visual Oscilloscope Pulse Trace (No copy-pasteable dots/dashes text!) */}
+      <div className="p-3.5 sm:p-4 rounded-md bg-black/80 border border-emerald-500/30 space-y-3 select-none">
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>SIGNAL TRACE // 750 Hz</span>
+          <span>SHORT BAR = DOT &bull; WIDE BAR = DASH</span>
         </div>
 
-        <div className="flex items-center gap-1 h-8 shrink-0">
-          {[14, 24, 30, 20, 12].map((h, i) => (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {letterGroups.map((group, idx) => (
+            <div
+              key={idx}
+              className="px-2.5 py-2 rounded bg-[#0c1511] border border-white/10 flex flex-col items-center gap-1.5"
+            >
+              <span className="text-[9px] font-mono text-slate-500">#{idx + 1}</span>
+              <div className="flex items-center gap-1.5 h-5" aria-hidden="true">
+                {group.split('').map((sym, sIdx) => (
+                  <span
+                    key={sIdx}
+                    className={`h-3.5 rounded-sm ${
+                      sym === '-'
+                        ? 'w-6 bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.5)]'
+                        : 'w-2 bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.45)]'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-xs italic text-amber-300 font-mono text-center pt-1">
+          ⚠ Tape Reel Notice: The cockpit reel was captured playing backwards (last letter first). Decode the letters, then flip the word.
+        </p>
+      </div>
+
+      {/* Audio Companion Controls */}
+      <div className="p-3 rounded-md bg-black/50 border border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleTogglePlay()}
+            className={`px-4 py-2 rounded-md font-mono text-xs font-black uppercase cursor-pointer transition ${
+              isPlaying
+                ? 'bg-red-600 hover:bg-red-500 text-white'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+            }`}
+          >
+            {isPlaying ? 'Stop Audio' : 'Play Audio'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSpeed((s) => (s === 1 ? 0.7 : 1))}
+            className="px-3 py-2 rounded-md bg-black/50 border border-white/15 text-slate-200 font-mono text-xs cursor-pointer"
+          >
+            {speed === 1 ? '12 WPM (1.0x)' : '8 WPM (0.7x)'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 h-6 shrink-0">
+          {[12, 20, 24, 18, 10].map((h, i) => (
             <span
               key={i}
               className={`w-1.5 rounded-full transition-all duration-75 ${
                 activeTone ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-slate-700'
               }`}
-              style={{ height: activeTone ? `${h}px` : '6px' }}
+              style={{ height: activeTone ? `${h}px` : '5px' }}
             />
           ))}
         </div>
-      </div>
-
-      {/* Audio Controls */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void handleTogglePlay()}
-          className={`px-4 py-2.5 rounded-md font-mono text-xs font-black uppercase cursor-pointer transition ${
-            isPlaying
-              ? 'bg-red-600 hover:bg-red-500 text-white'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-          }`}
-        >
-          {isPlaying ? 'Stop Transmission' : 'Play Transmission'}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSpeed((s) => (s === 1 ? 0.7 : 1))}
-          className="px-3 py-2.5 rounded-md bg-black/50 border border-white/15 text-slate-200 font-mono text-xs cursor-pointer"
-        >
-          Speed: {speed === 1 ? '1.0x Normal' : '0.7x Slow'}
-        </button>
       </div>
     </div>
   );
