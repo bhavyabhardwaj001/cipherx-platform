@@ -43,7 +43,7 @@ async function seedVX1998(): Promise<void> {
       puzzle: {
         title: "The Lion's Ledger (Memory Dump)",
         prompt:
-          "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.",
+          "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.",
         hints: [
           {
             hintNumber: 1,
@@ -57,12 +57,12 @@ async function seedVX1998(): Promise<void> {
           },
         ],
         groupVariants: {
-          A: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['ROAR'], metadata: { type: 'binary_caesar', binary: '10101010 01001010 00100010 10101010' } },
-          B: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['PRIDE'], metadata: { type: 'binary_caesar', binary: '11001010 10101010 00110010 11100010 00010010' } },
-          C: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['MANE'], metadata: { type: 'binary_caesar', binary: '00001010 00100010 10001010 00010010' } },
-          D: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['CLAW'], metadata: { type: 'binary_caesar', binary: '01100010 11110010 00100010 01011010' } },
-          E: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['GROWL'], metadata: { type: 'binary_caesar', binary: '01010010 10101010 01001010 01011010 11110010' } },
-          F: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['FANG'], metadata: { type: 'binary_caesar', binary: '10010010 00100010 10001010 01010010' } },
+          A: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['ROAR'], metadata: { type: 'binary_caesar', binary: '10101010 01001010 00100010 10101010' } },
+          B: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['PRIDE'], metadata: { type: 'binary_caesar', binary: '11001010 10101010 00110010 11100010 00010010' } },
+          C: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['MANE'], metadata: { type: 'binary_caesar', binary: '00001010 00100010 10001010 00010010' } },
+          D: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['CLAW'], metadata: { type: 'binary_caesar', binary: '01100010 11110010 00100010 01011010' } },
+          E: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['GROWL'], metadata: { type: 'binary_caesar', binary: '01010010 10101010 01001010 01011010 11110010' } },
+          F: { prompt: "The black-box tape fed each 8-bit byte backwards (bit-by-bit) before writing ASCII—and the pilot's cipher drifted every letter X steps right in the alphabet. Undo both using the Captain's Margin Note below.", acceptedAnswers: ['FANG'], metadata: { type: 'binary_caesar', binary: '10010010 00100010 10001010 01010010' } },
         },
       },
     },
