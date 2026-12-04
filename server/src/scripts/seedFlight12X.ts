@@ -23,7 +23,7 @@ async function seedVX1998(): Promise<void> {
       code: 'MPH',
       title: "MPH — The Lion's Ledger",
       description:
-        "04:40 hours. Before dawn at the Multi-Purpose Hall apron, Elena Ross sealed a single ledger word inside the black-box register. The ground recorder's harness was wired backwards (reading every 8-bit frame in mirror order), and every character in the log drifted forward.",
+        "04:40 hours. Beneath the campus lion's shadow at the Multi-Purpose Hall apron, Elena Ross sealed one final ledger word into the ground black-box before vanishing. Technicians noticed the tape feed had mirrored every byte-frame—and the pilot's cipher had pushed every letter ahead.",
       locationClue: 'Multi-Purpose Hall garden — look for the university mascot (lion statue).',
       zoneName: 'Station 1 · The Ground Crew Apron (MPH)',
       qrToken: 'VX1998-MPH',
@@ -43,7 +43,7 @@ async function seedVX1998(): Promise<void> {
       puzzle: {
         title: "The Lion's Ledger (Memory Dump)",
         prompt:
-          "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note below.",
+          "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.",
         hints: [
           {
             hintNumber: 1,
@@ -52,17 +52,17 @@ async function seedVX1998(): Promise<void> {
           },
           {
             hintNumber: 2,
-            clue: 'Shift each decoded ASCII letter backward by X = 3 steps in A-Z (for example, D becomes A).',
+            clue: 'Shift each decoded ASCII letter 3 steps left (backward) in A-Z (for example, D becomes A).',
             penaltyPoints: 25,
           },
         ],
         groupVariants: {
-          A: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['ROAR'], metadata: { type: 'binary_caesar', binary: '10101010 01001010 00100010 10101010' } },
-          B: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['PRIDE'], metadata: { type: 'binary_caesar', binary: '11001010 10101010 00110010 11100010 00010010' } },
-          C: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['MANE'], metadata: { type: 'binary_caesar', binary: '00001010 00100010 10001010 00010010' } },
-          D: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['CLAW'], metadata: { type: 'binary_caesar', binary: '01100010 11110010 00100010 01011010' } },
-          E: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['GROWL'], metadata: { type: 'binary_caesar', binary: '01010010 10101010 01001010 01011010 11110010' } },
-          F: { prompt: "Read each 8-bit frame in mirror order, convert to ASCII, and reverse the alphabet drift X found in the Captain's Margin Note.", acceptedAnswers: ['FANG'], metadata: { type: 'binary_caesar', binary: '10010010 00100010 10001010 01010010' } },
+          A: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['ROAR'], metadata: { type: 'binary_caesar', binary: '10101010 01001010 00100010 10101010' } },
+          B: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['PRIDE'], metadata: { type: 'binary_caesar', binary: '11001010 10101010 00110010 11100010 00010010' } },
+          C: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['MANE'], metadata: { type: 'binary_caesar', binary: '00001010 00100010 10001010 00010010' } },
+          D: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['CLAW'], metadata: { type: 'binary_caesar', binary: '01100010 11110010 00100010 01011010' } },
+          E: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['GROWL'], metadata: { type: 'binary_caesar', binary: '01010010 10101010 01001010 01011010 11110010' } },
+          F: { prompt: "Something isn't right with these 8-bit frames—when read as-is, they make no sense. Use the briefing above and the Captain's Margin Note below to recover Elena Ross's sealed ledger word.", acceptedAnswers: ['FANG'], metadata: { type: 'binary_caesar', binary: '10010010 00100010 10001010 01010010' } },
         },
       },
     },

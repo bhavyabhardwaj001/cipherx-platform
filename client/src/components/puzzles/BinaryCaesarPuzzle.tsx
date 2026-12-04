@@ -41,18 +41,19 @@ export const BinaryCaesarPuzzle: React.FC<BinaryCaesarPuzzleProps> = ({
         ))}
       </div>
 
-      {/* Separate Collapsible Pilot's Margin Note (Anti-Single-Screenshot) */}
+      {/* Separate Collapsible Pilot's Margin Note (Unmistakably Clickable) */}
       <div className="space-y-2">
         <button
           type="button"
           onClick={() => setShowNote((v) => !v)}
-          className="w-full sm:w-auto px-3.5 py-2 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition"
+          className="w-full px-4 py-2.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400/70 text-amber-200 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(245,158,11,0.18)]"
         >
-          {showNote ? "Hide Captain's Margin Note (X)" : "Open Captain's Margin Note (Find Drift X)"}
+          <span>{showNote ? "Captain's Margin Note (Drift X)" : "Tap to Open Captain's Margin Note (Find X)"}</span>
+          <span className="text-amber-300 text-sm leading-none">{showNote ? '▲' : '▼'}</span>
         </button>
 
         {showNote && (
-          <div className="p-3.5 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
+          <div className="p-3.5 rounded-md bg-amber-950/30 border border-amber-500/50 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
             <span className="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">
               CAPTAIN&apos;S MARGIN NOTE // DRIFT KEY X
             </span>
@@ -62,7 +63,7 @@ export const BinaryCaesarPuzzle: React.FC<BinaryCaesarPuzzleProps> = ({
               <span className="text-amber-300 underline">distinct prime factors</span>.
             </p>
             <p className="text-slate-300 text-[11px]">
-              Cross-check: <span className="text-white font-bold">X</span> is also the unique positive whole number equal to the sum of every positive whole number smaller than itself.
+              Cross-check: <span className="text-white font-bold">X</span> is also the unique positive whole number equal to the sum of every positive whole number smaller than itself. (The tape pushed every letter ahead by X.)
             </p>
           </div>
         )}

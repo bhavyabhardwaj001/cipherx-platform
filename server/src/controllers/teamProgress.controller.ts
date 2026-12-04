@@ -109,6 +109,7 @@ export const getTeamCheckpoints = async (
           _id: cp._id,
           code: cp.code,
           title: cp.title,
+          description: progress?.isStationCheckedIn ? cp.description || '' : '',
           zoneName: cp.zoneName || '',
           nameShardLetters:
             (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
