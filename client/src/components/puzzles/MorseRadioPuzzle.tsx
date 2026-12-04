@@ -13,52 +13,22 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeOscRef = useRef<OscillatorNode | null>(null);
-  const playSessionRef = useRef<number>(0);
+  const stopTimerRef = useRef<number | null>(null);
+  const visualTimersRef = useRef<number[]>([]);
 
-  useEffect(() => {
-    return () => {
-      playSessionRef.current += 1;
-      try {
-        activeOscRef.current?.stop();
-      } catch {
-        // Ignore if already stopped
-      }
-      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-        void audioCtxRef.current.close();
-      }
-    };
-  }, []);
-
-  const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
-
-  const playBeep = async (ctx: AudioContext, durationMs: number, sessionId: number) => {
-    if (playSessionRef.current !== sessionId) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(750, ctx.currentTime);
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    activeOscRef.current = osc;
-    setActiveTone(true);
-    osc.start();
-    await sleep(durationMs);
-    try {
-      osc.stop();
-    } catch {
-      // Ignore if already stopped
+  const clearScheduledTimers = () => {
+    if (stopTimerRef.current !== null) {
+      window.clearTimeout(stopTimerRef.current);
+      stopTimerRef.current = null;
     }
-    if (activeOscRef.current === osc) {
-      activeOscRef.current = null;
+    for (const id of visualTimersRef.current) {
+      window.clearTimeout(id);
     }
-    setActiveTone(false);
+    visualTimersRef.current = [];
   };
 
   const stopPlayback = () => {
-    playSessionRef.current += 1;
+    clearScheduledTimers();
     try {
       activeOscRef.current?.stop();
     } catch {
@@ -69,14 +39,22 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
     setIsPlaying(false);
   };
 
+  useEffect(() => {
+    return () => {
+      stopPlayback();
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close();
+      }
+    };
+  }, []);
+
   const handleTogglePlay = async () => {
     if (isPlaying) {
       stopPlayback();
       return;
     }
 
-    const sessionId = playSessionRef.current + 1;
-    playSessionRef.current = sessionId;
+    stopPlayback();
     setIsPlaying(true);
 
     try {
@@ -90,30 +68,63 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
         await audioCtxRef.current.resume();
       }
 
-      const unit = Math.round(125 / speed);
+      const ctx = audioCtxRef.current;
+      // Standard PARIS timing: 12 WPM (100ms dot) at 1.0x, 8 WPM (150ms dot) at 0.7x
+      const unitSec = speed === 1 ? 0.1 : 0.15;
+      const rampSec = 0.004;
       const tokens = morseCode.trim().split(/\s+/);
 
-      for (let t = 0; t < tokens.length; t++) {
-        if (playSessionRef.current !== sessionId) return;
-        const token = tokens[t];
-        for (let c = 0; c < token.length; c++) {
-          if (playSessionRef.current !== sessionId) return;
-          const sym = token[c];
-          if (sym === '.') await playBeep(audioCtxRef.current, unit, sessionId);
-          else if (sym === '-') await playBeep(audioCtxRef.current, unit * 3, sessionId);
-          if (playSessionRef.current !== sessionId) return;
-          await sleep(unit * 1.2);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(700, ctx.currentTime);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      let t = ctx.currentTime + 0.15;
+      const startRef = ctx.currentTime;
+
+      for (let ti = 0; ti < tokens.length; ti++) {
+        const token = tokens[ti];
+        for (let ci = 0; ci < token.length; ci++) {
+          const sym = token[ci];
+          const dur = sym === '-' ? unitSec * 3 : unitSec;
+
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(0.35, t + rampSec);
+          gain.gain.setValueAtTime(0.35, t + dur - rampSec);
+          gain.gain.linearRampToValueAtTime(0, t + dur);
+
+          const onDelayMs = Math.max(0, (t - startRef) * 1000);
+          const offDelayMs = Math.max(0, (t + dur - startRef) * 1000);
+          visualTimersRef.current.push(
+            window.setTimeout(() => setActiveTone(true), onDelayMs),
+            window.setTimeout(() => setActiveTone(false), offDelayMs)
+          );
+
+          t += dur;
+          // Exact 1-unit intra-character gap (only between symbols inside a letter)
+          if (ci < token.length - 1) {
+            t += unitSec;
+          }
         }
-        if (playSessionRef.current !== sessionId) return;
-        await sleep(unit * 4);
+        // Exact 3-unit inter-character gap between letters
+        if (ti < tokens.length - 1) {
+          t += unitSec * 3;
+        }
       }
+
+      const endDelayMs = Math.max(0, (t + 0.1 - startRef) * 1000);
+      activeOscRef.current = osc;
+      osc.start(startRef);
+      osc.stop(t + 0.05);
+
+      stopTimerRef.current = window.setTimeout(() => {
+        stopPlayback();
+      }, endDelayMs);
     } catch {
-      // Ignore Web Audio autoplay issues; user can tap Play again
-    } finally {
-      if (playSessionRef.current === sessionId) {
-        setActiveTone(false);
-        setIsPlaying(false);
-      }
+      stopPlayback();
     }
   };
 
@@ -143,7 +154,7 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
       <div className="p-4 rounded-md bg-black/70 border border-emerald-500/25 flex items-center justify-between gap-4">
         <div className="space-y-1 font-mono">
           <span className="text-[10px] uppercase tracking-widest text-slate-400 block">
-            CARRIER FREQ: 750 Hz
+            CARRIER: 700 Hz &bull; {speed === 1 ? '12 WPM' : '8 WPM'}
           </span>
           <p className="text-xs text-slate-300">
             Listen carefully. Use headphones or raise volume. Need help? Station Hints below unlock the Morse Chart or written signal.
