@@ -156,7 +156,7 @@ async function seedVX1998(): Promise<void> {
       code: 'ARCH-BLOCK',
       title: 'Architecture Block — The Blueprint Chain',
       description:
-        "The architect's sheets were split into three blueprint panels (Sheet I, II, III). Solve the three number patterns and join them with hyphens (e.g. 32-8-27).",
+        "The aircraft draughtsman hid a two-stage architectural lock in the drawing office: a 3D massing blueprint whose room heights unlock a 3×3 Vault Grid.",
       locationClue: 'Architecture Block front — three A3 stand-up boards (Sheet I, II, III).',
       zoneName: 'Station 4 · The Drawing Office (Architecture Block)',
       qrToken: 'VX1998-ARCH',
@@ -174,19 +174,28 @@ async function seedVX1998(): Promise<void> {
       orderIndex: 3,
       points: 100,
       puzzle: {
-        title: 'The Blueprint Chain (3 Number Patterns)',
-        prompt: 'Find the next number in Sheet I, Sheet II, and Sheet III. Submit them in order I-II-III separated by hyphens.',
+        title: 'The Blueprint Chain (2-Stage Orthographic Vault)',
+        prompt:
+          'Stage 1: Solve the unique cube height (1–3) of every built cell from the Top, Front, and West blueprints. Stage 2: Open the Vault Grid and shift each built room letter forward by its cube height.',
         hints: [
-          { hintNumber: 1, clue: 'Sheet I multiplies by a constant. Sheet II adds the previous two terms. Sheet III follows n^2 + k.', penaltyPoints: 10 },
-          { hintNumber: 2, clue: 'Format your answer strictly with hyphens, like: 32-8-27.', penaltyPoints: 25 },
+          {
+            hintNumber: 1,
+            clue: 'In Stage 1, empty cells (0) have height 0. Match Front column max heights (C1..C3) and West row max heights (R1..R3) to lock every built cell (■) to 1, 2, or 3.',
+            penaltyPoints: 10,
+          },
+          {
+            hintNumber: 2,
+            clue: 'In Stage 2, ignore empty (0) rooms. Read the 5 built rooms row-by-row (R1 L→R, R2 L→R, R3 L→R) and shift each letter forward (+h) in A–Z (wrapping Z→A).',
+            penaltyPoints: 25,
+          },
         ],
         groupVariants: {
-          A: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['32-8-27'], metadata: { type: 'pattern_chain', s1: '2, 4, 8, 16, ?', s2: '1, 1, 2, 3, 5, ?', s3: '3, 6, 11, 18, ?' } },
-          B: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['48-11-26'], metadata: { type: 'pattern_chain', s1: '3, 6, 12, 24, ?', s2: '2, 1, 3, 4, 7, ?', s3: '2, 5, 10, 17, ?' } },
-          C: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['162-18-28'], metadata: { type: 'pattern_chain', s1: '2, 6, 18, 54, ?', s2: '1, 3, 4, 7, 11, ?', s3: '4, 7, 12, 19, ?' } },
-          D: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['80-16-30'], metadata: { type: 'pattern_chain', s1: '5, 10, 20, 40, ?', s2: '2, 2, 4, 6, 10, ?', s3: '6, 9, 14, 21, ?' } },
-          E: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['243-14-29'], metadata: { type: 'pattern_chain', s1: '3, 9, 27, 81, ?', s2: '3, 1, 4, 5, 9, ?', s3: '5, 8, 13, 20, ?' } },
-          F: { prompt: 'Solve Sheets I, II, III and submit as I-II-III:', acceptedAnswers: ['64-13-31'], metadata: { type: 'pattern_chain', s1: '4, 8, 16, 32, ?', s2: '1, 2, 3, 5, 8, ?', s3: '7, 10, 15, 22, ?' } },
+          A: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['VAULT'], metadata: { type: 'pattern_chain', occ: [[1,1,1],[1,0,0],[1,0,0]], frontMax: [3,1,1], westMax: [1,2,3], letters: [['U','Z','T'],['J','W','P'],['Q','X','R']] } },
+          B: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['TRUSS'], metadata: { type: 'pattern_chain', occ: [[1,0,1],[1,1,0],[1,0,0]], frontMax: [3,1,1], westMax: [2,3,3], letters: [['R','P','Q'],['R','R','X'],['P','R','B']] } },
+          C: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['SPIRE'], metadata: { type: 'pattern_chain', occ: [[0,1,1],[1,1,0],[1,0,0]], frontMax: [1,3,3], westMax: [3,2,1], letters: [['X','P','M'],['H','P','R'],['D','B','Y']] } },
+          D: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['STONE'], metadata: { type: 'pattern_chain', occ: [[1,1,1],[0,0,1],[1,0,0]], frontMax: [3,1,3], westMax: [3,2,2], letters: [['P','S','L'],['R','B','L'],['C','Y','D']] } },
+          E: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['BRICK'], metadata: { type: 'pattern_chain', occ: [[1,1,0],[1,0,1],[1,0,0]], frontMax: [3,2,1], westMax: [3,2,2], letters: [['Y','P','B'],['G','Y','B'],['I','D','K']] } },
+          F: { prompt: 'Solve the 2-Stage Orthographic Blueprint & Room Vault to recover the 5-letter hatch password.', acceptedAnswers: ['STEEL'], metadata: { type: 'pattern_chain', occ: [[0,1,1],[1,0,1],[1,0,0]], frontMax: [2,3,1], westMax: [3,2,2], letters: [['Y','P','S'],['C','D','D'],['J','K','M']] } },
         },
       },
     },

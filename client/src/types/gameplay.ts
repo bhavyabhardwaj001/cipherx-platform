@@ -42,6 +42,10 @@ export interface PuzzleVariantMetadata {
   s1?: string;
   s2?: string;
   s3?: string;
+  occ?: number[][];
+  frontMax?: number[];
+  westMax?: number[];
+  letters?: string[][];
   gates?: number[];
   clues?: string[];
   [key: string]: unknown;

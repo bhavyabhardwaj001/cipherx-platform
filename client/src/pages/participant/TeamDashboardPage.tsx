@@ -640,10 +640,10 @@ export const TeamDashboardPage: React.FC = () => {
                             )}
                             {vType === 'pattern_chain' && (
                               <BlueprintChainPuzzle
-                                s1={puz.variantMetadata?.s1}
-                                s2={puz.variantMetadata?.s2}
-                                s3={puz.variantMetadata?.s3}
-                                onCombinedChange={(val) => handleAnswerChange(puzzleId, val)}
+                                occ={puz.variantMetadata?.occ}
+                                frontMax={puz.variantMetadata?.frontMax}
+                                westMax={puz.variantMetadata?.westMax}
+                                letters={puz.variantMetadata?.letters}
                               />
                             )}
                             {vType === 'python_debug' && (
