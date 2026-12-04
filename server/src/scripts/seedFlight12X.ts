@@ -90,7 +90,7 @@ async function seedVX1998(): Promise<void> {
       puzzle: {
         title: 'Incoming Transmission (Cockpit Audio)',
         prompt:
-          "Listen to the intercepted cockpit reel—remember, the tape was captured spinning backwards. Recover Elena Ross's true callsign.",
+          "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.",
         hints: [
           {
             hintNumber: 1,
@@ -99,17 +99,17 @@ async function seedVX1998(): Promise<void> {
           },
           {
             hintNumber: 2,
-            clue: 'Intercepted Morse dots & dashes: {VARIANT_MORSE} — decode each letter, and check the tape direction in your briefing.',
+            clue: 'Intercepted Morse dots & dashes: {VARIANT_MORSE} — decode each letter, then reverse the word.',
             penaltyPoints: 25,
           },
         ],
         groupVariants: {
-          A: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['MAYDAY'], metadata: { type: 'morse', morse: '-.-- .- -.. -.-- .- --' } },
-          B: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['RUNWAY'], metadata: { type: 'morse', morse: '-.-- .- .-- -. ..- .-.' } },
-          C: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['COCKPIT'], metadata: { type: 'morse', morse: '- .. .--. -.- -.-. --- -.-.' } },
-          D: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['HANGAR'], metadata: { type: 'morse', morse: '.-. .- --. -. .- ....' } },
-          E: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['FLAPS'], metadata: { type: 'morse', morse: '... .--. .- .-.. ..-.' } },
-          F: { prompt: "Listen to the intercepted cockpit reel (captured spinning backwards) and recover Elena Ross's true callsign.", acceptedAnswers: ['RADAR'], metadata: { type: 'morse', morse: '.-. .- -.. .- .-.' } },
+          A: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['MAYDAY'], metadata: { type: 'morse', morse: '-.-- .- -.. -.-- .- --' } },
+          B: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['RUNWAY'], metadata: { type: 'morse', morse: '-.-- .- .-- -. ..- .-.' } },
+          C: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['COCKPIT'], metadata: { type: 'morse', morse: '- .. .--. -.- -.-. --- -.-.' } },
+          D: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['HANGAR'], metadata: { type: 'morse', morse: '.-. .- --. -. .- ....' } },
+          E: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['FLAPS'], metadata: { type: 'morse', morse: '... .--. .- .-.. ..-.' } },
+          F: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['RADAR'], metadata: { type: 'morse', morse: '.-. .- -.. .- .-.' } },
         },
       },
     },

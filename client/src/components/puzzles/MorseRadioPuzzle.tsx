@@ -12,11 +12,17 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
   const [activeTone, setActiveTone] = useState<boolean>(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const stopFlagRef = useRef<boolean>(false);
+  const activeOscRef = useRef<OscillatorNode | null>(null);
+  const playSessionRef = useRef<number>(0);
 
   useEffect(() => {
     return () => {
-      stopFlagRef.current = true;
+      playSessionRef.current += 1;
+      try {
+        activeOscRef.current?.stop();
+      } catch {
+        // Ignore if already stopped
+      }
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close();
       }
@@ -25,7 +31,8 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
 
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
-  const playBeep = async (ctx: AudioContext, durationMs: number) => {
+  const playBeep = async (ctx: AudioContext, durationMs: number, sessionId: number) => {
+    if (playSessionRef.current !== sessionId) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -35,22 +42,41 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    activeOscRef.current = osc;
     setActiveTone(true);
     osc.start();
     await sleep(durationMs);
-    osc.stop();
+    try {
+      osc.stop();
+    } catch {
+      // Ignore if already stopped
+    }
+    if (activeOscRef.current === osc) {
+      activeOscRef.current = null;
+    }
     setActiveTone(false);
+  };
+
+  const stopPlayback = () => {
+    playSessionRef.current += 1;
+    try {
+      activeOscRef.current?.stop();
+    } catch {
+      // Ignore if already stopped
+    }
+    activeOscRef.current = null;
+    setActiveTone(false);
+    setIsPlaying(false);
   };
 
   const handleTogglePlay = async () => {
     if (isPlaying) {
-      stopFlagRef.current = true;
-      setIsPlaying(false);
-      setActiveTone(false);
+      stopPlayback();
       return;
     }
 
-    stopFlagRef.current = false;
+    const sessionId = playSessionRef.current + 1;
+    playSessionRef.current = sessionId;
     setIsPlaying(true);
 
     try {
@@ -68,22 +94,26 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
       const tokens = morseCode.trim().split(/\s+/);
 
       for (let t = 0; t < tokens.length; t++) {
-        if (stopFlagRef.current) break;
+        if (playSessionRef.current !== sessionId) return;
         const token = tokens[t];
         for (let c = 0; c < token.length; c++) {
-          if (stopFlagRef.current) break;
+          if (playSessionRef.current !== sessionId) return;
           const sym = token[c];
-          if (sym === '.') await playBeep(audioCtxRef.current, unit);
-          else if (sym === '-') await playBeep(audioCtxRef.current, unit * 3);
-          await sleep(unit);
+          if (sym === '.') await playBeep(audioCtxRef.current, unit, sessionId);
+          else if (sym === '-') await playBeep(audioCtxRef.current, unit * 3, sessionId);
+          if (playSessionRef.current !== sessionId) return;
+          await sleep(unit * 1.2);
         }
-        await sleep(unit * 3);
+        if (playSessionRef.current !== sessionId) return;
+        await sleep(unit * 4);
       }
     } catch {
       // Ignore Web Audio autoplay issues; user can tap Play again
     } finally {
-      setActiveTone(false);
-      setIsPlaying(false);
+      if (playSessionRef.current === sessionId) {
+        setActiveTone(false);
+        setIsPlaying(false);
+      }
     }
   };
 
@@ -117,6 +147,9 @@ export const MorseRadioPuzzle: React.FC<MorseRadioPuzzleProps> = ({
           </span>
           <p className="text-xs text-slate-300">
             Listen carefully. Use headphones or raise volume. Need help? Station Hints below unlock the Morse Chart or written signal.
+          </p>
+          <p className="text-xs italic text-amber-300 pt-1">
+            ⚠ Tape Reel Notice: The cockpit reel was captured playing backwards (last letter first). Decode the letters you hear, then flip the word.
           </p>
         </div>
 
