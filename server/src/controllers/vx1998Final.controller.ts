@@ -20,8 +20,16 @@ const GROUP_CIPHERTEXTS: Record<string, string> = {
   F: 'SWCXGPEDXIVLYGWVF',
 };
 
-// 5-question fast-solver quiz answer key (indexes of correct options)
-const BONUS_QUIZ_KEY = [1, 2, 0, 2, 1];
+// 5-question fast-solver quiz answer keys per station (35 unique questions total)
+const BONUS_QUIZ_KEYS: Record<string, number[]> = {
+  MPH: [1, 0, 2, 1, 2],
+  'LAB-COMPLEX': [0, 2, 1, 0, 2],
+  CANTEENS: [2, 1, 0, 2, 1],
+  'ARCH-BLOCK': [1, 2, 0, 1, 0],
+  'AB-FRONT': [0, 1, 2, 0, 1],
+  'OPEN-AUDI': [2, 0, 1, 2, 0],
+  DEFAULT: [1, 2, 0, 2, 1],
+};
 
 export const emergencyDecryptCheckpoint = async (
   req: Request,
@@ -138,7 +146,11 @@ export const submitBonusQuiz = async (
     const teamId = new Types.ObjectId(req.session.user!.id);
     const { answers } = req.body as { answers?: number[] };
 
-    if (!Array.isArray(answers) || answers.length !== BONUS_QUIZ_KEY.length) {
+    const checkpoint = await Checkpoint.findById(id).select('code').lean();
+    const quizKey =
+      (checkpoint?.code && BONUS_QUIZ_KEYS[checkpoint.code]) || BONUS_QUIZ_KEYS.DEFAULT;
+
+    if (!Array.isArray(answers) || answers.length !== quizKey.length) {
       res.status(400).json({
         success: false,
         error: { code: 'VALIDATION_ERROR', message: 'Please answer all 5 bonus questions.' },
@@ -164,8 +176,8 @@ export const submitBonusQuiz = async (
     }
 
     let correctCount = 0;
-    for (let i = 0; i < BONUS_QUIZ_KEY.length; i++) {
-      if (answers[i] === BONUS_QUIZ_KEY[i]) {
+    for (let i = 0; i < quizKey.length; i++) {
+      if (answers[i] === quizKey[i]) {
         correctCount++;
       }
     }
@@ -183,7 +195,7 @@ export const submitBonusQuiz = async (
       success: true,
       data: {
         correctCount,
-        totalQuestions: BONUS_QUIZ_KEY.length,
+        totalQuestions: quizKey.length,
         bonusPoints,
         message: `Bonus Quiz complete! ${correctCount}/5 correct (+${bonusPoints} pts).`,
       },

@@ -41,7 +41,7 @@ export const TeamDashboardPage: React.FC = () => {
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // VX1998 Pacing & Rewards state
-  const [bonusQuizCpId, setBonusQuizCpId] = useState<string | null>(null);
+  const [bonusQuizCp, setBonusQuizCp] = useState<{ id: string; code: string } | null>(null);
   const [selectedShardModal, setSelectedShardModal] = useState<UnlockedShard | null>(null);
   const [recentShardBanner, setRecentShardBanner] = useState<{
     title: string;
@@ -53,6 +53,7 @@ export const TeamDashboardPage: React.FC = () => {
     shardLetter?: string;
     shardTitle?: string;
     shardQuote?: string;
+    pendingBonusQuiz?: { id: string; code: string };
   } | null>(null);
 
   const fetchCheckpoints = useCallback(async () => {
@@ -147,24 +148,19 @@ export const TeamDashboardPage: React.FC = () => {
           },
         }));
 
-        if (json.data.triggerBonusQuiz) {
-          if (json.data.rewardShard?.quote) {
-            setRecentShardBanner({
-              title: json.data.rewardShard.title,
-              quote: json.data.rewardShard.quote,
-              letter: json.data.rewardShard.letter,
-            });
-          }
-          setBonusQuizCpId(checkpointId);
-        } else {
-          setRecentShardBanner(null);
-          setCheckinMessage(null);
-          setLevelClearedModal({
-            pointsAwarded: json.data.pointsAwarded ?? 0,
-            shardLetter: json.data.rewardShard?.letter,
-            shardTitle: json.data.rewardShard?.title,
-            shardQuote: json.data.rewardShard?.quote,
-          });
+        setRecentShardBanner(null);
+        setCheckinMessage(null);
+        const cpCode = data?.summary?.currentCheckpoint?.code || '';
+        setLevelClearedModal({
+          pointsAwarded: json.data.pointsAwarded ?? 0,
+          shardLetter: json.data.rewardShard?.letter,
+          shardTitle: json.data.rewardShard?.title,
+          shardQuote: json.data.rewardShard?.quote,
+          pendingBonusQuiz: json.data.triggerBonusQuiz
+            ? { id: checkpointId, code: cpCode }
+            : undefined,
+        });
+        if (!json.data.triggerBonusQuiz) {
           void fetchCheckpoints();
         }
       } else {
@@ -854,12 +850,30 @@ export const TeamDashboardPage: React.FC = () => {
                 )}
               </div>
             )}
+            {levelClearedModal.pendingBonusQuiz && (
+              <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-400/60 font-mono space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 block">
+                  ⚡ FAST SOLVER UNLOCKED
+                </span>
+                <p className="text-xs text-amber-100 leading-relaxed">
+                  You solved the puzzle quickly! Here is a 5-question Bonus Quiz (+25 pts max) for you.
+                </p>
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => setLevelClearedModal(null)}
+              onClick={() => {
+                const pending = levelClearedModal.pendingBonusQuiz;
+                setLevelClearedModal(null);
+                if (pending) {
+                  setBonusQuizCp(pending);
+                }
+              }}
               className="w-full py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black uppercase tracking-wider transition cursor-pointer"
             >
-              Continue to Next Clue
+              {levelClearedModal.pendingBonusQuiz
+                ? 'Continue to Bonus Quiz →'
+                : 'Continue to Next Clue'}
             </button>
           </div>
         </div>
@@ -882,10 +896,11 @@ export const TeamDashboardPage: React.FC = () => {
 
         {/* 5-Question Fast-Solver Bonus Quiz Modal */}
         <BonusQuizModal
-          isOpen={bonusQuizCpId !== null}
-          checkpointId={bonusQuizCpId}
+          isOpen={bonusQuizCp !== null}
+          checkpointId={bonusQuizCp?.id ?? null}
+          checkpointCode={bonusQuizCp?.code ?? null}
           onClose={() => {
-            setBonusQuizCpId(null);
+            setBonusQuizCp(null);
             void fetchCheckpoints();
           }}
         />
