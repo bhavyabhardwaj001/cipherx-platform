@@ -84,19 +84,25 @@ export const emergencyDecryptCheckpoint = async (
     progress.submittedAnswer = '[EMERGENCY_DECRYPT]';
     await progress.save();
 
-    // Unlock next routed checkpoint
-    const nextRoutedProgress = await TeamProgress.findOne({
-      teamId,
-      status: 'locked',
-      routeOrder: { $ne: null },
-    }).sort({ routeOrder: 1 });
+    // Unlock next routed checkpoint (never fall back to global orderIndex if routed)
+    const hasRoutedPlan = Boolean(
+      await TeamProgress.exists({ teamId, routeOrder: { $ne: null } })
+    );
 
     let nextCheckpoint = null;
-    if (nextRoutedProgress) {
-      nextCheckpoint = await Checkpoint.findOne({
-        _id: nextRoutedProgress.checkpointId,
-        status: 'published',
-      });
+    if (hasRoutedPlan) {
+      const nextRoutedProgress = await TeamProgress.findOne({
+        teamId,
+        status: 'locked',
+        routeOrder: { $ne: null },
+      }).sort({ routeOrder: 1 });
+
+      if (nextRoutedProgress) {
+        nextCheckpoint = await Checkpoint.findOne({
+          _id: nextRoutedProgress.checkpointId,
+          status: 'published',
+        });
+      }
     } else {
       nextCheckpoint = await Checkpoint.findOne({
         status: 'published',
@@ -106,9 +112,9 @@ export const emergencyDecryptCheckpoint = async (
 
     if (nextCheckpoint) {
       await TeamProgress.findOneAndUpdate(
-        { teamId, checkpointId: nextCheckpoint._id },
+        { teamId, checkpointId: nextCheckpoint._id, status: { $ne: 'completed' } },
         { $set: { status: 'unlocked', unlockedAt: new Date() } },
-        { upsert: true }
+        { upsert: !hasRoutedPlan }
       );
     }
 

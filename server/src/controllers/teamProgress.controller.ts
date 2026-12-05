@@ -503,19 +503,26 @@ export const submitCheckpointAnswer = async (
     // Increment Team total score (only once, guarded by atomic transition above)
     await Team.findByIdAndUpdate(teamId, { $inc: { score: netPoints } });
 
-    // Unlock next checkpoint: prefer team-specific routeOrder if set, else global orderIndex
+    // Unlock next checkpoint: if team has a Latin-square route, only advance along routeOrder;
+    // never fall back to global orderIndex once all routed stations are completed.
     let nextCheckpoint = null;
-    const nextRoutedProgress = await TeamProgress.findOne({
-      teamId,
-      status: 'locked',
-      routeOrder: { $ne: null },
-    }).sort({ routeOrder: 1 });
+    const hasRoutedPlan = Boolean(
+      await TeamProgress.exists({ teamId, routeOrder: { $ne: null } })
+    );
 
-    if (nextRoutedProgress) {
-      nextCheckpoint = await Checkpoint.findOne({
-        _id: nextRoutedProgress.checkpointId,
-        status: 'published',
-      });
+    if (hasRoutedPlan) {
+      const nextRoutedProgress = await TeamProgress.findOne({
+        teamId,
+        status: 'locked',
+        routeOrder: { $ne: null },
+      }).sort({ routeOrder: 1 });
+
+      if (nextRoutedProgress) {
+        nextCheckpoint = await Checkpoint.findOne({
+          _id: nextRoutedProgress.checkpointId,
+          status: 'published',
+        });
+      }
     } else {
       nextCheckpoint = await Checkpoint.findOne({
         status: 'published',
@@ -525,14 +532,14 @@ export const submitCheckpointAnswer = async (
 
     if (nextCheckpoint) {
       await TeamProgress.findOneAndUpdate(
-        { teamId, checkpointId: nextCheckpoint._id },
+        { teamId, checkpointId: nextCheckpoint._id, status: { $ne: 'completed' } },
         {
           $set: {
             status: 'unlocked',
             unlockedAt: new Date(),
           },
         },
-        { upsert: true }
+        { upsert: !hasRoutedPlan }
       );
     }
 
