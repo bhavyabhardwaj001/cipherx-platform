@@ -558,6 +558,7 @@ export const TeamDashboardPage: React.FC = () => {
                         })()}
 
                         {/* Destination Hint (-30 pts) */}
+                        {currentCheckpoint.destinationHintAvailable && (
                         <div className="pt-3 border-t border-amber-500/20">
                           {currentCheckpoint.destinationHintUnlocked &&
                           currentCheckpoint.destinationHintClue ? (
@@ -609,6 +610,7 @@ export const TeamDashboardPage: React.FC = () => {
                             </div>
                           )}
                         </div>
+                        )}
                       </div>
                     )}
 

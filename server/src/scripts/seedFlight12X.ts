@@ -86,13 +86,7 @@ async function seedVX1998(): Promise<void> {
         title: 'Incoming Transmission (Cockpit Audio)',
         prompt:
           "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.",
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'Intercepted Morse transcript (played backwards, last letter first): {VARIANT_MORSE} — decode each International Morse letter, then reverse the word.',
-            penaltyPoints: 50,
-          },
-        ],
+        hints: [],
         groupVariants: {
           A: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['MAYDAY'], metadata: { type: 'morse', morse: '-.-- .- -.. -.-- .- --' } },
           B: { prompt: "Listen to the intercepted cockpit reel—the tape was captured playing backwards (last letter first). Decode the Morse letters you hear, then flip the word to recover Elena Ross's true callsign.", acceptedAnswers: ['RUNWAY'], metadata: { type: 'morse', morse: '-.-- .- .-- -. ..- .-.' } },
@@ -119,7 +113,7 @@ async function seedVX1998(): Promise<void> {
       crypticClue:
         "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 3 · TO: KESTREL, EYES ONLY\n\nMeeting places tell you more about a witness than any statement ever will, and the steward the old guard called the Peahen had only ever had one. The Bureau had spent a month looking for her in the usual places: offices, safe houses, the kind of address that appears on paper. None of them had ever held her.\n\nAnand asked around for three days. Every answer was the same. The Peahen changed her coat, her route and sometimes her name, but never her habits, and a person who never changes her habits is a person you can find with patience instead of luck.\n\nYou would never catch her at a desk. You caught her wherever the guards went to refuel, at the exact minute their shifts ended, in the place the district kept for its tired. She had served the passengers of Flight VX1998 their last breakfast, and she was the only one who remembered what Seat 12 had left behind.\n\nUnder every operation there is a soft underbelly, the Peahen used to say, and she had lived in it for years. It was the one place nobody thought to guard, because everybody went there to stop guarding. Spies, drivers, cleaners and officers all dropped their masks at the door of that room.\n\nRumour said she traded in secrets, but Anand never once saw her hand anything over. She traded in something smaller and far more dangerous: attention. Whoever sat near the Peahen talked, and whoever talked had no idea how much they had said.\n\nIn the end the answer was simple. Anand stopped asking where the steward was and asked where the whole district went to refuel. There were two doors, one roar of voices and a crowd that never thinned. She chose the nearer one, took a seat with her back to the wall, and waited for the Peahen to find her.",
       destinationHints: {
-        hint1: 'Read the first letter of every paragraph. Also: what is a peahen called in Hindi?',
+        hint1: '',
         hint2: '',
       },
       orderIndex: 2,
@@ -203,7 +197,7 @@ async function seedVX1998(): Promise<void> {
       crypticClue:
         "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 5 · TO: KESTREL, EYES ONLY\n\nThe fifth witness was the boarding attendant, the man who had counted the passengers through the jet bridge. Everyone agreed on his name. Nobody agreed on where he sat. “Find the line,” said the one note he had left. “Don’t cross it.”\n\nIn the old scholars’ quarter there was a line the elders told every newcomer never to cross. It was red, round and hollow, and wide enough to seat a crowd. On warm afternoons the young did exactly that. They sat on it, talked on it, and argued about the exams that waited just behind them, at the front door of the quarter’s greatest school.\n\n“A pipeline,” Anand muttered, “in a place of learning.” It was the only pipeline in the district that carried nobody’s oil. Whoever had called it the red line had not been joking about the colour. They had been joking about everything else.\n\nBeyond the line ran a border that nobody had ever named, because naming it would mean admitting it was there. You smelled it long before you saw it: a thin river that carried everything the quarter wished to forget. Lectures happened on one side. On the other, everyone pretended the river had never existed.\n\nThe attendant had chosen his seat with the care of a man who counts for a living. He sat on the line with his back to the river and his face to the great door, because from there he could count every person who entered the school without ever being counted himself.\n\nAnand found the spot by following the wear on the paint. She stopped three paces short of the water, because every rookie in the Bureau was taught the same thing about the quarter’s border. Do not lean over it. The river bites.",
       destinationHints: {
-        hint1: 'Red, round, hollow and students sit on it. Where on campus?',
+        hint1: '',
         hint2: '',
       },
       orderIndex: 4,
@@ -254,13 +248,7 @@ async function seedVX1998(): Promise<void> {
         title: 'Bus Bay Shuffle (2-Stage 5-Bus Dispatch)',
         prompt:
           'Stage 1: Deduce the unique order of buses A–E across Bays 1 to 5 using the four Dispatch Rules. Stage 2: Open the Manifest tab to compute the Clearance Code.',
-        hints: [
-          {
-            hintNumber: 1,
-            clue: 'Anchor the fixed-gap and parity rules first to lock Bays 1–5, then pair the bus letters in Bays 1, 3, 5 with (Bay 2 Load × Bay 4 Load).',
-            penaltyPoints: 50,
-          },
-        ],
+        hints: [],
         groupVariants: {
           A: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['ABC40'], metadata: { type: 'bus_logic', loads: { A: 4, B: 7, C: 3, D: 8, E: 5 }, clues: ['1. Exactly two bays separate Bus A and Bus D.', '2. Bus B is parked immediately to the right of Bus E.', '3. Bus C is in an odd-numbered bay and is not adjacent to Bus B.', '4. Bus E is in an even-numbered bay and is to the left of Bus D.'] } },
           B: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['EDB54'], metadata: { type: 'bus_logic', loads: { A: 6, B: 3, C: 9, D: 4, E: 7 }, clues: ['1. Bus C is immediately to the right of Bus E.', '2. Exactly one bay sits between Bus B and Bus D.', '3. Bus A is in an even-numbered bay and is to the left of Bus B.', '4. Bus D is not in Bay 1 or Bay 5.'] } },

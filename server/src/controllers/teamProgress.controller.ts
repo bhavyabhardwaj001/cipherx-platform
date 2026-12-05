@@ -127,6 +127,7 @@ export const getTeamCheckpoints = async (
             '',
           timeCapMinutes: cp.timeCapMinutes ?? 8,
           crypticClue: cp.crypticClue || '',
+          destinationHintAvailable: Boolean(cp.destinationHints?.hint1),
           destinationHintUnlocked: Boolean(progress?.destinationHintUnlocked),
           destinationHintClue: progress?.destinationHintUnlocked
             ? cp.destinationHints?.hint1 || ''
