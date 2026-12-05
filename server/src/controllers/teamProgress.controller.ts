@@ -104,13 +104,16 @@ export const getTeamCheckpoints = async (
         completedCount++;
       }
 
+      const isCheckedIn = Boolean(progress?.isStationCheckedIn);
+      const concealDestination = Boolean(cp.crypticClue) && !isCheckedIn && status !== 'completed';
+
       if (status === 'unlocked' && !currentCheckpoint) {
         currentCheckpoint = {
           _id: cp._id,
-          code: cp.code,
-          title: cp.title,
-          description: progress?.isStationCheckedIn ? cp.description || '' : '',
-          zoneName: cp.zoneName || '',
+          code: concealDestination ? 'ENCRYPTED' : cp.code,
+          title: concealDestination ? 'Encrypted Destination' : cp.title,
+          description: concealDestination ? '' : cp.description || '',
+          zoneName: concealDestination ? '' : cp.zoneName || '',
           nameShardLetters:
             (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
             cp.nameShardLetters ||
@@ -121,8 +124,8 @@ export const getTeamCheckpoints = async (
           orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
-          locationClue: cp.locationClue,
-          isStationCheckedIn: progress?.isStationCheckedIn || false,
+          locationClue: concealDestination ? '' : cp.locationClue,
+          isStationCheckedIn: isCheckedIn,
           checkedInAt: progress?.checkedInAt || null,
           unlockedAt: progress?.unlockedAt || null,
           penaltyPointsIncurred: progress?.penaltyPointsIncurred || 0,
@@ -135,9 +138,9 @@ export const getTeamCheckpoints = async (
         // Locked checkpoints only expose safe teaser data
         return {
           _id: cp._id,
-          code: cp.code,
-          title: cp.title,
-          zoneName: cp.zoneName || '',
+          code: cp.crypticClue ? 'ENCRYPTED' : cp.code,
+          title: cp.crypticClue ? 'Encrypted Destination' : cp.title,
+          zoneName: cp.crypticClue ? '' : cp.zoneName || '',
           orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
@@ -145,7 +148,7 @@ export const getTeamCheckpoints = async (
         };
       }
 
-      // Unlocked or completed: full information available
+      // Unlocked or completed: full information available (unless awaiting check-in)
       const shardLetter =
         (team?.routeGroup && cp.fragmentLettersByGroup?.[team.routeGroup]) ||
         cp.nameShardLetters ||
@@ -153,16 +156,16 @@ export const getTeamCheckpoints = async (
 
       return {
         _id: cp._id,
-        code: cp.code,
-        title: cp.title,
-        zoneName: cp.zoneName || '',
+        code: concealDestination ? 'ENCRYPTED' : cp.code,
+        title: concealDestination ? 'Encrypted Destination' : cp.title,
+        zoneName: concealDestination ? '' : cp.zoneName || '',
         nameShardLetters: shardLetter,
         storyShardTitle: status === 'completed' ? cp.storyShardTitle || '' : '',
         storyShardQuote: status === 'completed' ? cp.storyShardQuote || '' : '',
         timeCapMinutes: cp.timeCapMinutes ?? 8,
         crypticClue: cp.crypticClue || '',
-        description: cp.description,
-        locationClue: cp.locationClue,
+        description: concealDestination ? '' : cp.description,
+        locationClue: concealDestination ? '' : cp.locationClue,
         orderIndex: effectiveOrder,
         points: cp.points,
         type: cp.type,
