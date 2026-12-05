@@ -22,6 +22,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
   const [finalAnswer, setFinalAnswer] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [unlockingHint, setUnlockingHint] = useState<number | null>(null);
+  const [confirmingHint, setConfirmingHint] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showSquare, setShowSquare] = useState(false);
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
@@ -184,54 +185,68 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
             </div>
           )}
 
-          {/* Location Hints (-10 / -25 pts) */}
+          {/* Location Hint (-30 pts) */}
           <div className="pt-2 border-t border-white/10 space-y-2">
             <span className="text-[11px] font-mono text-slate-400 uppercase block">
-              Final Location Hints
+              Final Location Hint
             </span>
 
-            {[
-              {
-                num: 1 as const,
-                cost: 10,
-                unlocked: finalTerminal.hint1Unlocked,
-                clue: finalTerminal.hint1Clue,
-              },
-              {
-                num: 2 as const,
-                cost: 25,
-                unlocked: finalTerminal.hint2Unlocked,
-                clue: finalTerminal.hint2Clue,
-              },
-            ].map((h) => (
-              <div
-                key={h.num}
-                className="p-3 rounded bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-              >
+            <div className="p-3 rounded bg-black/50 border border-white/10 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <span className="text-xs font-mono font-bold text-slate-200">
-                    Location Clue #{h.num}
+                    Location Clue
                   </span>
-                  {h.unlocked && h.clue ? (
-                    <p className="text-xs font-mono text-emerald-300 mt-1">{h.clue}</p>
+                  {finalTerminal.hint1Unlocked && finalTerminal.hint1Clue ? (
+                    <p className="text-xs font-mono text-emerald-300 mt-1">
+                      {finalTerminal.hint1Clue}
+                    </p>
                   ) : (
                     <span className="text-[11px] font-mono text-amber-400 ml-2">
-                      (-{h.cost} pts)
+                      (-30 pts)
                     </span>
                   )}
                 </div>
-                {!h.unlocked && (
+                {!finalTerminal.hint1Unlocked && !confirmingHint && (
                   <button
                     type="button"
-                    disabled={unlockingHint === h.num}
-                    onClick={() => void handleUnlockLocationHint(h.num)}
+                    disabled={unlockingHint === 1}
+                    onClick={() => setConfirmingHint(true)}
                     className="px-3 py-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold cursor-pointer shrink-0"
                   >
-                    {unlockingHint === h.num ? 'Unlocking...' : 'Unlock Clue'}
+                    Unlock Clue (-30 pts)
                   </button>
                 )}
               </div>
-            ))}
+
+              {!finalTerminal.hint1Unlocked && confirmingHint && (
+                <div className="p-2.5 rounded bg-red-950/50 border border-red-500/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <p className="text-xs font-mono text-red-200">
+                    Warning: This will cost you <strong>30 points</strong>. Unlock anyway?
+                  </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={unlockingHint === 1}
+                      onClick={() => {
+                        setConfirmingHint(false);
+                        void handleUnlockLocationHint(1);
+                      }}
+                      className="px-3 py-1 rounded bg-red-500 hover:bg-red-400 text-white font-mono text-xs font-bold cursor-pointer"
+                    >
+                      {unlockingHint === 1 ? 'Unlocking...' : 'Confirm (-30 pts)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingHint(false)}
+                      className="px-3 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 font-mono text-xs cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (

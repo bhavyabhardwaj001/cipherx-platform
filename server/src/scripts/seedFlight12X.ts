@@ -33,10 +33,10 @@ async function seedVX1998(): Promise<void> {
         '“04:40 hours. Ross walked the apron alone before dawn and signed the pre-flight sheet herself. Strange request: she asked us to repaint the number on Seat 12. ‘Not for me,’ she said. ‘For whoever sits there.’ We painted it.”',
       fragmentLettersByGroup: { A: 'B', B: 'C', C: 'T', D: 'F', E: 'P', F: 'A' },
       crypticClue:
-        "Follow the sound of rallies and hoops; beside the clinic and a garden's bronze .-.. .. --- -. , seek the hall of many -.-. --- ..- .-. - ... .",
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 1 · TO: KESTREL, EYES ONLY\n\nThe Bureau had given Inspector Anand six names and one rule: find every witness where they truly lived, never where their files said they worked. The first name belonged to Chief Bhaskar, who had run the ground crew on the morning Flight VX1998 refused to leave. His file listed an address in the district of Three Hands. When Anand arrived at dawn, she understood why nobody had ever found him there.\n\nThree Hands was less a place than a truce. Three rival crews lived shoulder to shoulder and trusted nobody. The Builders turned scrap and stubbornness into engines, and the sound of their hammering rolled down every lane. The Menders kept the only needles, bandages and bottles of medicine for miles, and their doorway smelled of antiseptic and old paper. The Players ran the open lots, where every quarrel was settled with a hoop, a net or a feather. Each crew claimed Chief Bhaskar had never set foot on its ground. Each crew was telling the truth.\n\n“He doesn’t belong to any of us,” a Builder told her, wiping his hands on his apron. “He belongs to the middle.”\n\nThe middle was a green square where the three territories touched. No crew owned it, and no crew dared to cross it with a weapon or a grudge. It was the only patch in Three Hands where a Builder, a Mender and a Player would stand within arm’s reach of each other, because it was the one place all three agreed to be watched.\n\nIt had a single keeper. He had no crew, no herd and no flock. He was the only member of his pride, and he had stood at his post for so long that the district had stopped seeing him. Nobody could remember seeing him eat, or sleep, or leave. Chief Bhaskar had chosen him as his witness, the Builder explained, because in all his years the keeper had never repeated a word he had heard.\n\nAnand walked to the middle and stopped where the three shadows overlapped. The keeper watched the lanes with an old, unblinking patience, as if he had been waiting for someone sharp enough to ask the right question. “Is this where he left it?” she asked the empty air. Nobody answered. Nobody ever did, and that was exactly why it was the safest place in the district.",
       destinationHints: {
-        hint1: "Look for the university's mascot.",
-        hint2: 'The Multi-Purpose Hall garden, with the courts around it.',
+        hint1: 'Finish the phrase: a ________ of one. Think of collective nouns and where three campus zones meet.',
+        hint2: '',
       },
       orderIndex: 0,
       points: 100,
@@ -47,13 +47,8 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'Reverse the 8 bits inside every byte right-to-left (so each byte begins with 010...) before converting 8-bit ASCII to letters.',
-            penaltyPoints: 10,
-          },
-          {
-            hintNumber: 2,
-            clue: 'Shift each decoded ASCII letter 3 steps left (backward) in A-Z (for example, D becomes A).',
-            penaltyPoints: 25,
+            clue: 'Each 8-bit group is bit-reversed (right-to-left) before ASCII, and each decoded letter was shifted 3 steps forward in A–Z.',
+            penaltyPoints: 50,
           },
         ],
         groupVariants: {
@@ -80,10 +75,10 @@ async function seedVX1998(): Promise<void> {
         '“Last transmission from Ross, 06:12: ‘If I disappear, do not search for me. Search for the person who reads this message. Tell them I kept their seat warm.’ Then static.”',
       fragmentLettersByGroup: { A: 'H', B: 'I', C: 'W', D: 'L', E: 'I', F: 'S' },
       crypticClue:
-        'Inside this block of department labs, .--. .-.. .- -. . wings rest indoors while futures launch at the .--. .-.. .- -.-. . -- . -. - cell.',
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 2 · TO: KESTREL, EYES ONLY\n\nThe second name belonged to a radio operator, and the Bureau’s file on her was almost empty: no home, no family, only a call sign, WINGS, and a note in red ink. Check the house of daylight. Anand did not like notes in red ink. She liked them even less when she saw how many houses of daylight the district had.\n\nThe first she tried was a quiet building with walls of pure glass, where the people inside barely looked up from their work. The guard at the door shook his head before she finished the question. “Wrong house,” he said. “Ours has no wings.”\n\nThe second glass house made her stop. Its walls were made of daylight too, but the people moving behind them were in a hurry. On one side, young hopefuls queued, clutching folders, to be handed their futures and be hired by tomorrow. On another, a row of people were being paid, legally and with permission, to break into machines. On a third, little flyers were learning to rise from the ground with nobody aboard.\n\nAnd in the middle, beneath the roof, sat an aeroplane.\n\nIt was registered, fuelled and spotless, and it had not moved a single metre in years. It could not leave, because nobody had ever meant it to. Hundreds of people walked beneath its wings every day without once looking up, the way people walk past a monument they have seen too often to notice. Anand thought of the oldest rule in her trade: the safest place to hide something is where everyone can see it and nobody thinks to look.\n\n“Why would a radio operator hide beside an aeroplane that can never fly?” she asked a student who was passing with a coffee in each hand.\n\n“Because it’s the only place in the district where nothing is ever airborne and everything is still listening,” said the student, and kept walking.\n\nAnand looked at the wings for a long time. A plane that cannot take off is the perfect alibi, and it would make an even better radio room. Whoever called herself WINGS had chosen the one place in the whole district that kept one.",
       destinationHints: {
-        hint1: 'Placement cell, cyber lab and drone lab share one glass building.',
-        hint2: 'The Lab Complex, with the real aircraft inside.',
+        hint1: 'Which campus glass building keeps a real aircraft inside it?',
+        hint2: '',
       },
       orderIndex: 1,
       points: 100,
@@ -94,13 +89,8 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'MORSE REFERENCE CHART:\nA .-   B -... C -.-. D -..  E .    F ..-.\nG --.  H .... I ..   J .--- K -.-  L .-..\nM --   N -.   O ---  P .--. Q --.- R .-.\nS ...  T -    U ..-  V ...- W .--  X -.-\nY -.-- Z --.. (Note: X is -..-)',
-            penaltyPoints: 10,
-          },
-          {
-            hintNumber: 2,
-            clue: 'Intercepted Morse dots & dashes: {VARIANT_MORSE} — decode each letter, then reverse the word.',
-            penaltyPoints: 25,
+            clue: 'The transmission is recorded backwards (last letter first). Decode each International Morse letter, then reverse the resulting word.',
+            penaltyPoints: 50,
           },
         ],
         groupVariants: {
@@ -127,10 +117,10 @@ async function seedVX1998(): Promise<void> {
         '“Seat 12’s breakfast tray came back untouched, with a note under the cup: SAVE MY SEAT. Nobody has touched the tray since. It is still warm, and I cannot explain why.”',
       fragmentLettersByGroup: { A: 'O', B: 'P', C: 'E', D: 'I', E: 'L', F: 'C' },
       crypticClue:
-        'Two -.- .. - -.-. .... . -. ... : one named for a feathered dancer, one that hides below the surface. When the trail goes cold, follow your stomach.',
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 3 · TO: KESTREL, EYES ONLY\n\nMeeting places tell you more about a witness than any statement ever will, and the steward the old guard called the Peahen had only ever had one. The Bureau had spent a month looking for her in the usual places: offices, safe houses, the kind of address that appears on paper. None of them had ever held her.\n\nAnand asked around for three days. Every answer was the same. The Peahen changed her coat, her route and sometimes her name, but never her habits, and a person who never changes her habits is a person you can find with patience instead of luck.\n\nYou would never catch her at a desk. You caught her wherever the guards went to refuel, at the exact minute their shifts ended, in the place the district kept for its tired. She had served the passengers of Flight VX1998 their last breakfast, and she was the only one who remembered what Seat 12 had left behind.\n\nUnder every operation there is a soft underbelly, the Peahen used to say, and she had lived in it for years. It was the one place nobody thought to guard, because everybody went there to stop guarding. Spies, drivers, cleaners and officers all dropped their masks at the door of that room.\n\nRumour said she traded in secrets, but Anand never once saw her hand anything over. She traded in something smaller and far more dangerous: attention. Whoever sat near the Peahen talked, and whoever talked had no idea how much they had said.\n\nIn the end the answer was simple. Anand stopped asking where the steward was and asked where the whole district went to refuel. There were two doors, one roar of voices and a crowd that never thinned. She chose the nearer one, took a seat with her back to the wall, and waited for the Peahen to find her.",
       destinationHints: {
-        hint1: 'Mayuri names a bird that dances.',
-        hint2: 'The campus canteens: Mayuri and Underbelly.',
+        hint1: 'Read the first letter of every paragraph. Also: what is a peahen called in Hindi?',
+        hint2: '',
       },
       orderIndex: 2,
       points: 100,
@@ -139,8 +129,11 @@ async function seedVX1998(): Promise<void> {
         prompt:
           "The galley steward logged Seat 12's breakfast order using a mirror alphabet, numbered the letters, and padded every entry by Elena's seat number to keep it off the manifest. Recover the food item she ordered.",
         hints: [
-          { hintNumber: 1, clue: 'Subtract Seat 12 (12) from every number on the receipt first.', penaltyPoints: 10 },
-          { hintNumber: 2, clue: 'Map the remaining 1..26 numbers in mirror order (26 = A, 25 = B, ..., 1 = Z).', penaltyPoints: 25 },
+          {
+            hintNumber: 1,
+            clue: 'Every receipt number has Seat 12 (12) added to it; the remaining 1–26 values map through a mirrored alphabet (A↔Z).',
+            penaltyPoints: 50,
+          },
         ],
         groupVariants: {
           A: { prompt: "The galley steward logged Seat 12's order using a mirror alphabet, numbered the letters, and padded every entry by Elena's seat number. Recover the food item.", acceptedAnswers: ['SAMOSA'], metadata: { type: 'atbash_a1z26', receipt: '20-38-26-24-20-38' } },
@@ -166,10 +159,10 @@ async function seedVX1998(): Promise<void> {
         '“The drawings show a hatch beneath Seat 12 that exists in no manufacturer’s design. Someone added it in pencil, with a note: ‘Open only for the one who reaches the final key.’”',
       fragmentLettersByGroup: { A: 'P', B: 'H', C: 'L', D: 'G', E: 'O', F: 'E' },
       crypticClue:
-        'No code compiles here—only .- .-. -.-. .... .. - . -.-. - ..- .-. . models, drafting tables, and design ... - ..- -.. .. --- ... .',
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 4 · TO: KESTREL, EYES ONLY\n\nThe fourth name was a draughtsman, and the Bureau could not decide whether to call him a witness or a ghost. Nobody had ever seen him build a thing. Yet half the buildings in the district began on his desk, and the other half were waiting for him to finish.\n\nWhen Inspector Anand searched his drawers, she found only three kinds of paper: a plan, an elevation and a section. They described a house that did not exist yet. A note was clipped to the top in careful block capitals: EVERY CRIME BEGINS AS A DESIGN. SUBMIT BEFORE YOU COMMIT.\n\nHis address was not a street. It was a description. His studio, the neighbours said, stood shoulder to shoulder with the house of daylight that keeps a grounded aeroplane. Same walls, opposite temperament. Next door, people commanded machines. Here, people imagined rooms.\n\nShe found the quiet door beside the house with the grounded wings. Inside, a hundred pencils moved at once, and nobody looked up. On the wall was a single rule, written in the same block capitals as the note: DRAW IT, OR IT DOES NOT EXIST.\n\n“Which of you drew the last sheet?” she asked. A student pointed to a drawing board without lifting her eyes. “Nobody finishes anything on the first try here,” she said. “That one is the fourth version.”\n\nAnand stood very still. The man who drew the safe house before it existed had not hidden in a place that was built. He had hidden in a place that was imagined, and she was standing in it.",
       destinationHints: {
-        hint1: 'It stands right next to the Lab Complex.',
-        hint2: 'The Architecture Block.',
+        hint1: 'Which campus department draws a plan, an elevation and a section?',
+        hint2: '',
       },
       orderIndex: 3,
       points: 100,
@@ -180,13 +173,8 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'In Stage 1, empty cells (0) have height 0. Match Front column max heights (C1..C3) and West row max heights (R1..R3) to lock every built cell (■) to 1, 2, or 3.',
-            penaltyPoints: 10,
-          },
-          {
-            hintNumber: 2,
-            clue: 'In Stage 2, ignore empty (0) rooms. Read the 5 built rooms row-by-row (R1 L→R, R2 L→R, R3 L→R) and shift each letter forward (+h) in A–Z (wrapping Z→A).',
-            penaltyPoints: 25,
+            clue: 'Empty cells stay 0; match Front column maxes and West row maxes to lock every built cell (1–3), then shift each built room’s letter forward by its height.',
+            penaltyPoints: 50,
           },
         ],
         groupVariants: {
@@ -213,10 +201,10 @@ async function seedVX1998(): Promise<void> {
         '“I counted eleven passengers through the bridge. The scanner logged twelve. The twelfth boarding pass was scanned twice: once at 05:58 by Ross, and once at a time that has not happened yet.”',
       fragmentLettersByGroup: { A: 'A', B: 'E', C: 'V', D: 'H', E: 'T', F: 'N' },
       crypticClue:
-        'In front of the oldest .- -.-. .- -.. . -- .. -.-. block, beside the open drain and lawn, students wait along a giant -.-. .-. .. -- ... --- -. pipe.',
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 5 · TO: KESTREL, EYES ONLY\n\nThe fifth witness was the boarding attendant, the man who had counted the passengers through the jet bridge. Everyone agreed on his name. Nobody agreed on where he sat. “Find the line,” said the one note he had left. “Don’t cross it.”\n\nIn the old scholars’ quarter there was a line the elders told every newcomer never to cross. It was red, round and hollow, and wide enough to seat a crowd. On warm afternoons the young did exactly that. They sat on it, talked on it, and argued about the exams that waited just behind them, at the front door of the quarter’s greatest school.\n\n“A pipeline,” Anand muttered, “in a place of learning.” It was the only pipeline in the district that carried nobody’s oil. Whoever had called it the red line had not been joking about the colour. They had been joking about everything else.\n\nBeyond the line ran a border that nobody had ever named, because naming it would mean admitting it was there. You smelled it long before you saw it: a thin river that carried everything the quarter wished to forget. Lectures happened on one side. On the other, everyone pretended the river had never existed.\n\nThe attendant had chosen his seat with the care of a man who counts for a living. He sat on the line with his back to the river and his face to the great door, because from there he could count every person who entered the school without ever being counted himself.\n\nAnand found the spot by following the wear on the paint. She stopped three paces short of the water, because every rookie in the Bureau was taught the same thing about the quarter’s border. Do not lean over it. The river bites.",
       destinationHints: {
-        hint1: 'The front of an academic block, beside a drain.',
-        hint2: 'The big red pipe at the Academic Block Front. Stay well back from the drain.',
+        hint1: 'Red, round, hollow and students sit on it. Where on campus?',
+        hint2: '',
       },
       orderIndex: 4,
       points: 100,
@@ -227,13 +215,8 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'In Stage 1, wrap around whenever you pass Row 4 (→ R1) or Col 4 (→ C1). Record only the 4 cells you land on after each hop (not the starting cell).',
-            penaltyPoints: 10,
-          },
-          {
-            hintNumber: 2,
-            clue: 'In Stage 2, mod 10 means keep only the last digit (ones place) of (d[i] * i + d[4]) for i = 1, 2, 3, 4.',
-            penaltyPoints: 25,
+            clue: 'Wrap around Row 4→1 and Col 4→1 during the 4 hops, record only the 4 landed digits, then take the ones digit of (d[i] × i + d[4]).',
+            penaltyPoints: 50,
           },
         ],
         groupVariants: {
@@ -260,10 +243,10 @@ async function seedVX1998(): Promise<void> {
         '“VX1998 was cleared for departure with a special remark: ‘Seat 12 reserved. Passenger: INVESTIGATOR. Arrival pending.’ Hold the aircraft at the gate until the passenger boards.”',
       fragmentLettersByGroup: { A: 'L', B: 'R', C: 'E', D: 'T', E: 'S', F: 'T' },
       crypticClue:
-        'Covered overhead yet named for the open air—where -... ..- ... . ... rest for the night, step toward the event ... - .- --. . .',
+        "THE NIGHTJAR FILES · THE TWELFTH SEAT · CHAPTER 6 · TO: KESTREL, EYES ONLY\n\nThe sixth name was a tower controller, and he had left only one instruction. “Meet me at the White House.”\n\nInspector Anand spent a whole morning on the telephone to Washington before she realised her mistake. The controller had never been to America. He had never needed to be. There was another White House, much closer, and it had a very important tenant.\n\nIt stood nowhere near an ocean. Its driveway was not a driveway at all. A whole fleet of buses slept there, nose to tail, all facing the same way, as if they had been told to wait for something that never came. Anand walked along the line of sleeping engines and tried to guess which of them had carried the passengers of Flight VX1998 to the gate.\n\nAcross from the white house’s front door, the district kept its biggest stage. It had no ceiling, no walls and no curtains, only rows of seats open to the sky, built for the crowds that gathered on the big nights of the year and sat beneath the stars as if the whole district were a single audience.\n\nThe controller had chosen it with care. A meeting among a thousand strangers is a meeting nobody notices, and the best seat for watching nobody watch you is a seat in the stalls, facing a white house, with the buses at your back.\n\nAnand took a seat. She faced the white house, folded her hands and did what the controller’s note had told her to do. She waited for the buses to stop breathing.",
       destinationHints: {
-        hint1: 'Bus parking opposite a white residence.',
-        hint2: 'The Open Auditorium and the bus parking.',
+        hint1: 'Not that White House: a white residence and bus park opposite a stage with no roof.',
+        hint2: '',
       },
       orderIndex: 5,
       points: 100,
@@ -274,13 +257,8 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'In Stage 1, test the fixed-gap and parity clues first (e.g., "exactly two bays separate" means positions 1 & 4 or 2 & 5).',
-            penaltyPoints: 10,
-          },
-          {
-            hintNumber: 2,
-            clue: 'In Stage 2, join the bus letters in Bays 1, 3, and 5 (3 letters) directly with the product of Bay 2 Load × Bay 4 Load (no spaces or hyphens).',
-            penaltyPoints: 25,
+            clue: 'Anchor the fixed-gap and parity rules first to lock Bays 1–5, then pair the bus letters in Bays 1, 3, 5 with (Bay 2 Load × Bay 4 Load).',
+            penaltyPoints: 50,
           },
         ],
         groupVariants: {

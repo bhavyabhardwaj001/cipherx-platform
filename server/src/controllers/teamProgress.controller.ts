@@ -127,7 +127,11 @@ export const getTeamCheckpoints = async (
             '',
           timeCapMinutes: cp.timeCapMinutes ?? 8,
           crypticClue: cp.crypticClue || '',
-          destinationHints: cp.destinationHints || { hint1: '', hint2: '' },
+          destinationHintUnlocked: Boolean(progress?.destinationHintUnlocked),
+          destinationHintClue: progress?.destinationHintUnlocked
+            ? cp.destinationHints?.hint1 || ''
+            : undefined,
+          destinationHintPenalty: 30,
           orderIndex: effectiveOrder,
           points: cp.points,
           type: cp.type,
@@ -243,7 +247,7 @@ export const getTeamCheckpoints = async (
             hint1Unlocked: Boolean(team?.finalTerminal?.hint1Unlocked),
             hint2Unlocked: Boolean(team?.finalTerminal?.hint2Unlocked),
             hint1Clue: team?.finalTerminal?.hint1Unlocked
-              ? 'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November.'
+              ? 'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November (look at the International Morse code).'
               : undefined,
             hint2Clue: team?.finalTerminal?.hint2Unlocked
               ? 'You will find the final location hidden inside the International Morse code in that email.'
@@ -699,6 +703,78 @@ export const unlockHint = async (
         hintNumber,
         clue: resolvedClue,
         penaltyPoints: targetHint.penaltyPoints,
+        alreadyUnlocked: false,
+        totalPenalty: progress.penaltyPointsIncurred,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unlockDestinationHint = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const teamId = new Types.ObjectId(req.session.user!.id);
+    const DESTINATION_HINT_PENALTY = 30;
+
+    const checkpoint = await Checkpoint.findOne({ _id: id, status: 'published' });
+    if (!checkpoint) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Checkpoint not found' },
+      });
+      return;
+    }
+
+    const progress = await TeamProgress.findOne({ teamId, checkpointId: id });
+    if (!progress || progress.status !== 'unlocked') {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Can only unlock destination clue for your currently active destination.',
+        },
+      });
+      return;
+    }
+
+    const clue = checkpoint.destinationHints?.hint1 || '';
+    if (!clue) {
+      res.status(404).json({
+        success: false,
+        error: { code: 'HINT_NOT_FOUND', message: 'No destination clue configured for this station.' },
+      });
+      return;
+    }
+
+    if (progress.destinationHintUnlocked) {
+      res.status(200).json({
+        success: true,
+        data: {
+          clue,
+          penaltyPoints: DESTINATION_HINT_PENALTY,
+          alreadyUnlocked: true,
+          totalPenalty: progress.penaltyPointsIncurred,
+        },
+      });
+      return;
+    }
+
+    progress.destinationHintUnlocked = true;
+    progress.penaltyPointsIncurred =
+      (progress.penaltyPointsIncurred || 0) + DESTINATION_HINT_PENALTY;
+    await progress.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        clue,
+        penaltyPoints: DESTINATION_HINT_PENALTY,
         alreadyUnlocked: false,
         totalPenalty: progress.penaltyPointsIncurred,
       },

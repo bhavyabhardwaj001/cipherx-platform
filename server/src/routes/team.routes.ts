@@ -4,6 +4,7 @@ import {
   getTeamCheckpointDetails,
   submitCheckpointAnswer,
   unlockHint,
+  unlockDestinationHint,
   checkinCheckpoint,
 } from '../controllers/teamProgress.controller.js';
 import {
@@ -26,6 +27,7 @@ teamRouter.get('/checkpoints/:id', getTeamCheckpointDetails);
 teamRouter.post('/checkpoints/:id/checkin', checkinCheckpoint);
 teamRouter.post('/checkpoints/:id/submit', submitCheckpointAnswer);
 teamRouter.post('/checkpoints/:id/hint', unlockHint);
+teamRouter.post('/checkpoints/:id/destination-hint', unlockDestinationHint);
 teamRouter.post('/checkpoints/:id/emergency-decrypt', emergencyDecryptCheckpoint);
 teamRouter.post('/checkpoints/:id/bonus-quiz', submitBonusQuiz);
 teamRouter.post('/final/checkin', checkinFinalGate);

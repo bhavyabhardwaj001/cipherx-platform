@@ -135,6 +135,9 @@ export interface TeamProgressSummary {
     timeCapMinutes?: number;
     crypticClue?: string;
     destinationHints?: { hint1: string; hint2: string };
+    destinationHintUnlocked?: boolean;
+    destinationHintClue?: string;
+    destinationHintPenalty?: number;
     orderIndex: number;
     points: number;
     type: CheckpointType;

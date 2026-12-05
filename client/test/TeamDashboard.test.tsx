@@ -173,9 +173,13 @@ describe('TeamDashboard Component', () => {
       expect(screen.getByRole('button', { name: /Submit Passcode/i })).toBeInTheDocument();
     });
 
-    // Check tactical clue is rendered
-    expect(screen.getByText('Clue #1')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Unlock Clue/i })).toBeInTheDocument();
+    // Check tactical clue is rendered and shows penalty confirmation on click
+    expect(screen.getByText('Puzzle Clue')).toBeInTheDocument();
+    const unlockClueBtn = screen.getByRole('button', { name: /Unlock Clue/i });
+    expect(unlockClueBtn).toBeInTheDocument();
+    fireEvent.click(unlockClueBtn);
+    expect(screen.getByText(/This will cost you/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
 
     // Fill in answer and submit
     const input = screen.getByPlaceholderText('Type your decrypted string or passcode...');

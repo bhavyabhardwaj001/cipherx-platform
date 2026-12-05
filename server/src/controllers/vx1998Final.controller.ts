@@ -329,23 +329,28 @@ export const unlockFinalLocationHint = async (
       return;
     }
 
-    const isHint1 = hintNumber === 1;
-    const already = isHint1
-      ? Boolean(team.finalTerminal?.hint1Unlocked)
-      : Boolean(team.finalTerminal?.hint2Unlocked);
-    const clue = isHint1
-      ? 'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November.'
-      : 'You will find the final location hidden inside the International Morse code in that email.';
-    const penalty = isHint1 ? 10 : 25;
+    if (hintNumber !== 1) {
+      res.status(404).json({
+        success: false,
+        error: {
+          code: 'HINT_NOT_FOUND',
+          message: 'Only 1 location clue is available for the Final Terminal.',
+        },
+      });
+      return;
+    }
+
+    const already = Boolean(team.finalTerminal?.hint1Unlocked);
+    const clue =
+      'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November (look at the International Morse code).';
+    const penalty = 30;
 
     if (!already) {
       const nextScore = Math.max(0, (team.score || 0) - penalty);
       await Team.findByIdAndUpdate(teamId, {
         $set: {
           score: nextScore,
-          ...(isHint1
-            ? { 'finalTerminal.hint1Unlocked': true }
-            : { 'finalTerminal.hint2Unlocked': true }),
+          'finalTerminal.hint1Unlocked': true,
         },
       });
     }

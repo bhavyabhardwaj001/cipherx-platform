@@ -36,6 +36,9 @@ export const TeamDashboardPage: React.FC = () => {
   >({});
 
   const [unlockingHintKey, setUnlockingHintKey] = useState<string | null>(null);
+  const [confirmingHintKey, setConfirmingHintKey] = useState<string | null>(null);
+  const [confirmingDestHint, setConfirmingDestHint] = useState(false);
+  const [unlockingDestHint, setUnlockingDestHint] = useState(false);
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
   const [isVerifyingQR, setIsVerifyingQR] = useState(false);
   const [checkinMessage, setCheckinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -227,6 +230,25 @@ export const TeamDashboardPage: React.FC = () => {
       // Non-fatal
     } finally {
       setUnlockingHintKey(null);
+      setConfirmingHintKey(null);
+    }
+  };
+
+  const handleUnlockDestinationHint = async (checkpointId: string) => {
+    setUnlockingDestHint(true);
+    try {
+      const res = await fetch(`/api/v1/team/checkpoints/${checkpointId}/destination-hint`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (res.ok) {
+        await fetchCheckpoints();
+      }
+    } catch {
+      // Non-fatal
+    } finally {
+      setUnlockingDestHint(false);
+      setConfirmingDestHint(false);
     }
   };
 
@@ -490,19 +512,103 @@ export const TeamDashboardPage: React.FC = () => {
 
                   {!currentCheckpoint.isStationCheckedIn &&
                     currentCheckpoint.crypticClue && (
-                      <div className="p-4 sm:p-5 rounded-lg bg-gradient-to-br from-amber-950/50 via-[#12100a] to-black/80 border border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.14)] space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="p-4 sm:p-6 rounded-lg bg-gradient-to-br from-amber-950/50 via-[#12100a] to-black/80 border border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.14)] space-y-4 select-none"
+                        style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+                        onCopy={(e) => e.preventDefault()}
+                        onCut={(e) => e.preventDefault()}
+                        onContextMenu={(e) => e.preventDefault()}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-amber-300 font-bold uppercase tracking-widest">
                             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                            INCOMING TRANSMISSION // DECODE DESTINATION
+                            CASE NOTE // DECODE NEXT LOCATION
                           </span>
                           <span className="text-[10px] font-mono text-amber-400/80 uppercase">
-                            YOUR NEXT MOVE
+                            ~2 MIN READ · READ WHILE WALKING
                           </span>
                         </div>
-                        <p className="text-sm sm:text-base text-amber-50 font-medium leading-relaxed">
-                          {currentCheckpoint.crypticClue}
-                        </p>
+                        {(() => {
+                          const blocks = currentCheckpoint.crypticClue
+                            .split(/\n\n+/)
+                            .map((b) => b.trim())
+                            .filter(Boolean);
+                          const hasHeader =
+                            blocks.length > 1 && blocks[0].startsWith('THE NIGHTJAR FILES');
+                          const header = hasHeader ? blocks[0] : null;
+                          const paragraphs = hasHeader ? blocks.slice(1) : blocks;
+
+                          return (
+                            <div className="space-y-3.5">
+                              {header && (
+                                <p className="text-[11px] sm:text-xs font-mono font-bold tracking-wider text-amber-300/95 uppercase pb-2.5 border-b border-amber-500/25">
+                                  {header}
+                                </p>
+                              )}
+                              {paragraphs.map((para, pIdx) => (
+                                <p
+                                  key={pIdx}
+                                  className="text-[15px] sm:text-base text-amber-50/95 font-normal leading-[1.75]"
+                                >
+                                  {para}
+                                </p>
+                              ))}
+                            </div>
+                          );
+                        })()}
+
+                        {/* Destination Hint (-30 pts) */}
+                        <div className="pt-3 border-t border-amber-500/20">
+                          {currentCheckpoint.destinationHintUnlocked &&
+                          currentCheckpoint.destinationHintClue ? (
+                            <div className="p-3 rounded bg-emerald-950/40 border border-emerald-500/30">
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 block mb-1">
+                                DESTINATION CLUE UNLOCKED (-30 PTS)
+                              </span>
+                              <p className="text-xs font-mono text-emerald-200 leading-relaxed">
+                                {currentCheckpoint.destinationHintClue}
+                              </p>
+                            </div>
+                          ) : confirmingDestHint ? (
+                            <div className="p-3 rounded bg-red-950/50 border border-red-500/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <p className="text-xs font-mono text-red-200">
+                                Warning: This will cost you <strong>30 points</strong>. Unlock destination clue?
+                              </p>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={unlockingDestHint}
+                                  onClick={() =>
+                                    void handleUnlockDestinationHint(currentCheckpoint._id)
+                                  }
+                                  className="px-3 py-1.5 rounded bg-red-500 hover:bg-red-400 text-white font-mono text-xs font-bold cursor-pointer"
+                                >
+                                  {unlockingDestHint ? 'Unlocking...' : 'Confirm (-30 pts)'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmingDestHint(false)}
+                                  className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 font-mono text-xs cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-mono text-slate-400">
+                                Stuck finding the location?
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmingDestHint(true)}
+                                className="px-3 py-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-mono text-xs font-bold cursor-pointer"
+                              >
+                                Destination Clue (-30 pts)
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
 
@@ -650,40 +756,48 @@ export const TeamDashboardPage: React.FC = () => {
                               </span>
                             </div>
 
-                            <div className="p-3.5 rounded bg-black/60 border border-white/10 text-sm text-slate-200 leading-relaxed">
-                              {puz.prompt}
-                            </div>
+                            <div
+                              className="space-y-4 select-none"
+                              style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+                              onCopy={(e) => e.preventDefault()}
+                              onCut={(e) => e.preventDefault()}
+                              onContextMenu={(e) => e.preventDefault()}
+                            >
+                              <div className="p-3.5 rounded bg-black/60 border border-white/10 text-sm text-slate-200 leading-relaxed">
+                                {puz.prompt}
+                              </div>
 
-                            {/* Dispatch Station Gadget by variantMetadata.type */}
-                            {vType === 'binary_caesar' && (
-                              <BinaryCaesarPuzzle binary={puz.variantMetadata?.binary} />
-                            )}
-                            {vType === 'morse' && (
-                              <MorseRadioPuzzle morseCode={puz.variantMetadata?.morse} />
-                            )}
-                            {vType === 'atbash_a1z26' && (
-                              <GalleyReceiptPuzzle receipt={puz.variantMetadata?.receipt} />
-                            )}
-                            {vType === 'pattern_chain' && (
-                              <BlueprintChainPuzzle
-                                occ={puz.variantMetadata?.occ}
-                                frontMax={puz.variantMetadata?.frontMax}
-                                westMax={puz.variantMetadata?.westMax}
-                                letters={puz.variantMetadata?.letters}
-                              />
-                            )}
-                            {vType === 'python_debug' && (
-                              <PythonDebuggerPuzzle
-                                matrix={puz.variantMetadata?.matrix}
-                                hops={puz.variantMetadata?.hops}
-                              />
-                            )}
-                            {vType === 'bus_logic' && (
-                              <BusBayLogicPuzzle
-                                clues={puz.variantMetadata?.clues}
-                                loads={puz.variantMetadata?.loads}
-                              />
-                            )}
+                              {/* Dispatch Station Gadget by variantMetadata.type */}
+                              {vType === 'binary_caesar' && (
+                                <BinaryCaesarPuzzle binary={puz.variantMetadata?.binary} />
+                              )}
+                              {vType === 'morse' && (
+                                <MorseRadioPuzzle morseCode={puz.variantMetadata?.morse} />
+                              )}
+                              {vType === 'atbash_a1z26' && (
+                                <GalleyReceiptPuzzle receipt={puz.variantMetadata?.receipt} />
+                              )}
+                              {vType === 'pattern_chain' && (
+                                <BlueprintChainPuzzle
+                                  occ={puz.variantMetadata?.occ}
+                                  frontMax={puz.variantMetadata?.frontMax}
+                                  westMax={puz.variantMetadata?.westMax}
+                                  letters={puz.variantMetadata?.letters}
+                                />
+                              )}
+                              {vType === 'python_debug' && (
+                                <PythonDebuggerPuzzle
+                                  matrix={puz.variantMetadata?.matrix}
+                                  hops={puz.variantMetadata?.hops}
+                                />
+                              )}
+                              {vType === 'bus_logic' && (
+                                <BusBayLogicPuzzle
+                                  clues={puz.variantMetadata?.clues}
+                                  loads={puz.variantMetadata?.loads}
+                                />
+                              )}
+                            </div>
 
                             {/* Multiple Choice Options */}
                             {puz.puzzleType === 'multiple_choice' && puz.options && (
@@ -761,38 +875,67 @@ export const TeamDashboardPage: React.FC = () => {
                                   return (
                                     <div
                                       key={h.hintNumber}
-                                      className="p-3 rounded bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                                      className="p-3 rounded bg-black/50 border border-white/10 space-y-2"
                                     >
-                                      <div>
-                                        <span className="text-xs font-mono font-bold text-slate-200">
-                                          Clue #{h.hintNumber}
-                                        </span>
-                                        {h.isUnlocked && h.clue ? (
-                                          <p className="text-xs font-mono whitespace-pre-wrap text-emerald-300 mt-1">
-                                            {h.clue}
-                                          </p>
-                                        ) : (
-                                          <span className="text-[11px] font-mono text-amber-400 ml-2">
-                                            (-{h.penaltyPoints} pts)
+                                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                        <div>
+                                          <span className="text-xs font-mono font-bold text-slate-200">
+                                            Puzzle Clue
                                           </span>
+                                          {h.isUnlocked && h.clue ? (
+                                            <p className="text-xs font-mono whitespace-pre-wrap text-emerald-300 mt-1">
+                                              {h.clue}
+                                            </p>
+                                          ) : (
+                                            <span className="text-[11px] font-mono text-amber-400 ml-2">
+                                              (-{h.penaltyPoints} pts)
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        {!h.isUnlocked && confirmingHintKey !== hintKey && (
+                                          <button
+                                            type="button"
+                                            disabled={unlockingHintKey === hintKey}
+                                            onClick={() => setConfirmingHintKey(hintKey)}
+                                            className="px-3 py-1.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-mono text-xs font-bold cursor-pointer shrink-0"
+                                          >
+                                            Unlock Clue (-{h.penaltyPoints} pts)
+                                          </button>
                                         )}
                                       </div>
 
-                                      {!h.isUnlocked && (
-                                        <button
-                                          type="button"
-                                          disabled={unlockingHintKey === hintKey}
-                                          onClick={() =>
-                                            void handleUnlockHint(
-                                              currentCheckpoint._id,
-                                              puzzleId,
-                                              h.hintNumber
-                                            )
-                                          }
-                                          className="px-3 py-1.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-mono text-xs cursor-pointer"
-                                        >
-                                          Unlock Clue
-                                        </button>
+                                      {!h.isUnlocked && confirmingHintKey === hintKey && (
+                                        <div className="p-2.5 rounded bg-red-950/50 border border-red-500/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                          <p className="text-xs font-mono text-red-200">
+                                            Warning: This will cost you <strong>{h.penaltyPoints} points</strong>. Unlock anyway?
+                                          </p>
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              disabled={unlockingHintKey === hintKey}
+                                              onClick={() =>
+                                                void handleUnlockHint(
+                                                  currentCheckpoint._id,
+                                                  puzzleId,
+                                                  h.hintNumber
+                                                )
+                                              }
+                                              className="px-3 py-1 rounded bg-red-500 hover:bg-red-400 text-white font-mono text-xs font-bold cursor-pointer"
+                                            >
+                                              {unlockingHintKey === hintKey
+                                                ? 'Unlocking...'
+                                                : `Confirm (-${h.penaltyPoints} pts)`}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmingHintKey(null)}
+                                              className="px-3 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 font-mono text-xs cursor-pointer"
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
+                                        </div>
                                       )}
                                     </div>
                                   );

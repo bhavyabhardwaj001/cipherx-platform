@@ -11,6 +11,7 @@ export interface ITeamProgress {
   completedAt: Date | null;
   isStationCheckedIn: boolean;
   checkedInAt: Date | null;
+  destinationHintUnlocked?: boolean;
   hintsUnlocked: number[];
   penaltyPointsIncurred: number;
   pointsAwarded: number;
@@ -68,6 +69,10 @@ const teamProgressSchema = new Schema<ITeamProgress, TeamProgressModel>(
     checkedInAt: {
       type: Date,
       default: null,
+    },
+    destinationHintUnlocked: {
+      type: Boolean,
+      default: false,
     },
     hintsUnlocked: {
       type: [Number],
