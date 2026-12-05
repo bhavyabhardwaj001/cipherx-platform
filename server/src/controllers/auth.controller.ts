@@ -56,6 +56,14 @@ export async function teamLogin(req: Request, res: Response, next: NextFunction)
       return;
     }
 
+    // Start the 80-minute (1h 20m) event clock on this team's very first login
+    if (!team.eventStartedAt) {
+      await Team.updateOne(
+        { _id: team._id, eventStartedAt: null },
+        { $set: { eventStartedAt: new Date() } }
+      );
+    }
+
     // Regenerate session to prevent session fixation attacks
     req.session.regenerate((err) => {
       if (err) {

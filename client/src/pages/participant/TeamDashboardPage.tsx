@@ -58,6 +58,7 @@ export const TeamDashboardPage: React.FC = () => {
   } | null>(null);
   const [showAllClearedCongrats, setShowAllClearedCongrats] = useState(false);
   const [pendingFinalCongrats, setPendingFinalCongrats] = useState(false);
+  const [isEventTimeOver, setIsEventTimeOver] = useState(false);
 
   const fetchCheckpoints = useCallback(async () => {
     try {
@@ -291,6 +292,14 @@ export const TeamDashboardPage: React.FC = () => {
     <div className="flex-1 cipherx-grid-bg">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full space-y-4 sm:space-y-5">
         {/* Flight VX1998 Cockpit Telemetry Banner */}
+        {isEventTimeOver && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-lg bg-red-950/70 border border-red-500 text-red-200 font-mono text-xs text-center font-bold tracking-wide shadow-[0_0_20px_rgba(239,68,68,0.25)]"
+          >
+            TIME IS OVER (01:20:00 ELAPSED) &mdash; You may continue finishing, and check your team WhatsApp group for official closing instructions.
+          </div>
+        )}
         <div className="bg-gradient-to-b from-[#111914] to-[#0b100d] border border-white/10 rounded-lg p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-lg">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
@@ -320,11 +329,14 @@ export const TeamDashboardPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-            <div className="px-3 py-2 rounded-md bg-black/50 border border-white/10 text-center">
-              <span className="text-[9px] font-mono uppercase text-slate-400 block tracking-widest">
+            <div className={`px-3 py-2 rounded-md bg-black/50 border text-center ${isEventTimeOver ? 'border-red-500/60' : 'border-white/10'}`}>
+              <span className={`text-[9px] font-mono uppercase block tracking-widest ${isEventTimeOver ? 'text-red-400' : 'text-slate-400'}`}>
                 EVENT CLOCK
               </span>
-              <FlightCountdown />
+              <FlightCountdown
+                endsAt={data?.summary?.eventEndsAt}
+                onExpire={() => setIsEventTimeOver(true)}
+              />
             </div>
 
             <div className="px-3 py-2 rounded-md bg-black/50 border border-emerald-500/30 text-center">

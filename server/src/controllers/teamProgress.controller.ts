@@ -11,8 +11,15 @@ export const getTeamCheckpoints = async (
   try {
     const teamId = new Types.ObjectId(req.session.user!.id);
 
-    // Fetch team profile for current score, routeGroup & finalTerminal
-    const team = await Team.findById(teamId).select('score teamName teamCode routeGroup finalTerminal').lean();
+    // Fetch team profile for current score, routeGroup, eventStartedAt & finalTerminal
+    const team = await Team.findById(teamId)
+      .select('score teamName teamCode routeGroup eventStartedAt finalTerminal')
+      .lean();
+
+    const startMs = team?.eventStartedAt
+      ? new Date(team.eventStartedAt).getTime()
+      : Date.now();
+    const eventEndsAt = new Date(startMs + 80 * 60 * 1000).toISOString();
 
     // Fetch all published checkpoints in order
     const publishedCheckpoints = await Checkpoint.find({ status: 'published' })
@@ -224,6 +231,7 @@ export const getTeamCheckpoints = async (
       data: {
         summary: {
           routeGroup: team?.routeGroup ?? null,
+          eventEndsAt,
           totalCheckpoints: publishedCheckpoints.length,
           completedCheckpoints: completedCount,
           currentCheckpoint,

@@ -119,6 +119,7 @@ export interface FinalTerminalSummary {
 
 export interface TeamProgressSummary {
   routeGroup?: string | null;
+  eventEndsAt?: string;
   totalCheckpoints: number;
   completedCheckpoints: number;
   score: number;

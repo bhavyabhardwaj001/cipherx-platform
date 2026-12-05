@@ -22,6 +22,7 @@ export interface ITeam {
   score: number;
   status: 'active' | 'disabled';
   routeGroup?: RouteGroup | null;
+  eventStartedAt?: Date | null;
   finalTerminal?: IFinalTerminalState;
   createdBy?: Types.ObjectId | null;
   createdAt: Date;
@@ -77,6 +78,10 @@ const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
     routeGroup: {
       type: String,
       enum: ['A', 'B', 'C', 'D', 'E', 'F', null],
+      default: null,
+    },
+    eventStartedAt: {
+      type: Date,
       default: null,
     },
     finalTerminal: {
