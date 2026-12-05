@@ -655,7 +655,7 @@ export const TeamDashboardPage: React.FC = () => {
                             {vType === 'bus_logic' && (
                               <BusBayLogicPuzzle
                                 clues={puz.variantMetadata?.clues}
-                                onOrderChange={(val) => handleAnswerChange(puzzleId, val)}
+                                loads={puz.variantMetadata?.loads}
                               />
                             )}
 

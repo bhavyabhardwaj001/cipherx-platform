@@ -48,6 +48,7 @@ export interface PuzzleVariantMetadata {
   letters?: string[][];
   matrix?: number[][];
   hops?: [number, number][];
+  loads?: Record<string, number>;
   gates?: number[];
   clues?: string[];
   [key: string]: unknown;

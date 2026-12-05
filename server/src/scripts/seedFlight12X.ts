@@ -250,7 +250,7 @@ async function seedVX1998(): Promise<void> {
       code: 'OPEN-AUDI',
       title: 'Open Auditorium — Bus Bay Shuffle',
       description:
-        'The tower controller needs four buses (A, B, C, D) lined up in bays 1 to 4 from left to right before Flight VX1998 can be cleared.',
+        'The tower controller needs five buses (A, B, C, D, E) parked in Bays 1 to 5 and cross-checked against the Flight Manifest before Flight VX1998 can be cleared.',
       locationClue: 'Open Auditorium pedestrian side near bus parking (stay out of vehicle lanes).',
       zoneName: 'Station 6 · The Control Tower (Open Auditorium)',
       qrToken: 'VX1998-OPENAUDI',
@@ -268,19 +268,28 @@ async function seedVX1998(): Promise<void> {
       orderIndex: 5,
       points: 100,
       puzzle: {
-        title: 'Bus Bay Shuffle (Logic Grid)',
-        prompt: 'Order buses A, B, C, and D from Bay 1 to Bay 4 using the four clues.',
+        title: 'Bus Bay Shuffle (2-Stage 5-Bus Dispatch)',
+        prompt:
+          'Stage 1: Deduce the unique order of buses A–E across Bays 1 to 5 using the four Dispatch Rules. Stage 2: Open the Manifest tab to compute the Clearance Code.',
         hints: [
-          { hintNumber: 1, clue: 'Draw four boxes for Bays 1 to 4 and cross out impossible positions.', penaltyPoints: 10 },
-          { hintNumber: 2, clue: 'Lock down the fixed bay clues first, then place the relative left/right clues.', penaltyPoints: 25 },
+          {
+            hintNumber: 1,
+            clue: 'In Stage 1, test the fixed-gap and parity clues first (e.g., "exactly two bays separate" means positions 1 & 4 or 2 & 5).',
+            penaltyPoints: 10,
+          },
+          {
+            hintNumber: 2,
+            clue: 'In Stage 2, join the bus letters in Bays 1, 3, and 5 (3 letters) directly with the product of Bay 2 Load × Bay 4 Load (no spaces or hyphens).',
+            penaltyPoints: 25,
+          },
         ],
         groupVariants: {
-          A: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['BDAC'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 2.', '2. Bus C is in bay 4.', '3. Bus B is parked somewhere to the left of Bus A.', '4. Bus B is right next to Bus D.'] } },
-          B: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['ACBD'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 4.', '2. Bus A is not next to Bus D.', '3. Bus A is not next to Bus B.', '4. Bus A is right next to Bus C.'] } },
-          C: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['CDBA'], metadata: { type: 'bus_logic', clues: ['1. Bus D is in bay 2.', '2. Bus C is not in bay 3.', '3. Bus B is parked somewhere to the left of Bus A.', '4. Bus B is in bay 3.'] } },
-          D: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['CADB'], metadata: { type: 'bus_logic', clues: ['1. Bus C is parked somewhere to the left of Bus A.', '2. Bus A is in bay 2.', '3. Bus B is in bay 4.', '4. Bus A is not next to Bus B.'] } },
-          E: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['DCAB'], metadata: { type: 'bus_logic', clues: ['1. Bus A is in bay 3.', '2. Bus B is not in bay 1.', '3. Bus C is in bay 2.', '4. Bus D is parked somewhere to the left of Bus C.'] } },
-          F: { prompt: 'Determine Bay 1 to Bay 4 order:', acceptedAnswers: ['ADCB'], metadata: { type: 'bus_logic', clues: ['1. Bus A is not in bay 2.', '2. Bus A is in bay 1.', '3. Bus B is in bay 4.', '4. Bus B is not next to Bus D.'] } },
+          A: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['ABC40'], metadata: { type: 'bus_logic', loads: { A: 4, B: 7, C: 3, D: 8, E: 5 }, clues: ['1. Exactly two bays separate Bus A and Bus D.', '2. Bus B is parked immediately to the right of Bus E.', '3. Bus C is in an odd-numbered bay and is not adjacent to Bus B.', '4. Bus E is in an even-numbered bay and is to the left of Bus D.'] } },
+          B: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['EDB54'], metadata: { type: 'bus_logic', loads: { A: 6, B: 3, C: 9, D: 4, E: 7 }, clues: ['1. Bus C is immediately to the right of Bus E.', '2. Exactly one bay sits between Bus B and Bus D.', '3. Bus A is in an even-numbered bay and is to the left of Bus B.', '4. Bus D is not in Bay 1 or Bay 5.'] } },
+          C: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['EAB24'], metadata: { type: 'bus_logic', loads: { A: 5, B: 8, C: 4, D: 6, E: 3 }, clues: ['1. Bus D is parked immediately to the left of Bus A.', '2. Exactly two bays separate Bus C and Bus E.', '3. Bus B is in an odd-numbered bay and is not in Bay 1.', '4. Bus E is to the left of Bus D.'] } },
+          D: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['CBD56'], metadata: { type: 'bus_logic', loads: { A: 7, B: 4, C: 6, D: 3, E: 8 }, clues: ['1. Bus E is parked immediately to the left of Bus B.', '2. Exactly two bays separate Bus C and Bus A.', '3. Bus D is in an odd-numbered bay and is to the right of Bus B.', '4. Bus E is in an even-numbered bay and is to the left of Bus A.'] } },
+          E: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['CAE63'], metadata: { type: 'bus_logic', loads: { A: 3, B: 9, C: 5, D: 7, E: 4 }, clues: ['1. Bus C is parked immediately to the left of Bus D.', '2. Exactly one bay sits between Bus A and Bus E.', '3. Bus B is in an even-numbered bay and is not adjacent to Bus C.', '4. Bus E is to the right of Bus B, is in an odd-numbered bay, and Bus C is to the left of Bus A.'] } },
+          F: { prompt: 'Solve Stage 1 (5-Bay order) and Stage 2 (Manifest Clearance Code).', acceptedAnswers: ['DCE40'], metadata: { type: 'bus_logic', loads: { A: 8, B: 5, C: 7, D: 2, E: 6 }, clues: ['1. Bus A is immediately to the right of Bus D.', '2. Exactly two bays separate Bus A and Bus E.', '3. Bus C is in an odd-numbered bay and is to the left of Bus B.', '4. Bus B is in an even-numbered bay and is not adjacent to Bus A.'] } },
         },
       },
     },
