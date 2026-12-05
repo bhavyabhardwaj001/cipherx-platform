@@ -144,7 +144,7 @@ export const PythonDebuggerPuzzle: React.FC<PythonDebuggerPuzzleProps> = ({
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. 9, 6, 4, 7"
+                placeholder="d1, d2, d3, d4"
                 className="w-full px-3 py-2 rounded bg-black border border-white/15 text-slate-200 focus:outline-none focus:border-emerald-500"
               />
             </div>
