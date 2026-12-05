@@ -5,6 +5,8 @@ interface FinalTerminalPanelProps {
   finalTerminal: FinalTerminalSummary;
   unlockedShards: UnlockedShard[];
   onRefresh: () => void;
+  onOpenQRScanner?: () => void;
+  finalCheckinMessage?: { type: 'success' | 'error'; text: string } | null;
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -13,13 +15,35 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
   finalTerminal,
   unlockedShards,
   onRefresh,
+  onOpenQRScanner,
+  finalCheckinMessage,
 }) => {
   const [keyword, setKeyword] = useState('');
   const [finalAnswer, setFinalAnswer] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [unlockingHint, setUnlockingHint] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showSquare, setShowSquare] = useState(false);
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
+
+  const handleUnlockLocationHint = async (hintNumber: 1 | 2) => {
+    setUnlockingHint(hintNumber);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/v1/team/final/hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hintNumber }),
+      });
+      if (res.ok) {
+        onRefresh();
+      }
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error unlocking location clue.' });
+    } finally {
+      setUnlockingHint(null);
+    }
+  };
 
   const handleUnlockKeyword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,10 +132,120 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
         <h2 className="text-xl font-black text-white">Return to Gate 12: Seat 12</h2>
       </div>
 
-      {/* Invitation Email Morse Twist */}
-      <div className="p-4 rounded-md bg-black/60 border border-amber-500/30 space-y-2 font-mono text-xs">
-        <p className="text-amber-300 font-bold uppercase">CLASSIFIED TRANSMISSION REMINDER:</p>
-        <p className="text-slate-200 leading-relaxed">{finalTerminal.emailTwistPrompt}</p>
+      {/* Final Destination Clue & Check-In Gate */}
+      {!finalTerminal.finalCheckedIn ? (
+        <div className="space-y-4">
+          <div className="p-4 sm:p-5 rounded-lg bg-gradient-to-br from-amber-950/50 via-[#12100a] to-black/80 border border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.14)] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-amber-300 font-bold uppercase tracking-widest">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                FINAL DESTINATION CLUE // DECODE &amp; REPORT
+              </span>
+              <span className="text-[10px] font-mono text-amber-400/80 uppercase">
+                FINAL GATE
+              </span>
+            </div>
+            <p className="text-sm sm:text-base text-amber-50 font-medium leading-relaxed">
+              {finalTerminal.emailTwistPrompt}
+            </p>
+          </div>
+
+          {/* Scan Final Gate QR */}
+          <div className="p-4 rounded-md bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-0.5 font-mono">
+              <span className="text-[10px] uppercase text-slate-400 block">
+                FINAL GATE VERIFICATION:
+              </span>
+              <span className="text-xs font-bold text-white">
+                REACH THE FINAL LOCATION &amp; SCAN ITS QR
+              </span>
+            </div>
+            {onOpenQRScanner && (
+              <button
+                type="button"
+                onClick={onOpenQRScanner}
+                className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black rounded-md transition cursor-pointer shrink-0"
+              >
+                SCAN / ENTER FINAL GATE CODE
+              </button>
+            )}
+          </div>
+
+          {finalCheckinMessage && (
+            <div
+              role="status"
+              className={`p-3.5 rounded-lg border font-mono text-xs ${
+                finalCheckinMessage.type === 'success'
+                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100'
+                  : 'bg-red-500/15 border-red-400 text-red-200'
+              }`}
+            >
+              {finalCheckinMessage.text}
+            </div>
+          )}
+
+          {/* Location Hints (-10 / -25 pts) */}
+          <div className="pt-2 border-t border-white/10 space-y-2">
+            <span className="text-[11px] font-mono text-slate-400 uppercase block">
+              Final Location Hints
+            </span>
+
+            {[
+              {
+                num: 1 as const,
+                cost: 10,
+                unlocked: finalTerminal.hint1Unlocked,
+                clue: finalTerminal.hint1Clue,
+              },
+              {
+                num: 2 as const,
+                cost: 25,
+                unlocked: finalTerminal.hint2Unlocked,
+                clue: finalTerminal.hint2Clue,
+              },
+            ].map((h) => (
+              <div
+                key={h.num}
+                className="p-3 rounded bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+              >
+                <div>
+                  <span className="text-xs font-mono font-bold text-slate-200">
+                    Location Clue #{h.num}
+                  </span>
+                  {h.unlocked && h.clue ? (
+                    <p className="text-xs font-mono text-emerald-300 mt-1">{h.clue}</p>
+                  ) : (
+                    <span className="text-[11px] font-mono text-amber-400 ml-2">
+                      (-{h.cost} pts)
+                    </span>
+                  )}
+                </div>
+                {!h.unlocked && (
+                  <button
+                    type="button"
+                    disabled={unlockingHint === h.num}
+                    onClick={() => void handleUnlockLocationHint(h.num)}
+                    className="px-3 py-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    {unlockingHint === h.num ? 'Unlocking...' : 'Unlock Clue'}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+      <>
+      <div className="p-3.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-100 font-mono text-xs flex items-center gap-3">
+        <span className="w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-black shrink-0">
+          ✓
+        </span>
+        <div>
+          <p className="font-black uppercase tracking-wider text-emerald-300">
+            FINAL LOCATION VERIFIED &mdash; AB1 AUDITORIUM 2
+          </p>
+          <p className="text-emerald-100">Final Terminal unlocked. Enter your 6-letter Group Keyword below.</p>
+        </div>
       </div>
 
       {/* Sorted 6-Letter Summary */}
@@ -235,6 +369,8 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
             </div>
           </form>
         </div>
+      )}
+      </>
       )}
     </div>
   );

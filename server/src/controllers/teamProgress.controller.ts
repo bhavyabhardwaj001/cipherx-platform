@@ -231,16 +231,27 @@ export const getTeamCheckpoints = async (
           score: team?.score ?? 0,
           finalTerminal: {
             isUnlocked: allStationsCompleted,
+            finalCheckedIn: Boolean(team?.finalTerminal?.finalCheckedIn),
+            hint1Unlocked: Boolean(team?.finalTerminal?.hint1Unlocked),
+            hint2Unlocked: Boolean(team?.finalTerminal?.hint2Unlocked),
+            hint1Clue: team?.finalTerminal?.hint1Unlocked
+              ? 'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November.'
+              : undefined,
+            hint2Clue: team?.finalTerminal?.hint2Unlocked
+              ? 'You will find the final location hidden inside the International Morse code in that email.'
+              : undefined,
             keywordVerified: Boolean(team?.finalTerminal?.keywordVerified),
             solved: Boolean(team?.finalTerminal?.solved),
             pointsAwarded: team?.finalTerminal?.pointsAwarded ?? 0,
             finishRank: team?.finalTerminal?.finishRank ?? null,
             ciphertext:
-              team?.finalTerminal?.keywordVerified && team?.routeGroup
+              team?.finalTerminal?.finalCheckedIn &&
+              team?.finalTerminal?.keywordVerified &&
+              team?.routeGroup
                 ? GROUP_CIPHERTEXTS[team.routeGroup] || ''
                 : '',
             emailTwistPrompt:
-              'All 6 black-box shards recovered. Do you remember how you got invited? Check the classified Flight VX1998 transmission (... . . / -.-- --- ..- / .- - / .- -... .----) and the final line: "Seat 12 is still empty. Will you take it?"',
+              'All 6 black-box shards recovered! Flight VX1998’s final boarding gate is waiting where your journey first began—before you ever logged in. Look back at how you were officially summoned.',
           },
         },
         checkpoints: formattedCheckpoints,

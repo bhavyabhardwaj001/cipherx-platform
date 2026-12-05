@@ -27,8 +27,9 @@ export const TeamCheckinPage: React.FC = () => {
         const cpRes = await fetch('/api/v1/team/checkpoints');
         const cpJson = (await cpRes.json()) as { data?: TeamCheckpointsResponse };
         const currentCp = cpJson.data?.summary?.currentCheckpoint;
+        const finalUnlocked = cpJson.data?.summary?.finalTerminal?.isUnlocked;
 
-        if (!currentCp) {
+        if (!currentCp && !finalUnlocked) {
           if (active) {
             setStatus('error');
             setMessage('No active checkpoint found. Your mission may already be complete.');
@@ -36,7 +37,11 @@ export const TeamCheckinPage: React.FC = () => {
           return;
         }
 
-        const res = await fetch(`/api/v1/team/checkpoints/${currentCp._id}/checkin`, {
+        const endpoint = currentCp
+          ? `/api/v1/team/checkpoints/${currentCp._id}/checkin`
+          : '/api/v1/team/final/checkin';
+
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ qrPayload: code }),

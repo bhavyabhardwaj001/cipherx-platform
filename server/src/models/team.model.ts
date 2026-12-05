@@ -4,6 +4,10 @@ import bcrypt from 'bcryptjs';
 export type RouteGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 export interface IFinalTerminalState {
+  finalCheckedIn?: boolean;
+  finalCheckedInAt?: Date | null;
+  hint1Unlocked?: boolean;
+  hint2Unlocked?: boolean;
   keywordVerified: boolean;
   solved: boolean;
   solvedAt: Date | null;
@@ -76,6 +80,10 @@ const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
       default: null,
     },
     finalTerminal: {
+      finalCheckedIn: { type: Boolean, default: false },
+      finalCheckedInAt: { type: Date, default: null },
+      hint1Unlocked: { type: Boolean, default: false },
+      hint2Unlocked: { type: Boolean, default: false },
       keywordVerified: { type: Boolean, default: false },
       solved: { type: Boolean, default: false },
       solvedAt: { type: Date, default: null },

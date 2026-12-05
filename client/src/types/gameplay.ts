@@ -104,6 +104,11 @@ export interface UnlockedShard {
 
 export interface FinalTerminalSummary {
   isUnlocked: boolean;
+  finalCheckedIn?: boolean;
+  hint1Unlocked?: boolean;
+  hint2Unlocked?: boolean;
+  hint1Clue?: string;
+  hint2Clue?: string;
   keywordVerified: boolean;
   solved: boolean;
   pointsAwarded: number;

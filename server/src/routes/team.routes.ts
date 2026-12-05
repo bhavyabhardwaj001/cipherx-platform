@@ -9,6 +9,8 @@ import {
 import {
   emergencyDecryptCheckpoint,
   submitBonusQuiz,
+  checkinFinalGate,
+  unlockFinalLocationHint,
   unlockFinalTerminal,
   submitFinalTerminal,
 } from '../controllers/vx1998Final.controller.js';
@@ -26,5 +28,7 @@ teamRouter.post('/checkpoints/:id/submit', submitCheckpointAnswer);
 teamRouter.post('/checkpoints/:id/hint', unlockHint);
 teamRouter.post('/checkpoints/:id/emergency-decrypt', emergencyDecryptCheckpoint);
 teamRouter.post('/checkpoints/:id/bonus-quiz', submitBonusQuiz);
+teamRouter.post('/final/checkin', checkinFinalGate);
+teamRouter.post('/final/hint', unlockFinalLocationHint);
 teamRouter.post('/final/unlock', unlockFinalTerminal);
 teamRouter.post('/final/submit', submitFinalTerminal);

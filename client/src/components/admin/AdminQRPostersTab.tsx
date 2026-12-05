@@ -29,6 +29,17 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
           // Skip on error
         }
       }
+      // Also generate 7th Final Gate QR (AB1 Auditorium 2)
+      try {
+        const finalUrl = `${origin}/team/checkin?code=${encodeURIComponent('VX1998-AB1')}`;
+        map['FINAL-AB1'] = await QRCode.toDataURL(finalUrl, {
+          width: 320,
+          margin: 2,
+          color: { dark: '#000000', light: '#ffffff' },
+        });
+      } catch {
+        // Skip on error
+      }
       if (mounted) setQrImages(map);
     };
     void generateAll();
@@ -104,6 +115,51 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
             </div>
           );
         })}
+
+        {/* 7th Final Gate QR Poster (AB1 Auditorium 2) */}
+        <div className="bg-white text-slate-950 rounded-lg border-4 border-amber-600 p-6 space-y-4 text-center break-inside-avoid">
+          <div className="border-b-2 border-slate-900 pb-3">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700">
+              CIPHERX // FLIGHT VX1998 FINAL GATE PLATE
+            </p>
+            <h3 className="text-2xl font-black tracking-tight mt-1">
+              AB1 Auditorium 2 &mdash; Final Gate
+            </h3>
+            <p className="text-xs font-mono text-slate-600 mt-0.5">
+              FINAL DESTINATION CHECK-IN (AFTER ALL 6 SHARDS)
+            </p>
+          </div>
+
+          <div className="flex justify-center py-2">
+            {qrImages['FINAL-AB1'] ? (
+              <img
+                src={qrImages['FINAL-AB1']}
+                alt="QR for VX1998-AB1"
+                className="w-56 h-56 border border-slate-300"
+              />
+            ) : (
+              <div className="w-56 h-56 bg-slate-100 flex items-center justify-center font-mono text-xs text-slate-500">
+                Generating QR...
+              </div>
+            )}
+          </div>
+
+          <div className="bg-slate-900 text-white rounded p-3.5 space-y-1 font-mono">
+            <p className="text-[10px] text-amber-400 uppercase tracking-widest">
+              FINAL GATE CODE (MANUAL BACKUP)
+            </p>
+            <p className="text-xl font-black tracking-widest">VX1998-AB1</p>
+          </div>
+
+          <div className="bg-slate-100 rounded p-2.5 space-y-1 font-mono text-xs">
+            <p className="font-bold text-slate-900">
+              SCAN WITH GOOGLE LENS OR PHONE CAMERA
+            </p>
+            <p className="text-[9px] text-slate-500 break-all">
+              {`${origin}/team/checkin?code=VX1998-AB1`}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

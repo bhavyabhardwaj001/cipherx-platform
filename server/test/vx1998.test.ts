@@ -197,6 +197,12 @@ describe('VX1998 Story Bible Engine — Variants, Scoring, Emergency Decrypt & F
   });
 
   it('unlocks Final Vigenère Terminal with Group Keyword and awards finish bonus for SEAT TWELVE IS YOURS', async () => {
+    const preCheckin = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'BHOPAL' });
+    expect(preCheckin.status).toBe(403);
+
+    const finalCheckin = await agentA.post('/api/v1/team/final/checkin').send({ qrPayload: 'VX1998-AB1' });
+    expect(finalCheckin.status).toBe(200);
+
     const badKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'CIPHER' });
     expect(badKw.status).toBe(400);
 

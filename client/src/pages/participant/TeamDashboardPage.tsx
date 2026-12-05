@@ -54,7 +54,10 @@ export const TeamDashboardPage: React.FC = () => {
     shardTitle?: string;
     shardQuote?: string;
     pendingBonusQuiz?: { id: string; code: string };
+    isEventComplete?: boolean;
   } | null>(null);
+  const [showAllClearedCongrats, setShowAllClearedCongrats] = useState(false);
+  const [pendingFinalCongrats, setPendingFinalCongrats] = useState(false);
 
   const fetchCheckpoints = useCallback(async () => {
     try {
@@ -159,7 +162,11 @@ export const TeamDashboardPage: React.FC = () => {
           pendingBonusQuiz: json.data.triggerBonusQuiz
             ? { id: checkpointId, code: cpCode }
             : undefined,
+          isEventComplete: Boolean(json.data.isEventComplete),
         });
+        if (json.data.triggerBonusQuiz && json.data.isEventComplete) {
+          setPendingFinalCongrats(true);
+        }
         if (!json.data.triggerBonusQuiz) {
           void fetchCheckpoints();
         }
@@ -224,14 +231,19 @@ export const TeamDashboardPage: React.FC = () => {
 
   const handleStationQRScan = async (qrPayload: string) => {
     const activeCpId = data?.summary?.currentCheckpoint?._id;
-    if (!activeCpId) return;
+    const isFinalGate = !activeCpId && Boolean(data?.summary?.finalTerminal?.isUnlocked);
+    if (!activeCpId && !isFinalGate) return;
 
     try {
       setIsQRScannerOpen(false);
       setIsVerifyingQR(true);
       setCheckinMessage(null);
 
-      const res = await fetch(`/api/v1/team/checkpoints/${activeCpId}/checkin`, {
+      const endpoint = activeCpId
+        ? `/api/v1/team/checkpoints/${activeCpId}/checkin`
+        : '/api/v1/team/final/checkin';
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qrPayload }),
@@ -405,6 +417,8 @@ export const TeamDashboardPage: React.FC = () => {
             finalTerminal={finalTerminal}
             unlockedShards={unlockedShards}
             onRefresh={() => void fetchCheckpoints()}
+            onOpenQRScanner={() => setIsQRScannerOpen(true)}
+            finalCheckinMessage={checkinMessage}
           />
         )}
 
@@ -867,16 +881,54 @@ export const TeamDashboardPage: React.FC = () => {
               type="button"
               onClick={() => {
                 const pending = levelClearedModal.pendingBonusQuiz;
+                const eventDone = levelClearedModal.isEventComplete;
                 setLevelClearedModal(null);
                 if (pending) {
                   setBonusQuizCp(pending);
+                } else if (eventDone) {
+                  setShowAllClearedCongrats(true);
                 }
               }}
               className="w-full py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black uppercase tracking-wider transition cursor-pointer"
             >
               {levelClearedModal.pendingBonusQuiz
                 ? 'Continue to Bonus Quiz →'
+                : levelClearedModal.isEventComplete
+                ? 'Continue →'
                 : 'Continue to Next Clue'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* All 6 Shards Recovered Congrats -> Final Destination Prompt */}
+      {showAllClearedCongrats && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="max-w-md w-full bg-gradient-to-br from-emerald-950/90 via-[#0a1410] to-amber-950/40 border-2 border-amber-400 rounded-xl p-6 text-center space-y-5 shadow-[0_0_60px_rgba(245,158,11,0.35)]">
+            <div className="w-16 h-16 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-3xl font-mono font-black mx-auto shadow-[0_0_25px_rgba(245,158,11,0.6)] animate-bounce">
+              ★
+            </div>
+            <div className="space-y-2">
+              <span className="inline-block px-3 py-1 rounded bg-emerald-500/20 border border-emerald-400/60 text-[10px] font-mono font-black uppercase tracking-widest text-emerald-300">
+                ALL 6 STATIONS CLEARED!
+              </span>
+              <h3 className="text-2xl font-black text-white tracking-tight">
+                Congratulations, Investigators!
+              </h3>
+              <p className="text-xs sm:text-sm font-mono text-amber-200 animate-pulse pt-1">
+                Are you ready for your final destination clue?
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAllClearedCongrats(false)}
+              className="w-full py-3 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono text-xs font-black uppercase tracking-wider transition cursor-pointer"
+            >
+              Reveal Final Destination Clue &rarr;
             </button>
           </div>
         </div>
@@ -888,12 +940,18 @@ export const TeamDashboardPage: React.FC = () => {
           onClose={() => setIsQRScannerOpen(false)}
           onScanSuccess={(payload) => void handleStationQRScan(payload)}
           expectedStationCode={
-            currentCheckpoint?.isStationCheckedIn ? currentCheckpoint.code : `STEP #${(currentCheckpoint?.orderIndex ?? 0) + 1}`
+            currentCheckpoint
+              ? currentCheckpoint.isStationCheckedIn
+                ? currentCheckpoint.code
+                : `STEP #${(currentCheckpoint.orderIndex ?? 0) + 1}`
+              : 'FINAL GATE'
           }
           expectedStationTitle={
-            currentCheckpoint?.isStationCheckedIn
-              ? currentCheckpoint.title
-              : 'Scan the Case Plate QR at your destination'
+            currentCheckpoint
+              ? currentCheckpoint.isStationCheckedIn
+                ? currentCheckpoint.title
+                : 'Scan the Case Plate QR at your destination'
+              : 'Scan the Final Gate QR at your final destination'
           }
         />
 
@@ -905,6 +963,10 @@ export const TeamDashboardPage: React.FC = () => {
           onClose={() => {
             setBonusQuizCp(null);
             void fetchCheckpoints();
+            if (pendingFinalCongrats) {
+              setPendingFinalCongrats(false);
+              setShowAllClearedCongrats(true);
+            }
           }}
         />
 

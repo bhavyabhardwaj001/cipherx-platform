@@ -221,6 +221,155 @@ export const submitBonusQuiz = async (
   }
 };
 
+const FINAL_GATE_CODES = new Set([
+  'VX1998-AB1',
+  'AB1',
+  'AB1-AUDI2',
+  'FLIGHT12X-AB1',
+  'FINAL-AB1',
+]);
+
+export const checkinFinalGate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const teamId = new Types.ObjectId(req.session.user!.id);
+    const { qrPayload } = req.body as { qrPayload?: string };
+
+    if (!qrPayload || !qrPayload.trim()) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'QR code payload is required.' },
+      });
+      return;
+    }
+
+    const [team, totalPublished, totalCompleted] = await Promise.all([
+      Team.findById(teamId),
+      Checkpoint.countDocuments({ status: 'published' }),
+      TeamProgress.countDocuments({ teamId, status: 'completed' }),
+    ]);
+
+    if (!team || totalPublished === 0 || totalCompleted < totalPublished) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'FINAL_LOCKED',
+          message: 'Complete all 6 campus stations before checking into the Final Gate.',
+        },
+      });
+      return;
+    }
+
+    const cleanPayload = qrPayload.trim().toUpperCase();
+    if (!FINAL_GATE_CODES.has(cleanPayload)) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_STATION_QR',
+          message: 'Wrong Case Plate! This is not your final destination. Re-read your clues and try again.',
+        },
+      });
+      return;
+    }
+
+    team.finalTerminal = {
+      finalCheckedIn: true,
+      finalCheckedInAt: new Date(),
+      hint1Unlocked: team.finalTerminal?.hint1Unlocked || false,
+      hint2Unlocked: team.finalTerminal?.hint2Unlocked || false,
+      keywordVerified: team.finalTerminal?.keywordVerified || false,
+      solved: team.finalTerminal?.solved || false,
+      solvedAt: team.finalTerminal?.solvedAt || null,
+      pointsAwarded: team.finalTerminal?.pointsAwarded || 0,
+      finishRank: team.finalTerminal?.finishRank || null,
+    };
+    await team.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        verified: true,
+        title: 'AB1 Auditorium 2 — Final Gate',
+        message: 'Final Gate Verified! Welcome back to AB1 Auditorium 2. Final Terminal unlocked!',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unlockFinalLocationHint = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const teamId = new Types.ObjectId(req.session.user!.id);
+    const { hintNumber } = req.body as { hintNumber?: number };
+
+    if (hintNumber !== 1 && hintNumber !== 2) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'hintNumber must be 1 or 2.' },
+      });
+      return;
+    }
+
+    const [team, totalPublished, totalCompleted] = await Promise.all([
+      Team.findById(teamId),
+      Checkpoint.countDocuments({ status: 'published' }),
+      TeamProgress.countDocuments({ teamId, status: 'completed' }),
+    ]);
+
+    if (!team || totalPublished === 0 || totalCompleted < totalPublished) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'FINAL_LOCKED',
+          message: 'Complete all 6 campus stations first.',
+        },
+      });
+      return;
+    }
+
+    const isHint1 = hintNumber === 1;
+    const already = isHint1
+      ? Boolean(team.finalTerminal?.hint1Unlocked)
+      : Boolean(team.finalTerminal?.hint2Unlocked);
+    const clue = isHint1
+      ? 'Check the official CIPHERX invitation email sent by Assistant Director-2 Student Welfare on 20 November.'
+      : 'You will find the final location hidden inside the International Morse code in that email.';
+    const penalty = isHint1 ? 10 : 25;
+
+    if (!already) {
+      const nextScore = Math.max(0, (team.score || 0) - penalty);
+      await Team.findByIdAndUpdate(teamId, {
+        $set: {
+          score: nextScore,
+          ...(isHint1
+            ? { 'finalTerminal.hint1Unlocked': true }
+            : { 'finalTerminal.hint2Unlocked': true }),
+        },
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        hintNumber,
+        clue,
+        penaltyPoints: penalty,
+        alreadyUnlocked: already,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const unlockFinalTerminal = async (
   req: Request,
   res: Response,
@@ -255,6 +404,17 @@ export const unlockFinalTerminal = async (
       return;
     }
 
+    if (!team.finalTerminal?.finalCheckedIn) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'FINAL_CHECKIN_REQUIRED',
+          message: 'Reach the final destination and scan the Final Gate QR before unlocking the puzzle.',
+        },
+      });
+      return;
+    }
+
     const group = team.routeGroup || 'A';
     const expectedKeyword = GROUP_KEYWORDS[group] || 'BHOPAL';
     const normalized = keyword.trim().toUpperCase().replace(/[^A-Z]/g, '');
@@ -271,6 +431,10 @@ export const unlockFinalTerminal = async (
     }
 
     team.finalTerminal = {
+      finalCheckedIn: Boolean(team.finalTerminal?.finalCheckedIn),
+      finalCheckedInAt: team.finalTerminal?.finalCheckedInAt || null,
+      hint1Unlocked: Boolean(team.finalTerminal?.hint1Unlocked),
+      hint2Unlocked: Boolean(team.finalTerminal?.hint2Unlocked),
       keywordVerified: true,
       solved: team.finalTerminal?.solved || false,
       solvedAt: team.finalTerminal?.solvedAt || null,
@@ -310,10 +474,10 @@ export const submitFinalTerminal = async (
     }
 
     const team = await Team.findById(teamId);
-    if (!team || !team.finalTerminal?.keywordVerified) {
+    if (!team || !team.finalTerminal?.finalCheckedIn || !team.finalTerminal?.keywordVerified) {
       res.status(403).json({
         success: false,
-        error: { code: 'FINAL_LOCKED', message: 'Verify your 6-letter keyword first.' },
+        error: { code: 'FINAL_LOCKED', message: 'Check into the Final Gate and verify your 6-letter keyword first.' },
       });
       return;
     }
