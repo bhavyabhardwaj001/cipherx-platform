@@ -66,23 +66,20 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:block">
         {published.map((cp) => {
           const token = cp.qrToken || cp.code;
           const checkinUrl = `${origin}/team/checkin?code=${encodeURIComponent(token)}`;
           return (
             <div
               key={cp._id}
-              className="bg-white text-slate-950 rounded-lg border-4 border-slate-900 p-6 space-y-4 text-center break-inside-avoid"
+              className="bg-white text-slate-950 rounded-lg border-4 border-slate-900 p-6 space-y-4 text-center break-inside-avoid print:break-after-page print:max-w-lg print:mx-auto print:my-6"
             >
               <div className="border-b-2 border-slate-900 pb-3">
                 <p className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-700">
                   CIPHERX // FLIGHT VX1998 CASE PLATE
                 </p>
                 <h3 className="text-2xl font-black tracking-tight mt-1">{cp.zoneName || cp.title}</h3>
-                <p className="text-xs font-mono text-slate-600 mt-0.5">
-                  TIME CAP: {cp.timeCapMinutes || 8} MIN
-                </p>
               </div>
 
               <div className="flex justify-center py-2">
@@ -117,7 +114,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
         })}
 
         {/* 7th Final Gate QR Poster (AB1 Auditorium 2) */}
-        <div className="bg-white text-slate-950 rounded-lg border-4 border-amber-600 p-6 space-y-4 text-center break-inside-avoid">
+        <div className="bg-white text-slate-950 rounded-lg border-4 border-amber-600 p-6 space-y-4 text-center break-inside-avoid print:break-after-auto print:max-w-lg print:mx-auto print:my-6">
           <div className="border-b-2 border-slate-900 pb-3">
             <p className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700">
               CIPHERX // FLIGHT VX1998 FINAL GATE PLATE
