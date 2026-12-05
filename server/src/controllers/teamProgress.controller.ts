@@ -97,7 +97,14 @@ export const getTeamCheckpoints = async (
         attemptsCount: 0,
       }));
 
-      await TeamProgress.insertMany(initialRecords);
+      try {
+        await TeamProgress.insertMany(initialRecords, { ordered: false });
+      } catch (insertErr: any) {
+        // Ignore duplicate key race when two concurrent requests initialize the same team
+        if (insertErr?.code !== 11000 && !insertErr?.writeErrors?.every((e: any) => e.code === 11000)) {
+          throw insertErr;
+        }
+      }
       progressRecords = await TeamProgress.find({ teamId }).lean();
     } else {
       // Ensure any newly published checkpoints exist in progress table as locked

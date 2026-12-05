@@ -29,6 +29,7 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     const isTestEnv = env.NODE_ENV === 'test' || Boolean(process.env.VITEST);
     const connection = await mongoose.connect(env.MONGODB_URI, {
       dbName: isTestEnv ? 'cipherx_test' : 'cipherx',
+      maxPoolSize: 50,
       serverSelectionTimeoutMS: 8000,
     });
 
