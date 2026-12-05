@@ -1028,7 +1028,7 @@ export const TeamDashboardPage: React.FC = () => {
                   ⚡ FAST SOLVER UNLOCKED
                 </span>
                 <p className="text-xs text-amber-100 leading-relaxed">
-                  You solved the puzzle quickly! Here is a 5-question Bonus Quiz (+25 pts max) for you.
+                  You solved the puzzle quickly! Here is a 7-question Bonus Quiz (+35 pts max) for you.
                 </p>
               </div>
             )}

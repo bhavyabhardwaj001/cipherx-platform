@@ -159,21 +159,21 @@ describe('VX1998 Story Bible Engine — Variants, Scoring, Emergency Decrypt & F
     expect(win.body.data.rewardShard.letter).toBe('B');
   });
 
-  it('scores the 5-question fast-solver Bonus Quiz and blocks repeat submission', async () => {
+  it('scores the 7-question fast-solver Bonus Quiz and blocks repeat submission', async () => {
     const quizRes = await agentA
       .post(`/api/v1/team/checkpoints/${cpMphId}/bonus-quiz`)
-      .send({ answers: [1, 2, 0, 2, 0] }); // 4/5 correct -> +20 pts
+      .send({ answers: [1, 2, 0, 2, 0, 0, 1] }); // 3/7 correct -> +15 pts
 
     expect(quizRes.status).toBe(200);
-    expect(quizRes.body.data.correctCount).toBe(4);
-    expect(quizRes.body.data.bonusPoints).toBe(20);
+    expect(quizRes.body.data.correctCount).toBe(3);
+    expect(quizRes.body.data.bonusPoints).toBe(15);
 
     const team = await Team.findOne({ teamCode: teamACode });
-    expect(team?.score).toBe(165); // 145 + 20
+    expect(team?.score).toBe(160); // 145 + 15
 
     const dup = await agentA
       .post(`/api/v1/team/checkpoints/${cpMphId}/bonus-quiz`)
-      .send({ answers: [1, 2, 0, 2, 1] });
+      .send({ answers: [1, 2, 0, 2, 1, 0, 1] });
     expect(dup.status).toBe(400);
   });
 

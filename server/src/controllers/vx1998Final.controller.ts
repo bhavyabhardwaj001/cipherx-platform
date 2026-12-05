@@ -20,15 +20,15 @@ const GROUP_CIPHERTEXTS: Record<string, string> = {
   F: 'AIDIYDOBIXJHUYJKZ',
 };
 
-// 5-question fast-solver quiz answer keys per station (35 unique questions total)
+// 7-question fast-solver quiz answer keys per station (42 unique questions total)
 const BONUS_QUIZ_KEYS: Record<string, number[]> = {
-  MPH: [1, 0, 2, 1, 2],
-  'LAB-COMPLEX': [0, 2, 1, 0, 2],
-  CANTEENS: [2, 1, 0, 2, 1],
-  'ARCH-BLOCK': [1, 2, 0, 1, 0],
-  'AB-FRONT': [0, 1, 2, 0, 1],
-  'OPEN-AUDI': [2, 0, 1, 2, 0],
-  DEFAULT: [1, 2, 0, 2, 1],
+  MPH: [1, 0, 2, 1, 2, 0, 1],
+  'LAB-COMPLEX': [0, 2, 1, 0, 2, 1, 0],
+  CANTEENS: [2, 1, 0, 2, 1, 0, 2],
+  'ARCH-BLOCK': [1, 2, 0, 1, 0, 2, 1],
+  'AB-FRONT': [0, 1, 2, 0, 1, 2, 0],
+  'OPEN-AUDI': [2, 0, 1, 2, 0, 2, 0],
+  DEFAULT: [1, 2, 0, 2, 1, 0, 2],
 };
 
 export const emergencyDecryptCheckpoint = async (
@@ -159,7 +159,10 @@ export const submitBonusQuiz = async (
     if (!Array.isArray(answers) || answers.length !== quizKey.length) {
       res.status(400).json({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: 'Please answer all 5 bonus questions.' },
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: `Please answer all ${quizKey.length} bonus questions.`,
+        },
       });
       return;
     }
@@ -213,7 +216,7 @@ export const submitBonusQuiz = async (
         correctCount,
         totalQuestions: quizKey.length,
         bonusPoints,
-        message: `Bonus Quiz complete! ${correctCount}/5 correct (+${bonusPoints} pts).`,
+        message: `Bonus Quiz complete! ${correctCount}/${quizKey.length} correct (+${bonusPoints} pts).`,
       },
     });
   } catch (error) {
