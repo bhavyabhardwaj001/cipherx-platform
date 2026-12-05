@@ -13,6 +13,7 @@ import {
   checkinFinalGate,
   unlockFinalLocationHint,
   unlockFinalTerminal,
+  verifyStage2Key,
   submitFinalTerminal,
 } from '../controllers/vx1998Final.controller.js';
 import { requireAuth, requireTeam } from '../middleware/auth.js';
@@ -33,4 +34,5 @@ teamRouter.post('/checkpoints/:id/bonus-quiz', submitBonusQuiz);
 teamRouter.post('/final/checkin', checkinFinalGate);
 teamRouter.post('/final/hint', unlockFinalLocationHint);
 teamRouter.post('/final/unlock', unlockFinalTerminal);
+teamRouter.post('/final/stage2-key', verifyStage2Key);
 teamRouter.post('/final/submit', submitFinalTerminal);

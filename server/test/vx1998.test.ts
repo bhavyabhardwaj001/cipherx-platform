@@ -208,7 +208,14 @@ describe('VX1998 Story Bible Engine — Variants, Scoring, Emergency Decrypt & F
 
     const goodKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'REGISTER NOW' });
     expect(goodKw.status).toBe(200);
-    expect(goodKw.body.data.ciphertext).toBe('SVOUNEGOTJYIMLUWO');
+    expect(goodKw.body.data.ciphertext).toBe('');
+
+    const badStage2 = await agentA.post('/api/v1/team/final/stage2-key').send({ key: 'LAPOHB' });
+    expect(badStage2.status).toBe(400);
+
+    const goodStage2 = await agentA.post('/api/v1/team/final/stage2-key').send({ key: 'RFTRJC' });
+    expect(goodStage2.status).toBe(200);
+    expect(goodStage2.body.data.ciphertext).toBe('YASXPFMTXMAJSQYZQ');
 
     const badFinal = await agentA.post('/api/v1/team/final/submit').send({ answer: 'WRONG PHRASE' });
     expect(badFinal.status).toBe(400);

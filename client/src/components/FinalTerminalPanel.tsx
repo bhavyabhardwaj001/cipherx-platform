@@ -19,6 +19,8 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
   finalCheckinMessage,
 }) => {
   const [keyword, setKeyword] = useState('');
+  const [stage2Key, setStage2Key] = useState('');
+  const [tapeIndex, setTapeIndex] = useState(0);
   const [finalAnswer, setFinalAnswer] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [unlockingHint, setUnlockingHint] = useState<number | null>(null);
@@ -70,6 +72,36 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
       }
     } catch {
       setFeedback({ type: 'error', text: 'Network error verifying keyword.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyStage2Key = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stage2Key.trim()) return;
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/v1/team/final/stage2-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: stage2Key }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: { message: string };
+        error?: { message: string };
+      };
+      if (res.ok && json.success) {
+        setTapeIndex(0);
+        setFeedback({ type: 'success', text: json.data?.message || 'Stage 2 calibrated!' });
+        onRefresh();
+      } else {
+        setFeedback({ type: 'error', text: json.error?.message || 'Invalid calibrated key.' });
+      }
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error calibrating key.' });
     } finally {
       setSubmitting(false);
     }
@@ -313,28 +345,97 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
             </button>
           </div>
         </form>
-      ) : (
-        <div
+      ) : !finalTerminal.stage2Verified ? (
+        <form
+          onSubmit={(e) => void handleVerifyStage2Key(e)}
           onCopy={(e) => e.preventDefault()}
-          className="space-y-4 select-none"
+          onCut={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
+          className="space-y-3 select-none"
+          style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
         >
           <div className="p-4 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
             <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
-              ELENA ROSS&apos;S FINAL LOG // TWO-LAYER SEAL
+              STAGE 2 // CALIBRATE BLACK-BOX KEY
             </span>
             <p>
-              Elena Ross kept Seat 12 warm for <strong className="text-white">you</strong>. Feed your 6 black-box shards <span className="text-amber-300 font-bold">from landing back to takeoff</span> (#6 &rarr; #1) into the Vigenère Square as your key&mdash;then hold the decrypted text <span className="text-amber-300 font-bold">up to a mirror</span> (A &harr; Z) to claim your seat.
+              Before the tape can be read, calibrate your 6 shards: advance each shard letter forward by its <strong className="text-white">Shard Number</strong> (#1 +1, #2 +2, #3 +3, #4 +4, #5 +5, #6 +6, wrapping Z&rarr;A), then read the 6 letters <span className="text-amber-300 font-bold">from landing back to takeoff (#6 &rarr; #1)</span>.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={stage2Key}
+              onChange={(e) => setStage2Key(e.target.value.toUpperCase())}
+              placeholder="6-LETTER CALIBRATED KEY..."
+              maxLength={6}
+              className="flex-1 px-3.5 py-2.5 rounded bg-black border border-white/15 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:border-emerald-500"
+            />
+            <button
+              type="submit"
+              disabled={submitting || stage2Key.trim().length < 6}
+              className="px-5 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-mono text-xs font-black uppercase cursor-pointer"
+            >
+              {submitting ? 'Calibrating...' : 'Unlock Tape Reel'}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div
+          onCopy={(e) => e.preventDefault()}
+          onCut={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
+          className="space-y-4 select-none"
+          style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+        >
+          <div className="p-4 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
+              STAGE 3 // BLACK-BOX TAPE REEL
+            </span>
+            <p>
+              Elena Ross kept Seat 12 warm for <strong className="text-white">you</strong>. Transcribe all 17 tape positions below, feed them with your <span className="text-amber-300 font-bold">Stage 2 Calibrated Key</span> into the Black-Box Grid, then flip the decrypted letters in a <span className="text-amber-300 font-bold">mirror (A &harr; Z)</span> to claim your seat.
             </p>
           </div>
 
-          <div className="p-4 rounded bg-black/70 border border-emerald-500/40 text-center space-y-1">
-            <span className="text-[10px] font-mono text-emerald-400 uppercase block">
-              SEALED TRANSMISSION (17 LETTERS)
-            </span>
-            <p className="text-lg sm:text-xl font-mono font-black text-white tracking-[0.2em] break-all">
-              {finalTerminal.ciphertext}
-            </p>
-          </div>
+          {(() => {
+            const chars = (finalTerminal.ciphertext || '').split('');
+            const safeIdx = Math.min(tapeIndex, Math.max(0, chars.length - 1));
+            const currentChar = chars[safeIdx] || '?';
+            return (
+              <div className="p-4 rounded bg-black/80 border border-emerald-500/40 space-y-3">
+                <div className="flex items-center justify-between text-[10px] font-mono text-emerald-400 uppercase">
+                  <span>BLACK-BOX TAPE REEL</span>
+                  <span>POSITION {safeIdx + 1} / {chars.length || 17}</span>
+                </div>
+                <div className="py-4 rounded bg-[#0c1511] border border-white/10 text-center">
+                  <span className="text-4xl sm:text-5xl font-mono font-black text-white tracking-widest">
+                    {currentChar}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                  <button
+                    type="button"
+                    disabled={safeIdx === 0}
+                    onClick={() => setTapeIndex((i) => Math.max(0, i - 1))}
+                    className="px-3.5 py-2 rounded bg-white/5 hover:bg-white/10 disabled:opacity-35 border border-white/15 text-slate-200 font-bold cursor-pointer disabled:cursor-default"
+                  >
+                    &larr; Prev
+                  </button>
+                  <span className="text-[11px] text-slate-400">
+                    Note each letter by hand
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeIdx >= chars.length - 1}
+                    onClick={() => setTapeIndex((i) => Math.min(chars.length - 1, i + 1))}
+                    className="px-3.5 py-2 rounded bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-35 border border-emerald-400/50 text-emerald-200 font-bold cursor-pointer disabled:cursor-default"
+                  >
+                    Next &rarr;
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="flex justify-end">
             <button
@@ -342,7 +443,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
               onClick={() => setShowSquare((v) => !v)}
               className="px-3 py-1.5 rounded bg-white/5 border border-white/15 text-emerald-300 font-mono text-xs cursor-pointer"
             >
-              {showSquare ? 'Hide Vigenère Square' : 'Open Vigenère Square'}
+              {showSquare ? 'Hide Black-Box Grid' : 'Open Black-Box Grid'}
             </button>
           </div>
 
@@ -379,7 +480,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
 
           <form onSubmit={(e) => void handleSubmitFinal(e)} className="space-y-3">
             <label className="text-xs font-mono text-slate-300 block">
-              Stage 2: Enter the unmasked final message:
+              Stage 3: Enter the unmasked 17-letter final message:
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input

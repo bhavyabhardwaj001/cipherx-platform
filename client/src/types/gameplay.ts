@@ -110,6 +110,7 @@ export interface FinalTerminalSummary {
   hint1Clue?: string;
   hint2Clue?: string;
   keywordVerified: boolean;
+  stage2Verified?: boolean;
   solved: boolean;
   pointsAwarded: number;
   finishRank: number | null;

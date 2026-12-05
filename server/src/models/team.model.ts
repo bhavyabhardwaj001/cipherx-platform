@@ -9,6 +9,7 @@ export interface IFinalTerminalState {
   hint1Unlocked?: boolean;
   hint2Unlocked?: boolean;
   keywordVerified: boolean;
+  stage2Verified?: boolean;
   solved: boolean;
   solvedAt: Date | null;
   pointsAwarded: number;
@@ -90,6 +91,7 @@ const teamSchema = new Schema<ITeam, TeamModel, ITeamMethods>(
       hint1Unlocked: { type: Boolean, default: false },
       hint2Unlocked: { type: Boolean, default: false },
       keywordVerified: { type: Boolean, default: false },
+      stage2Verified: { type: Boolean, default: false },
       solved: { type: Boolean, default: false },
       solvedAt: { type: Date, default: null },
       pointsAwarded: { type: Number, default: 0 },

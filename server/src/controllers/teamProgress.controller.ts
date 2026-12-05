@@ -257,12 +257,12 @@ export const getTeamCheckpoints = async (
     nameShards.sort((a, b) => a.stationNumber - b.stationNumber);
 
     const GROUP_CIPHERTEXTS: Record<string, string> = {
-      A: 'SVOUNEGOTJYIMLUWO',
-      B: 'YZGVOFMSLKZJSPMXP',
-      C: 'LQKKCWZJPZNAFGQMD',
-      D: 'ACFORIOVKDCMUSLQS',
-      E: 'ZONROSNHSGZWTETTP',
-      F: 'AIDIYDOBIXJHUYJKZ',
+      A: 'YASXPFMTXMAJSQYZQ',
+      B: 'EEKYQGSXPNBKYUQAR',
+      C: 'RVONEXFOTCPBLLUPF',
+      D: 'GHJRTJUAOGENAXPTU',
+      E: 'FTRUQTTMWJBXZJXWR',
+      F: 'GNHLAEUGMALIADNNB',
     };
 
     const allStationsCompleted =
@@ -291,12 +291,14 @@ export const getTeamCheckpoints = async (
               ? 'You will find the final location hidden inside the International Morse code in that email.'
               : undefined,
             keywordVerified: Boolean(team?.finalTerminal?.keywordVerified),
+            stage2Verified: Boolean(team?.finalTerminal?.stage2Verified),
             solved: Boolean(team?.finalTerminal?.solved),
             pointsAwarded: team?.finalTerminal?.pointsAwarded ?? 0,
             finishRank: team?.finalTerminal?.finishRank ?? null,
             ciphertext:
               team?.finalTerminal?.finalCheckedIn &&
               team?.finalTerminal?.keywordVerified &&
+              team?.finalTerminal?.stage2Verified &&
               team?.routeGroup
                 ? GROUP_CIPHERTEXTS[team.routeGroup] || ''
                 : '',

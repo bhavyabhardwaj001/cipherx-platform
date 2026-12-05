@@ -2,22 +2,22 @@ import type { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
 import { Checkpoint, Team, TeamProgress } from '../models/index.js';
 
-const GROUP_KEYWORDS: Record<string, string> = {
-  A: 'BHOPAL',
-  B: 'CIPHER',
-  C: 'TWELVE',
-  D: 'FLIGHT',
-  E: 'PILOTS',
-  F: 'ASCENT',
+const GROUP_STAGE2_KEYS: Record<string, string> = {
+  A: 'RFTRJC',
+  B: 'XJLSKD',
+  C: 'KAPHYU',
+  D: 'ZMKLNG',
+  E: 'YYSOKQ',
+  F: 'ZSIFUB',
 };
 
 const GROUP_CIPHERTEXTS: Record<string, string> = {
-  A: 'SVOUNEGOTJYIMLUWO',
-  B: 'YZGVOFMSLKZJSPMXP',
-  C: 'LQKKCWZJPZNAFGQMD',
-  D: 'ACFORIOVKDCMUSLQS',
-  E: 'ZONROSNHSGZWTETTP',
-  F: 'AIDIYDOBIXJHUYJKZ',
+  A: 'YASXPFMTXMAJSQYZQ',
+  B: 'EEKYQGSXPNBKYUQAR',
+  C: 'RVONEXFOTCPBLLUPF',
+  D: 'GHJRTJUAOGENAXPTU',
+  E: 'FTRUQTTMWJBXZJXWR',
+  F: 'GNHLAEUGMALIADNNB',
 };
 
 // 7-question fast-solver quiz answer keys per station (42 unique questions total)
@@ -437,6 +437,7 @@ export const unlockFinalTerminal = async (
       hint1Unlocked: Boolean(team.finalTerminal?.hint1Unlocked),
       hint2Unlocked: Boolean(team.finalTerminal?.hint2Unlocked),
       keywordVerified: true,
+      stage2Verified: Boolean(team.finalTerminal?.stage2Verified),
       solved: team.finalTerminal?.solved || false,
       solvedAt: team.finalTerminal?.solvedAt || null,
       pointsAwarded: team.finalTerminal?.pointsAwarded || 0,
@@ -448,8 +449,73 @@ export const unlockFinalTerminal = async (
       success: true,
       data: {
         keywordVerified: true,
+        stage2Verified: Boolean(team.finalTerminal.stage2Verified),
+        ciphertext: team.finalTerminal.stage2Verified
+          ? GROUP_CIPHERTEXTS[group] || GROUP_CIPHERTEXTS.A
+          : '',
+        message: 'Stage 1 cleared! Now calibrate your 6-letter Black-Box Key in Stage 2.',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyStage2Key = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const teamId = new Types.ObjectId(req.session.user!.id);
+    const { key } = req.body as { key?: string };
+
+    if (!key || !key.trim()) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Enter your 6-letter calibrated key.' },
+      });
+      return;
+    }
+
+    const team = await Team.findById(teamId);
+    if (!team || !team.finalTerminal?.finalCheckedIn || !team.finalTerminal?.keywordVerified) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'STAGE1_REQUIRED',
+          message: 'Complete Final Gate check-in and Stage 1 first.',
+        },
+      });
+      return;
+    }
+
+    const group = team.routeGroup || 'A';
+    const expectedKey = GROUP_STAGE2_KEYS[group] || GROUP_STAGE2_KEYS.A;
+    const normalized = key.trim().toUpperCase().replace(/[^A-Z]/g, '');
+
+    if (normalized !== expectedKey) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_STAGE2_KEY',
+          message:
+            'Incorrect calibrated key. Shift each shard (#1 +1 ... #6 +6, wrapping Z→A), then read #6 → #1.',
+        },
+      });
+      return;
+    }
+
+    await Team.findByIdAndUpdate(teamId, {
+      $set: { 'finalTerminal.stage2Verified': true },
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        stage2Verified: true,
         ciphertext: GROUP_CIPHERTEXTS[group] || GROUP_CIPHERTEXTS.A,
-        message: 'Keyword accepted! Decode the sealed transmission using the Vigenère Square.',
+        message: 'Stage 2 cleared! Black-Box Tape Reel unlocked for Stage 3.',
       },
     });
   } catch (error) {
@@ -475,10 +541,18 @@ export const submitFinalTerminal = async (
     }
 
     const team = await Team.findById(teamId);
-    if (!team || !team.finalTerminal?.finalCheckedIn || !team.finalTerminal?.keywordVerified) {
+    if (
+      !team ||
+      !team.finalTerminal?.finalCheckedIn ||
+      !team.finalTerminal?.keywordVerified ||
+      !team.finalTerminal?.stage2Verified
+    ) {
       res.status(403).json({
         success: false,
-        error: { code: 'FINAL_LOCKED', message: 'Check into the Final Gate and verify your 6-letter keyword first.' },
+        error: {
+          code: 'FINAL_LOCKED',
+          message: 'Complete Final Gate check-in, Stage 1, and Stage 2 calibration first.',
+        },
       });
       return;
     }
@@ -513,13 +587,10 @@ export const submitFinalTerminal = async (
       { _id: teamId, 'finalTerminal.solved': { $ne: true } },
       {
         $set: {
-          finalTerminal: {
-            keywordVerified: true,
-            solved: true,
-            solvedAt: new Date(),
-            pointsAwarded: totalFinalPoints,
-            finishRank: rank,
-          },
+          'finalTerminal.solved': true,
+          'finalTerminal.solvedAt': new Date(),
+          'finalTerminal.pointsAwarded': totalFinalPoints,
+          'finalTerminal.finishRank': rank,
         },
         $inc: { score: totalFinalPoints },
       },
