@@ -256,6 +256,15 @@ export const getTeamCheckpoints = async (
     });
     nameShards.sort((a, b) => a.stationNumber - b.stationNumber);
 
+    const GROUP_STAGE2_KEYS: Record<string, string> = {
+      A: 'RFTRJC',
+      B: 'XJLSKD',
+      C: 'KAPHYU',
+      D: 'ZMKLNG',
+      E: 'YYSOKQ',
+      F: 'ZSIFUB',
+    };
+
     const GROUP_CIPHERTEXTS: Record<string, string> = {
       A: 'YASXPFMTXMAJSQYZQ',
       B: 'EEKYQGSXPNBKYUQAR',
@@ -292,6 +301,13 @@ export const getTeamCheckpoints = async (
               : undefined,
             keywordVerified: Boolean(team?.finalTerminal?.keywordVerified),
             stage2Verified: Boolean(team?.finalTerminal?.stage2Verified),
+            stage2Key:
+              team?.finalTerminal?.finalCheckedIn &&
+              team?.finalTerminal?.keywordVerified &&
+              team?.finalTerminal?.stage2Verified &&
+              team?.routeGroup
+                ? GROUP_STAGE2_KEYS[team.routeGroup] || ''
+                : '',
             solved: Boolean(team?.finalTerminal?.solved),
             pointsAwarded: team?.finalTerminal?.pointsAwarded ?? 0,
             finishRank: team?.finalTerminal?.finishRank ?? null,

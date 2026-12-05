@@ -111,6 +111,7 @@ export interface FinalTerminalSummary {
   hint2Clue?: string;
   keywordVerified: boolean;
   stage2Verified?: boolean;
+  stage2Key?: string;
   solved: boolean;
   pointsAwarded: number;
   finishRank: number | null;

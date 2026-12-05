@@ -27,6 +27,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
   const [confirmingHint, setConfirmingHint] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showSquare, setShowSquare] = useState(false);
+  const [showExample, setShowExample] = useState(false);
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
 
   const handleUnlockLocationHint = async (hintNumber: 1 | 2) => {
@@ -361,6 +362,9 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
             <p>
               Before the tape can be read, calibrate your 6 shards: advance each shard letter forward by its <strong className="text-white">Shard Number</strong> (#1 +1, #2 +2, #3 +3, #4 +4, #5 +5, #6 +6, wrapping Z&rarr;A), then read the 6 letters <span className="text-amber-300 font-bold">from landing back to takeoff (#6 &rarr; #1)</span>.
             </p>
+            <p className="text-[11px] text-amber-200/80 pt-1">
+              Example: If Shard #1 = B (B+1 = C) and Shard #6 = Z (Z+6 = F), reading #6 &rarr; #1 puts F first and C last.
+            </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -388,13 +392,21 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
           className="space-y-4 select-none"
           style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
         >
-          <div className="p-4 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
+          <div className="p-4 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-2 leading-relaxed">
             <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
               STAGE 3 // BLACK-BOX TAPE REEL
             </span>
             <p>
               Elena Ross kept Seat 12 warm for <strong className="text-white">you</strong>. Transcribe all 17 tape positions below, feed them with your <span className="text-amber-300 font-bold">Stage 2 Calibrated Key</span> into the Black-Box Grid, then flip the decrypted letters in a <span className="text-amber-300 font-bold">mirror (A &harr; Z)</span> to claim your seat.
             </p>
+            {finalTerminal.stage2Key && (
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                <span className="text-[10px] text-slate-300 uppercase">Your Stage 2 Key:</span>
+                <span className="px-2.5 py-1 rounded bg-black/70 border border-emerald-500/40 text-emerald-300 font-black tracking-[0.2em]">
+                  {finalTerminal.stage2Key}
+                </span>
+              </div>
+            )}
           </div>
 
           {(() => {
@@ -437,7 +449,14 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
             );
           })()}
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowExample((v) => !v)}
+              className="px-3 py-1.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-mono text-xs font-bold cursor-pointer"
+            >
+              {showExample ? 'Hide Example' : 'See Worked Example'}
+            </button>
             <button
               type="button"
               onClick={() => setShowSquare((v) => !v)}
@@ -446,6 +465,25 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
               {showSquare ? 'Hide Black-Box Grid' : 'Open Black-Box Grid'}
             </button>
           </div>
+
+          {showExample && (
+            <div className="p-4 rounded-md bg-black/80 border border-amber-500/40 font-mono text-xs text-slate-200 space-y-2 leading-relaxed">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
+                WORKED EXAMPLE (SAMPLE 3-LETTER MESSAGE)
+              </span>
+              <p className="text-slate-300">
+                Suppose your Stage 2 Key is <strong className="text-white">CAT</strong> and the Tape Reel spells <strong className="text-white">XZY</strong>:
+              </p>
+              <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                <li>
+                  <strong className="text-emerald-300">Grid Lookup:</strong> Find key letter <strong className="text-amber-300">C</strong> in the left column, move across its row to tape letter <strong className="text-white">X</strong>, and read the column header at the top &rarr; <strong className="text-emerald-300">V</strong>. Repeat for <strong className="text-amber-300">A</strong>&rarr;<strong className="text-white">Z</strong> (<strong className="text-emerald-300">Z</strong>) and <strong className="text-amber-300">T</strong>&rarr;<strong className="text-white">Y</strong> (<strong className="text-emerald-300">F</strong>) &rArr; <strong className="text-white">VZF</strong>.
+                </li>
+                <li>
+                  <strong className="text-emerald-300">Mirror (A &harr; Z):</strong> Swap each letter with its opposite in A–Z (A&harr;Z, B&harr;Y, C&harr;X, ...): <strong className="text-white">V</strong>&rarr;<strong className="text-emerald-300">E</strong>, <strong className="text-white">Z</strong>&rarr;<strong className="text-emerald-300">A</strong>, <strong className="text-white">F</strong>&rarr;<strong className="text-emerald-300">U</strong> &rArr; Final result: <strong className="text-emerald-300">EAU</strong>.
+                </li>
+              </ol>
+            </div>
+          )}
 
           {showSquare && (
             <div className="overflow-x-auto bg-black p-2 rounded border border-white/10">
