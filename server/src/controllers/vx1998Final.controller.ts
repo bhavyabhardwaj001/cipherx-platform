@@ -183,9 +183,19 @@ export const submitBonusQuiz = async (
     }
 
     const bonusPoints = correctCount * 5;
-    progress.bonusQuizCompleted = true;
-    progress.bonusQuizPoints = bonusPoints;
-    await progress.save();
+    const updatedProgress = await TeamProgress.findOneAndUpdate(
+      { _id: progress._id, bonusQuizCompleted: { $ne: true } },
+      { $set: { bonusQuizCompleted: true, bonusQuizPoints: bonusPoints } },
+      { new: true }
+    );
+
+    if (!updatedProgress) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'ALREADY_COMPLETED', message: 'Bonus quiz already completed for this station.' },
+      });
+      return;
+    }
 
     if (bonusPoints > 0) {
       await Team.findByIdAndUpdate(teamId, { $inc: { score: bonusPoints } });
@@ -328,15 +338,30 @@ export const submitFinalTerminal = async (
     const finishBonus = rank === 1 ? 100 : rank === 2 ? 70 : rank === 3 ? 50 : 20;
     const totalFinalPoints = 150 + finishBonus;
 
-    team.finalTerminal = {
-      keywordVerified: true,
-      solved: true,
-      solvedAt: new Date(),
-      pointsAwarded: totalFinalPoints,
-      finishRank: rank,
-    };
-    team.score = (team.score || 0) + totalFinalPoints;
-    await team.save();
+    const updatedTeam = await Team.findOneAndUpdate(
+      { _id: teamId, 'finalTerminal.solved': { $ne: true } },
+      {
+        $set: {
+          finalTerminal: {
+            keywordVerified: true,
+            solved: true,
+            solvedAt: new Date(),
+            pointsAwarded: totalFinalPoints,
+            finishRank: rank,
+          },
+        },
+        $inc: { score: totalFinalPoints },
+      },
+      { new: true }
+    );
+
+    if (!updatedTeam) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'ALREADY_SOLVED', message: 'Final Terminal already completed!' },
+      });
+      return;
+    }
 
     res.status(200).json({
       success: true,

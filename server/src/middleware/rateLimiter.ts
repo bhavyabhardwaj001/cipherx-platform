@@ -1,10 +1,10 @@
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-// Generous IP limiter suitable for shared campus Wi-Fi / NAT gateways
+// Generous IP limiter suitable for shared campus Wi-Fi / NAT gateways (120+ players)
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 1000, // 1000 requests per 15 mins per IP
+  max: 5000, // 5000 requests per 15 mins per IP
   standardHeaders: true,
   legacyHeaders: false,
   validate: false,

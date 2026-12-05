@@ -473,13 +473,31 @@ export const submitCheckpointAnswer = async (
     const triggerBonusQuiz =
       elapsedSeconds <= 180 && Boolean(team?.routeGroup) && !progress.bonusQuizCompleted;
 
-    progress.status = 'completed';
-    progress.completedAt = new Date();
-    progress.pointsAwarded = netPoints;
-    progress.submittedAnswer = answer.trim();
-    await progress.save();
+    const updatedProgress = await TeamProgress.findOneAndUpdate(
+      { _id: progress._id, status: 'unlocked' },
+      {
+        $set: {
+          status: 'completed',
+          completedAt: new Date(),
+          pointsAwarded: netPoints,
+          submittedAnswer: answer.trim(),
+        },
+      },
+      { new: true }
+    );
 
-    // Increment Team total score
+    if (!updatedProgress) {
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'ALREADY_COMPLETED',
+          message: 'This checkpoint was already completed.',
+        },
+      });
+      return;
+    }
+
+    // Increment Team total score (only once, guarded by atomic transition above)
     await Team.findByIdAndUpdate(teamId, { $inc: { score: netPoints } });
 
     // Unlock next checkpoint: prefer team-specific routeOrder if set, else global orderIndex
