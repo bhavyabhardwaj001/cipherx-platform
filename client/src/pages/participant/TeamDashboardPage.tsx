@@ -20,7 +20,7 @@ import { PythonDebuggerPuzzle } from '../../components/puzzles/PythonDebuggerPuz
 import { BusBayLogicPuzzle } from '../../components/puzzles/BusBayLogicPuzzle';
 
 export const TeamDashboardPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   const [data, setData] = useState<TeamCheckpointsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,25 +64,43 @@ export const TeamDashboardPage: React.FC = () => {
   const [isEventTimeOver, setIsEventTimeOver] = useState(false);
 
   const fetchCheckpoints = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch('/api/v1/team/checkpoints');
-      if (!res.ok) {
-        throw new Error('Failed to load Flight VX1998 telemetry.');
-      }
-      const json = (await res.json()) as { success: boolean; data?: TeamCheckpointsResponse };
-      if (json.success && json.data) {
-        setData(json.data);
-      } else {
+    setLoading(true);
+    setError(null);
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const res = await fetch('/api/v1/team/checkpoints', {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          await refreshUser();
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error('Failed to load Flight VX1998 telemetry.');
+        }
+
+        const json = (await res.json()) as { success: boolean; data?: TeamCheckpointsResponse };
+        if (json.success && json.data) {
+          setData(json.data);
+          setLoading(false);
+          return;
+        }
         throw new Error('Invalid progression data format.');
+      } catch (err) {
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, attempt * 400));
+          continue;
+        }
+        setError(err instanceof Error ? err.message : 'Unable to reach server.');
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach server.');
-    } finally {
-      setLoading(false);
     }
-  }, []);
+    setLoading(false);
+  }, [refreshUser]);
 
   useEffect(() => {
     void fetchCheckpoints();

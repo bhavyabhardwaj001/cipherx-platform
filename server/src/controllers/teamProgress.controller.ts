@@ -3,6 +3,15 @@ import { Types } from 'mongoose';
 import { Checkpoint, Puzzle, Team, TeamProgress } from '../models/index.js';
 import { submitAnswerSchema, unlockHintSchema, checkinSchema } from '../validators/checkpoint.validator.js';
 
+const LATIN_SQUARE_ROUTES: Record<string, string[]> = {
+  A: ['CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK'],
+  B: ['MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS'],
+  C: ['AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH'],
+  D: ['LAB-COMPLEX', 'OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT'],
+  E: ['OPEN-AUDI', 'ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX'],
+  F: ['ARCH-BLOCK', 'CANTEENS', 'MPH', 'AB-FRONT', 'LAB-COMPLEX', 'OPEN-AUDI'],
+};
+
 export const getTeamCheckpoints = async (
   req: Request,
   res: Response,
@@ -42,14 +51,42 @@ export const getTeamCheckpoints = async (
       return;
     }
 
-    // Retrieve or initialize progress records for this team
+    // Retrieve or initialize progress records for this team (self-healing if checkpoints were re-seeded)
+    const publishedIds = publishedCheckpoints.map((cp) => cp._id);
+    const publishedIdSet = new Set(publishedIds.map((id) => id.toString()));
     let progressRecords = await TeamProgress.find({ teamId }).lean();
 
-    if (progressRecords.length === 0) {
-      // Initialize team progress: unlock the first checkpoint, lock the rest
-      const initialRecords = publishedCheckpoints.map((cp, idx) => ({
+    const orphanedCount = progressRecords.filter(
+      (p) => !publishedIdSet.has(p.checkpointId.toString())
+    ).length;
+    if (orphanedCount > 0) {
+      await TeamProgress.deleteMany({ teamId, checkpointId: { $nin: publishedIds } });
+      progressRecords = progressRecords.filter((p) =>
+        publishedIdSet.has(p.checkpointId.toString())
+      );
+    }
+
+    const hasActiveOrCompleted = progressRecords.some(
+      (p) => p.status === 'unlocked' || p.status === 'completed'
+    );
+
+    if (progressRecords.length === 0 || !hasActiveOrCompleted) {
+      if (progressRecords.length > 0) {
+        await TeamProgress.deleteMany({ teamId });
+      }
+      const routeCodes = team?.routeGroup ? LATIN_SQUARE_ROUTES[team.routeGroup] : undefined;
+      const orderedForInit = routeCodes
+        ? [...publishedCheckpoints].sort((a, b) => {
+            const ia = routeCodes.indexOf(a.code);
+            const ib = routeCodes.indexOf(b.code);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+          })
+        : publishedCheckpoints;
+
+      const initialRecords = orderedForInit.map((cp, idx) => ({
         teamId,
         checkpointId: cp._id,
+        routeOrder: routeCodes ? idx : null,
         status: idx === 0 ? ('unlocked' as const) : ('locked' as const),
         unlockedAt: idx === 0 ? new Date() : null,
         completedAt: null,
