@@ -31,7 +31,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
       }
       // Also generate 7th Final Gate QR (AB1 Auditorium 2)
       try {
-        const finalUrl = `${origin}/team/checkin?code=${encodeURIComponent('VX1998-AB1')}`;
+        const finalUrl = `${origin}/team/checkin?code=${encodeURIComponent('CX-75X9L2')}`;
         map['FINAL-AB1'] = await QRCode.toDataURL(finalUrl, {
           width: 320,
           margin: 2,
@@ -54,7 +54,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
         <div>
           <h2 className="text-lg font-bold text-white">Printable Flight VX1998 Case Plates</h2>
           <p className="text-xs font-mono text-slate-400">
-            Print and laminate these A4 Case Plates. Scanning with Google Lens or entering the Station Code starts the team&apos;s clock and unlocks their Group (A–F) puzzle.
+            Print and laminate these A4 Case Plates. Scanning with the in-app QR scanner or entering the Station Code unlocks the team&apos;s Group (A–F) puzzle.
           </p>
         </div>
         <button
@@ -105,7 +105,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
 
               <div className="bg-slate-100 rounded p-2.5 space-y-1 font-mono text-xs">
                 <p className="font-bold text-slate-900">
-                  SCAN WITH GOOGLE LENS OR PHONE CAMERA
+                  SCAN WITH IN-APP SCANNER OR PHONE CAMERA
                 </p>
                 <p className="text-[9px] text-slate-500 break-all">{checkinUrl}</p>
               </div>
@@ -131,7 +131,7 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
             {qrImages['FINAL-AB1'] ? (
               <img
                 src={qrImages['FINAL-AB1']}
-                alt="QR for VX1998-AB1"
+                alt="QR for CX-75X9L2"
                 className="w-56 h-56 border border-slate-300"
               />
             ) : (
@@ -145,15 +145,15 @@ export const AdminQRPostersTab: React.FC<AdminQRPostersTabProps> = ({ checkpoint
             <p className="text-[10px] text-amber-400 uppercase tracking-widest">
               FINAL GATE CODE (MANUAL BACKUP)
             </p>
-            <p className="text-xl font-black tracking-widest">VX1998-AB1</p>
+            <p className="text-xl font-black tracking-widest">CX-75X9L2</p>
           </div>
 
           <div className="bg-slate-100 rounded p-2.5 space-y-1 font-mono text-xs">
             <p className="font-bold text-slate-900">
-              SCAN WITH GOOGLE LENS OR PHONE CAMERA
+              SCAN WITH IN-APP SCANNER OR PHONE CAMERA
             </p>
             <p className="text-[9px] text-slate-500 break-all">
-              {`${origin}/team/checkin?code=VX1998-AB1`}
+              {`${origin}/team/checkin?code=CX-75X9L2`}
             </p>
           </div>
         </div>

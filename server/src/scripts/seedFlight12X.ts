@@ -26,7 +26,7 @@ async function seedVX1998(): Promise<void> {
         "04:40 hours. Beneath the campus lion's shadow at the Multi-Purpose Hall apron, Elena Ross sealed one final ledger word into the ground black-box before vanishing. Technicians noticed the tape feed had mirrored every byte-frame—and the pilot's cipher had pushed every letter ahead.",
       locationClue: 'Multi-Purpose Hall garden — look for the university mascot (lion statue).',
       zoneName: 'Station 1 · The Ground Crew Apron (MPH)',
-      qrToken: 'VX1998-MPH',
+      qrToken: 'CX-84K9M2',
       timeCapMinutes: 8,
       storyShardTitle: 'SHARD 1: GROUND CREW LOG · recorded by the ground crew chief',
       storyShardQuote:
@@ -73,7 +73,7 @@ async function seedVX1998(): Promise<void> {
         "06:12 hours. The Lab Complex radio room intercepted Elena Ross's final distress transmission—recorded off a damaged cockpit reel spinning backwards before static cut the line.",
       locationClue: 'Lab Complex lobby — do not enter labs.',
       zoneName: 'Station 2 · The Radio Room (Lab Complex)',
-      qrToken: 'VX1998-LAB',
+      qrToken: 'CX-39P7W4',
       timeCapMinutes: 8,
       storyShardTitle: 'SHARD 2: RADIO CHECK · recorded by the radio operator',
       storyShardQuote:
@@ -120,7 +120,7 @@ async function seedVX1998(): Promise<void> {
         'The galley steward wrote the order for Seat 12 on a receipt in two layers of code: letters turned into numbers, and the alphabet read in a mirror.',
       locationClue: 'Mayuri or Underbelly canteen entrance/side wall (either plate works).',
       zoneName: 'Station 3 · The Galley (Canteens)',
-      qrToken: 'VX1998-CANTEEN',
+      qrToken: 'CX-62N5R8',
       timeCapMinutes: 7,
       storyShardTitle: 'SHARD 3: GALLEY REPORT · recorded by the catering steward',
       storyShardQuote:
@@ -159,7 +159,7 @@ async function seedVX1998(): Promise<void> {
         "The aircraft draughtsman hid a two-stage architectural lock in the drawing office: a 3D massing blueprint whose room heights unlock a 3×3 Vault Grid.",
       locationClue: 'Architecture Block front — three A3 stand-up boards (Sheet I, II, III).',
       zoneName: 'Station 4 · The Drawing Office (Architecture Block)',
-      qrToken: 'VX1998-ARCH',
+      qrToken: 'CX-91T4J6',
       timeCapMinutes: 9,
       storyShardTitle: 'SHARD 4: BLUEPRINT ADDENDUM · recorded by the aircraft draughtsman',
       storyShardQuote:
@@ -206,7 +206,7 @@ async function seedVX1998(): Promise<void> {
         "The attendant's gate-counter program prints the wrong code. Fix the two Python bugs in your mind or the interactive debugger and submit its true output.",
       locationClue: 'Academic Block Front near the big red pipe (stay 5m back from the drain).',
       zoneName: 'Station 5 · The Jet Bridge (AB Front)',
-      qrToken: 'VX1998-ABFRONT',
+      qrToken: 'CX-57V3H9',
       timeCapMinutes: 9,
       storyShardTitle: 'SHARD 5: JET-BRIDGE COUNT · recorded by the boarding attendant',
       storyShardQuote:
@@ -253,7 +253,7 @@ async function seedVX1998(): Promise<void> {
         'The tower controller needs five buses (A, B, C, D, E) parked in Bays 1 to 5 and cross-checked against the Flight Manifest before Flight VX1998 can be cleared.',
       locationClue: 'Open Auditorium pedestrian side near bus parking (stay out of vehicle lanes).',
       zoneName: 'Station 6 · The Control Tower (Open Auditorium)',
-      qrToken: 'VX1998-OPENAUDI',
+      qrToken: 'CX-28Q6D3',
       timeCapMinutes: 8,
       storyShardTitle: 'SHARD 6: TOWER CLEARANCE · recorded by the tower controller',
       storyShardQuote:

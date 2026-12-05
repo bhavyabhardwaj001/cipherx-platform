@@ -221,13 +221,7 @@ export const submitBonusQuiz = async (
   }
 };
 
-const FINAL_GATE_CODES = new Set([
-  'VX1998-AB1',
-  'AB1',
-  'AB1-AUDI2',
-  'FLIGHT12X-AB1',
-  'FINAL-AB1',
-]);
+const FINAL_GATE_CODES = new Set(['CX-75X9L2']);
 
 export const checkinFinalGate = async (
   req: Request,

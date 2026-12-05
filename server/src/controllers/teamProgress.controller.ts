@@ -753,15 +753,17 @@ export const checkinCheckpoint = async (
       return;
     }
 
-    // Normalized matching: matches checkpoint code, qrToken, FLIGHT12X-[code], ZONE-[code], or _id
+    // Strict non-guessable QR matching: when qrToken is set, require exact qrToken only
     const cleanPayload = qrPayload.trim().toUpperCase();
-    const validCodes = [
-      checkpoint.code.toUpperCase(),
-      (checkpoint.qrToken || '').trim().toUpperCase(),
-      `FLIGHT12X-${checkpoint.code.toUpperCase()}`,
-      `ZONE-${checkpoint.code.toUpperCase()}`,
-      checkpoint._id.toString().toUpperCase(),
-    ].filter(Boolean);
+    const token = (checkpoint.qrToken || '').trim().toUpperCase();
+    const validCodes = token
+      ? [token]
+      : [
+          checkpoint.code.toUpperCase(),
+          `FLIGHT12X-${checkpoint.code.toUpperCase()}`,
+          `ZONE-${checkpoint.code.toUpperCase()}`,
+          checkpoint._id.toString().toUpperCase(),
+        ];
 
     const isMatch = validCodes.includes(cleanPayload);
 

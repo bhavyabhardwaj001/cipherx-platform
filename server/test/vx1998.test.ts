@@ -200,7 +200,7 @@ describe('VX1998 Story Bible Engine — Variants, Scoring, Emergency Decrypt & F
     const preCheckin = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'BHOPAL' });
     expect(preCheckin.status).toBe(403);
 
-    const finalCheckin = await agentA.post('/api/v1/team/final/checkin').send({ qrPayload: 'VX1998-AB1' });
+    const finalCheckin = await agentA.post('/api/v1/team/final/checkin').send({ qrPayload: 'CX-75X9L2' });
     expect(finalCheckin.status).toBe(200);
 
     const badKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'BHOPAL' });

@@ -577,7 +577,7 @@ export const TeamDashboardPage: React.FC = () => {
                               STATION PLATE VERIFIED • PUZZLE UNLOCKED
                             </>
                           ) : (
-                            'SCAN WITH GOOGLE LENS OR ENTER CODE'
+                            'SCAN STATION QR OR ENTER CODE'
                           )}
                         </span>
                       </div>
