@@ -208,12 +208,12 @@ export const getTeamCheckpoints = async (
     nameShards.sort((a, b) => a.stationNumber - b.stationNumber);
 
     const GROUP_CIPHERTEXTS: Record<string, string> = {
-      A: 'TLOITHFSJTIDZVIGS',
-      B: 'UMPAXNGTKLMJAWJYW',
-      C: 'LAEEOAXHZPDWRKYCN',
-      D: 'XPIZAPJWDKPLDZCXZ',
-      E: 'HMLHMOTTGSBKNWFFL',
-      F: 'SWCXGPEDXIVLYGWVF',
+      A: 'SVOUNEGOTJYIMLUWO',
+      B: 'YZGVOFMSLKZJSPMXP',
+      C: 'LQKKCWZJPZNAFGQMD',
+      D: 'ACFORIOVKDCMUSLQS',
+      E: 'ZONROSNHSGZWTETTP',
+      F: 'AIDIYDOBIXJHUYJKZ',
     };
 
     const allStationsCompleted =

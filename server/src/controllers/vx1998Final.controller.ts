@@ -12,12 +12,12 @@ const GROUP_KEYWORDS: Record<string, string> = {
 };
 
 const GROUP_CIPHERTEXTS: Record<string, string> = {
-  A: 'TLOITHFSJTIDZVIGS',
-  B: 'UMPAXNGTKLMJAWJYW',
-  C: 'LAEEOAXHZPDWRKYCN',
-  D: 'XPIZAPJWDKPLDZCXZ',
-  E: 'HMLHMOTTGSBKNWFFL',
-  F: 'SWCXGPEDXIVLYGWVF',
+  A: 'SVOUNEGOTJYIMLUWO',
+  B: 'YZGVOFMSLKZJSPMXP',
+  C: 'LQKKCWZJPZNAFGQMD',
+  D: 'ACFORIOVKDCMUSLQS',
+  E: 'ZONROSNHSGZWTETTP',
+  F: 'AIDIYDOBIXJHUYJKZ',
 };
 
 // 5-question fast-solver quiz answer keys per station (35 unique questions total)
@@ -416,15 +416,14 @@ export const unlockFinalTerminal = async (
     }
 
     const group = team.routeGroup || 'A';
-    const expectedKeyword = GROUP_KEYWORDS[group] || 'BHOPAL';
     const normalized = keyword.trim().toUpperCase().replace(/[^A-Z]/g, '');
 
-    if (normalized !== expectedKeyword) {
+    if (normalized !== 'REGISTERNOW') {
       res.status(400).json({
         success: false,
         error: {
           code: 'INVALID_KEYWORD',
-          message: 'Incorrect 6-letter keyword. Sort your 6 shard letters by Shard #1 to #6.',
+          message: 'Incorrect phrase. Decode Clue 1 (8-bit binary) from the Nov 20 CIPHERX invitation email.',
         },
       });
       return;

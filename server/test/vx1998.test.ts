@@ -203,12 +203,12 @@ describe('VX1998 Story Bible Engine — Variants, Scoring, Emergency Decrypt & F
     const finalCheckin = await agentA.post('/api/v1/team/final/checkin').send({ qrPayload: 'VX1998-AB1' });
     expect(finalCheckin.status).toBe(200);
 
-    const badKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'CIPHER' });
+    const badKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'BHOPAL' });
     expect(badKw.status).toBe(400);
 
-    const goodKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'BHOPAL' });
+    const goodKw = await agentA.post('/api/v1/team/final/unlock').send({ keyword: 'REGISTER NOW' });
     expect(goodKw.status).toBe(200);
-    expect(goodKw.body.data.ciphertext).toBe('TLOITHFSJTIDZVIGS');
+    expect(goodKw.body.data.ciphertext).toBe('SVOUNEGOTJYIMLUWO');
 
     const badFinal = await agentA.post('/api/v1/team/final/submit').send({ answer: 'WRONG PHRASE' });
     expect(badFinal.status).toBe(400);

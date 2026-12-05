@@ -275,15 +275,18 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
 
       {!finalTerminal.keywordVerified ? (
         <form onSubmit={(e) => void handleUnlockKeyword(e)} className="space-y-3">
-          <label className="text-xs font-mono text-slate-300 block">
-            Step 1: Enter your 6-letter Group Keyword (Shards #1 to #6 in order):
+          <label className="text-xs font-mono text-slate-300 leading-relaxed block">
+            <span className="text-amber-300 font-bold block mb-1">
+              STAGE 1 // UNSEAL BLACK-BOX HATCH:
+            </span>
+            Before Flight VX1998 ever departed, the Nov 20 CIPHERX invitation email carried a warm-up transmission in 8-bit binary (Clue 1). Enter those two decoded words to unseal Elena Ross&apos;s final transmission:
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value.toUpperCase())}
-              placeholder="6-LETTER KEYWORD..."
+              placeholder="TWO-WORD BINARY PHRASE..."
               className="flex-1 px-3.5 py-2.5 rounded bg-black border border-white/15 text-white font-mono text-sm uppercase tracking-widest focus:outline-none focus:border-emerald-500"
             />
             <button
@@ -291,15 +294,27 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
               disabled={submitting || !keyword.trim()}
               className="px-5 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-black uppercase cursor-pointer"
             >
-              {submitting ? 'Checking...' : 'Unlock Ciphertext'}
+              {submitting ? 'Checking...' : 'Unseal Hatch'}
             </button>
           </div>
         </form>
       ) : (
-        <div className="space-y-4">
+        <div
+          onCopy={(e) => e.preventDefault()}
+          className="space-y-4 select-none"
+        >
+          <div className="p-4 rounded-md bg-amber-950/25 border border-amber-500/40 font-mono text-xs text-amber-100 space-y-1.5 leading-relaxed">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 block">
+              ELENA ROSS&apos;S FINAL LOG // TWO-LAYER SEAL
+            </span>
+            <p>
+              Elena Ross kept Seat 12 warm for <strong className="text-white">you</strong>. Feed your 6 black-box shards <span className="text-amber-300 font-bold">from landing back to takeoff</span> (#6 &rarr; #1) into the Vigenère Square as your key&mdash;then hold the decrypted text <span className="text-amber-300 font-bold">up to a mirror</span> (A &harr; Z) to claim your seat.
+            </p>
+          </div>
+
           <div className="p-4 rounded bg-black/70 border border-emerald-500/40 text-center space-y-1">
             <span className="text-[10px] font-mono text-emerald-400 uppercase block">
-              SEALED VIGENÈRE CIPHERTEXT
+              SEALED TRANSMISSION (17 LETTERS)
             </span>
             <p className="text-lg sm:text-xl font-mono font-black text-white tracking-[0.2em] break-all">
               {finalTerminal.ciphertext}
@@ -349,7 +364,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
 
           <form onSubmit={(e) => void handleSubmitFinal(e)} className="space-y-3">
             <label className="text-xs font-mono text-slate-300 block">
-              Step 2: Enter the decoded final message:
+              Stage 2: Enter the unmasked final message:
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
