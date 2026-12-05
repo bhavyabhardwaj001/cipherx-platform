@@ -89,7 +89,7 @@ async function seedVX1998(): Promise<void> {
         hints: [
           {
             hintNumber: 1,
-            clue: 'The transmission is recorded backwards (last letter first). Decode each International Morse letter, then reverse the resulting word.',
+            clue: 'Intercepted Morse transcript (played backwards, last letter first): {VARIANT_MORSE} — decode each International Morse letter, then reverse the word.',
             penaltyPoints: 50,
           },
         ],
