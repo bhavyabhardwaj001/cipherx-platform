@@ -5,19 +5,10 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="flex-1 cipherx-grid-bg px-3.5 sm:px-6 lg:px-8 py-5 sm:py-10 flex flex-col justify-center">
       <div className="max-w-6xl mx-auto w-full space-y-6 sm:space-y-9">
-        {/* Official Organiser Strip + Event Schedule */}
-        <div className="rounded-lg border border-amber-500/25 bg-[#06120c]/90 px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <img
-            src="/official-partners.png"
-            alt="UX Design Club · Office of Students' Welfare · samVITya 2026 · VIT Bhopal"
-            className="h-8 sm:h-9 w-auto object-contain object-left"
-          />
-          <div className="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest">
-            <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
-              06 DEC 2026
-            </span>
-            <span className="text-slate-300">AB1 AUDITORIUM 2 &bull; 3:45–5:45 PM</span>
-          </div>
+        {/* Top Event Metadata Bar */}
+        <div className="border-y border-amber-500/20 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-slate-300 uppercase tracking-widest">
+          <span>UX CLUB &bull; VIT BHOPAL UNIVERSITY</span>
+          <span className="text-emerald-400 font-semibold">06 DEC 2026 &bull; AB1 AUDITORIUM 2 &bull; 3:45–5:45 PM</span>
         </div>
 
         {/* Hero + Immediate Story Brief (Mobile-First) */}

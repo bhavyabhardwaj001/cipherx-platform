@@ -18,9 +18,10 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 border-b border-amber-500/20 bg-[#060a08]/95 backdrop-blur-md print:hidden">
+      {/* Main Nav Row */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-        {/* Left: CipherX Emblem + Official UX Club & samVITya Logos */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {/* Brand + Desktop Partner Logos */}
+        <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="flex items-center gap-2 shrink-0 group">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-gradient-to-br from-[#122019] to-[#080d0b] border border-amber-500/45 flex items-center justify-center shadow-[0_0_14px_rgba(212,162,76,0.18)]">
               <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
@@ -32,23 +33,23 @@ export const Navbar: React.FC = () => {
               <span className="text-base sm:text-lg font-black tracking-wider text-white font-mono leading-none">
                 CIPHER<span className="text-red-500">X</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] font-mono tracking-[0.18em] text-amber-400/90 uppercase leading-tight mt-0.5">
+              <span className="text-[8px] sm:text-[9px] font-mono tracking-[0.16em] text-amber-400/90 uppercase leading-tight mt-0.5">
                 THE 12TH PASSENGER
               </span>
             </div>
           </Link>
 
-          {/* UX Club & samVITya Logos */}
-          <div className="flex items-center gap-1.5 sm:gap-2 pl-2 sm:pl-3 border-l border-white/15 shrink-0">
+          {/* Desktop-only inline logos (never overlaps mobile nav!) */}
+          <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-white/15 shrink-0">
             <img
               src="/ux-club-logo.png"
               alt="UX Design Club"
-              className="h-5 sm:h-6 w-auto object-contain rounded-sm"
+              className="h-6 w-auto object-contain mix-blend-lighten"
             />
             <img
               src="/samvitya-logo.png"
               alt="samVITya 2026"
-              className="h-5 sm:h-6 w-auto object-contain rounded-sm"
+              className="h-6 w-auto object-contain mix-blend-lighten"
             />
           </div>
         </div>
@@ -91,6 +92,21 @@ export const Navbar: React.FC = () => {
             </div>
           )}
         </nav>
+      </div>
+
+      {/* Mobile-only clean partner logo sub-bar */}
+      <div className="md:hidden border-t border-white/10 bg-[#050807] px-3 py-1.5 flex items-center justify-center gap-4">
+        <img
+          src="/ux-club-logo.png"
+          alt="UX Design Club"
+          className="h-5 w-auto object-contain mix-blend-lighten"
+        />
+        <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
+        <img
+          src="/samvitya-logo.png"
+          alt="samVITya 2026"
+          className="h-5 w-auto object-contain mix-blend-lighten"
+        />
       </div>
     </header>
   );
