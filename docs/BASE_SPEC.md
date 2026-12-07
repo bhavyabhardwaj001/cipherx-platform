@@ -233,9 +233,7 @@ cipherx-platform/
 │       ├── validators/
 │       └── utils/
 ├── docs/
-│   ├── BASE_SPEC.md
-│   └── IMPLEMENTATION_STATUS.md
-├── AGENTS.md
+│   └── BASE_SPEC.md
 ├── .gitignore
 ├── package.json
 └── README.md
