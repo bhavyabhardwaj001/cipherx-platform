@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import type { User, AuthContextType } from '../types/auth';
+import { apiFetch } from '../utils/api';
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -10,7 +11,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const refreshUser = useCallback(async (): Promise<void> => {
     try {
-      const res = await fetch('/api/v1/auth/me', {
+      const res = await apiFetch('/api/v1/auth/me', {
         headers: { Accept: 'application/json' },
       });
 
@@ -36,7 +37,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const loginTeam = async (teamCode: string, pin: string): Promise<User> => {
     setError(null);
-    const res = await fetch('/api/v1/auth/team/login', {
+    const res = await apiFetch('/api/v1/auth/team/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -58,7 +59,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const loginStaff = async (identifier: string, password: string): Promise<User> => {
     setError(null);
-    const res = await fetch('/api/v1/auth/staff/login', {
+    const res = await apiFetch('/api/v1/auth/staff/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -80,7 +81,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = async (): Promise<void> => {
     try {
-      await fetch('/api/v1/auth/logout', {
+      await apiFetch('/api/v1/auth/logout', {
         method: 'POST',
         headers: { Accept: 'application/json' },
       });

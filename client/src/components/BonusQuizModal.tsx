@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiFetch } from '../utils/api';
 
 interface BonusQuizModalProps {
   isOpen: boolean;
@@ -128,7 +129,7 @@ export const BonusQuizModal: React.FC<BonusQuizModalProps> = ({
     setSubmitting(true);
 
     try {
-      const res = await fetch(`/api/v1/team/checkpoints/${checkpointId}/bonus-quiz`, {
+      const res = await apiFetch(`/api/v1/team/checkpoints/${checkpointId}/bonus-quiz`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answers }),

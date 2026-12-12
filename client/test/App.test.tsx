@@ -38,8 +38,9 @@ describe('Frontend Rendering', () => {
       </MemoryRouter>
     );
 
-    // Navbar
-    expect(screen.getByRole('link', { name: /team sign in/i })).toBeInTheDocument();
+    // Navbar & CTAs
+    expect(screen.getAllByRole('link', { name: /team sign in/i }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: /launch interactive demo/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /staff sign in/i })).toBeInTheDocument();
 
     // Hero content
@@ -57,7 +58,7 @@ describe('Frontend Rendering', () => {
     expect(screen.getByText(/DECODE • DISCOVER • DOMINATE/i)).toBeInTheDocument();
   });
 
-  it('renders 404 page for unmatched client routes', () => {
+  it('renders 404 page for unmatched client routes', async () => {
     render(
       <MemoryRouter initialEntries={['/some-unmatched-page']}>
         <AuthProvider>
@@ -66,7 +67,7 @@ describe('Frontend Rendering', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('404')).toBeInTheDocument();
+    expect(await screen.findByText('404')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to home/i })).toBeInTheDocument();
   });

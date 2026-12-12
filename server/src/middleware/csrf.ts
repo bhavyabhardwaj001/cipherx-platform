@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env.js';
 
 const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -36,6 +37,18 @@ export function validateOrigin(req: Request, res: Response, next: NextFunction):
       'localhost:5000',
       '127.0.0.1:5000',
     ]);
+
+    if (env.CLIENT_URL) {
+      for (const raw of env.CLIENT_URL.split(',')) {
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        try {
+          allowedHosts.add(new URL(trimmed).host);
+        } catch {
+          // Ignore malformed CLIENT_URL entry
+        }
+      }
+    }
 
     if (!allowedHosts.has(parsedSource.host)) {
       res.status(403).json({

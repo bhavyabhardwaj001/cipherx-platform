@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 
 interface LeaderboardEntry {
   _id: string;
@@ -18,7 +19,7 @@ export const AdminLeaderboardTab: React.FC = () => {
   const fetchLeaderboard = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/admin/leaderboard');
+      const res = await apiFetch('/api/v1/admin/leaderboard');
       const json = (await res.json()) as { success: boolean; data?: { leaderboard: LeaderboardEntry[] } };
       if (res.ok && json.success && json.data) {
         setEntries(json.data.leaderboard);

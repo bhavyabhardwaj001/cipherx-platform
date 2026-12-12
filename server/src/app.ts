@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
+import compression from 'compression';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import path from 'node:path';
@@ -47,6 +48,33 @@ export function createApp(options?: AppOptions): Express {
     })
   );
 
+  // Gzip / deflate compression for API JSON & static assets
+  app.use(compression());
+
+  // Exact-origin CORS for split frontend/backend hosting (when CLIENT_URL is set)
+  if (env.CLIENT_URL) {
+    const allowedOrigins = new Set(
+      env.CLIENT_URL.split(',')
+        .map((u) => u.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    );
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      const origin = req.headers.origin;
+      if (origin && allowedOrigins.has(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        if (req.method === 'OPTIONS') {
+          res.status(204).end();
+          return;
+        }
+      }
+      next();
+    });
+  }
+
   // Global rate limiter (generous per-IP for campus NAT)
   app.use(globalLimiter);
 
@@ -78,7 +106,7 @@ export function createApp(options?: AppOptions): Express {
       cookie: {
         httpOnly: true,
         secure: isProd,
-        sameSite: 'lax',
+        sameSite: env.CLIENT_URL && isProd ? 'none' : 'lax',
         path: '/',
         maxAge: env.SESSION_TTL_HOURS * 3600 * 1000,
       },
@@ -97,7 +125,17 @@ export function createApp(options?: AppOptions): Express {
     : path.resolve(__dirname, '../../client/dist');
 
   if (fs.existsSync(clientDistPath)) {
-    app.use(express.static(clientDistPath));
+    app.use(
+      express.static(clientDistPath, {
+        maxAge: '1y',
+        immutable: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
 
     // Client SPA fallback: serve index.html for all non-API GET requests
     app.use((req: Request, res: Response, next: NextFunction) => {

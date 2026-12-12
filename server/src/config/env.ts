@@ -38,6 +38,7 @@ const envSchema = z.object({
     .enum(['development', 'production', 'test'])
     .default('development'),
   CLIENT_DIST_PATH: z.string().optional(),
+  CLIENT_URL: z.string().optional(),
   MONGODB_URI: z
     .string()
     .default(

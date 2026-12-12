@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 import type {
   TeamCheckpointsResponse,
   Puzzle,
@@ -8,16 +9,47 @@ import type {
   CheckinResponse,
   UnlockedShard,
 } from '../../types/gameplay';
-import { QRScannerModal } from '../../components/QRScannerModal';
 import { FlightCountdown } from '../../components/FlightCountdown';
-import { BonusQuizModal } from '../../components/BonusQuizModal';
-import { FinalTerminalPanel } from '../../components/FinalTerminalPanel';
-import { BinaryCaesarPuzzle } from '../../components/puzzles/BinaryCaesarPuzzle';
-import { MorseRadioPuzzle } from '../../components/puzzles/MorseRadioPuzzle';
-import { GalleyReceiptPuzzle } from '../../components/puzzles/GalleyReceiptPuzzle';
-import { BlueprintChainPuzzle } from '../../components/puzzles/BlueprintChainPuzzle';
-import { PythonDebuggerPuzzle } from '../../components/puzzles/PythonDebuggerPuzzle';
-import { BusBayLogicPuzzle } from '../../components/puzzles/BusBayLogicPuzzle';
+
+const QRScannerModal = lazy(() =>
+  import('../../components/QRScannerModal').then((m) => ({ default: m.QRScannerModal }))
+);
+const BonusQuizModal = lazy(() =>
+  import('../../components/BonusQuizModal').then((m) => ({ default: m.BonusQuizModal }))
+);
+const FinalTerminalPanel = lazy(() =>
+  import('../../components/FinalTerminalPanel').then((m) => ({ default: m.FinalTerminalPanel }))
+);
+const BinaryCaesarPuzzle = lazy(() =>
+  import('../../components/puzzles/BinaryCaesarPuzzle').then((m) => ({
+    default: m.BinaryCaesarPuzzle,
+  }))
+);
+const MorseRadioPuzzle = lazy(() =>
+  import('../../components/puzzles/MorseRadioPuzzle').then((m) => ({
+    default: m.MorseRadioPuzzle,
+  }))
+);
+const GalleyReceiptPuzzle = lazy(() =>
+  import('../../components/puzzles/GalleyReceiptPuzzle').then((m) => ({
+    default: m.GalleyReceiptPuzzle,
+  }))
+);
+const BlueprintChainPuzzle = lazy(() =>
+  import('../../components/puzzles/BlueprintChainPuzzle').then((m) => ({
+    default: m.BlueprintChainPuzzle,
+  }))
+);
+const PythonDebuggerPuzzle = lazy(() =>
+  import('../../components/puzzles/PythonDebuggerPuzzle').then((m) => ({
+    default: m.PythonDebuggerPuzzle,
+  }))
+);
+const BusBayLogicPuzzle = lazy(() =>
+  import('../../components/puzzles/BusBayLogicPuzzle').then((m) => ({
+    default: m.BusBayLogicPuzzle,
+  }))
+);
 
 export const TeamDashboardPage: React.FC = () => {
   const { user, refreshUser } = useAuth();
@@ -70,7 +102,7 @@ export const TeamDashboardPage: React.FC = () => {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        const res = await fetch('/api/v1/team/checkpoints', {
+        const res = await apiFetch('/api/v1/team/checkpoints', {
           credentials: 'same-origin',
           headers: { Accept: 'application/json' },
         });
@@ -117,7 +149,7 @@ export const TeamDashboardPage: React.FC = () => {
     const loadActiveDetails = async () => {
       setLoadingPuzzles(true);
       try {
-        const res = await fetch(`/api/v1/team/checkpoints/${activeCheckpointId}`);
+        const res = await apiFetch(`/api/v1/team/checkpoints/${activeCheckpointId}`);
         if (res.ok) {
           const json = (await res.json()) as {
             success: boolean;
@@ -156,7 +188,7 @@ export const TeamDashboardPage: React.FC = () => {
     });
 
     try {
-      const res = await fetch(`/api/v1/team/checkpoints/${checkpointId}/submit`, {
+      const res = await apiFetch(`/api/v1/team/checkpoints/${checkpointId}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ puzzleId, answer: answerVal }),
@@ -219,7 +251,7 @@ export const TeamDashboardPage: React.FC = () => {
     const key = `${puzzleId}-${hintNumber}`;
     setUnlockingHintKey(key);
     try {
-      const res = await fetch(`/api/v1/team/checkpoints/${checkpointId}/hint`, {
+      const res = await apiFetch(`/api/v1/team/checkpoints/${checkpointId}/hint`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ puzzleId, hintNumber }),
@@ -255,7 +287,7 @@ export const TeamDashboardPage: React.FC = () => {
   const handleUnlockDestinationHint = async (checkpointId: string) => {
     setUnlockingDestHint(true);
     try {
-      const res = await fetch(`/api/v1/team/checkpoints/${checkpointId}/destination-hint`, {
+      const res = await apiFetch(`/api/v1/team/checkpoints/${checkpointId}/destination-hint`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -284,7 +316,7 @@ export const TeamDashboardPage: React.FC = () => {
         ? `/api/v1/team/checkpoints/${activeCpId}/checkin`
         : '/api/v1/team/final/checkin';
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qrPayload }),
@@ -465,13 +497,15 @@ export const TeamDashboardPage: React.FC = () => {
 
         {/* Final Terminal (Email Morse Twist + Vigenère Square) */}
         {finalTerminal?.isUnlocked && (
-          <FinalTerminalPanel
-            finalTerminal={finalTerminal}
-            unlockedShards={unlockedShards}
-            onRefresh={() => void fetchCheckpoints()}
-            onOpenQRScanner={() => setIsQRScannerOpen(true)}
-            finalCheckinMessage={checkinMessage}
-          />
+          <Suspense fallback={<div className="p-4 text-xs font-mono text-emerald-400">Loading Final Terminal...</div>}>
+            <FinalTerminalPanel
+              finalTerminal={finalTerminal}
+              unlockedShards={unlockedShards}
+              onRefresh={() => void fetchCheckpoints()}
+              onOpenQRScanner={() => setIsQRScannerOpen(true)}
+              finalCheckinMessage={checkinMessage}
+            />
+          </Suspense>
         )}
 
         {loading ? (
@@ -788,35 +822,37 @@ export const TeamDashboardPage: React.FC = () => {
                               </div>
 
                               {/* Dispatch Station Gadget by variantMetadata.type */}
-                              {vType === 'binary_caesar' && (
-                                <BinaryCaesarPuzzle binary={puz.variantMetadata?.binary} />
-                              )}
-                              {vType === 'morse' && (
-                                <MorseRadioPuzzle morseCode={puz.variantMetadata?.morse} />
-                              )}
-                              {vType === 'atbash_a1z26' && (
-                                <GalleyReceiptPuzzle receipt={puz.variantMetadata?.receipt} />
-                              )}
-                              {vType === 'pattern_chain' && (
-                                <BlueprintChainPuzzle
-                                  occ={puz.variantMetadata?.occ}
-                                  frontMax={puz.variantMetadata?.frontMax}
-                                  westMax={puz.variantMetadata?.westMax}
-                                  letters={puz.variantMetadata?.letters}
-                                />
-                              )}
-                              {vType === 'python_debug' && (
-                                <PythonDebuggerPuzzle
-                                  matrix={puz.variantMetadata?.matrix}
-                                  hops={puz.variantMetadata?.hops}
-                                />
-                              )}
-                              {vType === 'bus_logic' && (
-                                <BusBayLogicPuzzle
-                                  clues={puz.variantMetadata?.clues}
-                                  loads={puz.variantMetadata?.loads}
-                                />
-                              )}
+                              <Suspense fallback={<div className="p-3 text-xs font-mono text-emerald-400">Loading Puzzle Module...</div>}>
+                                {vType === 'binary_caesar' && (
+                                  <BinaryCaesarPuzzle binary={puz.variantMetadata?.binary} />
+                                )}
+                                {vType === 'morse' && (
+                                  <MorseRadioPuzzle morseCode={puz.variantMetadata?.morse} />
+                                )}
+                                {vType === 'atbash_a1z26' && (
+                                  <GalleyReceiptPuzzle receipt={puz.variantMetadata?.receipt} />
+                                )}
+                                {vType === 'pattern_chain' && (
+                                  <BlueprintChainPuzzle
+                                    occ={puz.variantMetadata?.occ}
+                                    frontMax={puz.variantMetadata?.frontMax}
+                                    westMax={puz.variantMetadata?.westMax}
+                                    letters={puz.variantMetadata?.letters}
+                                  />
+                                )}
+                                {vType === 'python_debug' && (
+                                  <PythonDebuggerPuzzle
+                                    matrix={puz.variantMetadata?.matrix}
+                                    hops={puz.variantMetadata?.hops}
+                                  />
+                                )}
+                                {vType === 'bus_logic' && (
+                                  <BusBayLogicPuzzle
+                                    clues={puz.variantMetadata?.clues}
+                                    loads={puz.variantMetadata?.loads}
+                                  />
+                                )}
+                              </Suspense>
                             </div>
 
                             {/* Multiple Choice Options */}
@@ -1109,41 +1145,49 @@ export const TeamDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* QR Scanner Modal */}
-        <QRScannerModal
-          isOpen={isQRScannerOpen}
-          onClose={() => setIsQRScannerOpen(false)}
-          onScanSuccess={(payload) => void handleStationQRScan(payload)}
-          expectedStationCode={
-            currentCheckpoint
-              ? currentCheckpoint.isStationCheckedIn
-                ? currentCheckpoint.code
-                : `STEP #${(currentCheckpoint.orderIndex ?? 0) + 1}`
-              : 'FINAL GATE'
-          }
-          expectedStationTitle={
-            currentCheckpoint
-              ? currentCheckpoint.isStationCheckedIn
-                ? currentCheckpoint.title
-                : 'Scan the Case Plate QR at your destination'
-              : 'Scan the Final Gate QR at your final destination'
-          }
-        />
+        {/* QR Scanner Modal */}
+        {isQRScannerOpen && (
+          <Suspense fallback={null}>
+            <QRScannerModal
+              isOpen={isQRScannerOpen}
+              onClose={() => setIsQRScannerOpen(false)}
+              onScanSuccess={(payload) => void handleStationQRScan(payload)}
+              expectedStationCode={
+                currentCheckpoint
+                  ? currentCheckpoint.isStationCheckedIn
+                    ? currentCheckpoint.code
+                    : `STEP #${(currentCheckpoint.orderIndex ?? 0) + 1}`
+                  : 'FINAL GATE'
+              }
+              expectedStationTitle={
+                currentCheckpoint
+                  ? currentCheckpoint.isStationCheckedIn
+                    ? currentCheckpoint.title
+                    : 'Scan the Case Plate QR at your destination'
+                  : 'Scan the Final Gate QR at your final destination'
+              }
+            />
+          </Suspense>
+        )}
 
         {/* 5-Question Fast-Solver Bonus Quiz Modal */}
-        <BonusQuizModal
-          isOpen={bonusQuizCp !== null}
-          checkpointId={bonusQuizCp?.id ?? null}
-          checkpointCode={bonusQuizCp?.code ?? null}
-          onClose={() => {
-            setBonusQuizCp(null);
-            void fetchCheckpoints();
-            if (pendingFinalCongrats) {
-              setPendingFinalCongrats(false);
-              setShowAllClearedCongrats(true);
-            }
-          }}
-        />
+        {bonusQuizCp !== null && (
+          <Suspense fallback={null}>
+            <BonusQuizModal
+              isOpen={bonusQuizCp !== null}
+              checkpointId={bonusQuizCp?.id ?? null}
+              checkpointCode={bonusQuizCp?.code ?? null}
+              onClose={() => {
+                setBonusQuizCp(null);
+                void fetchCheckpoints();
+                if (pendingFinalCongrats) {
+                  setPendingFinalCongrats(false);
+                  setShowAllClearedCongrats(true);
+                }
+              }}
+            />
+          </Suspense>
+        )}
 
         {/* Shard Quote Viewer Modal */}
         {selectedShardModal && (

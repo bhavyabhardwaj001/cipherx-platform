@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { FinalTerminalSummary, UnlockedShard } from '../types/gameplay';
+import { apiFetch } from '../utils/api';
 
 interface FinalTerminalPanelProps {
   finalTerminal: FinalTerminalSummary;
@@ -34,7 +35,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
     setUnlockingHint(hintNumber);
     setFeedback(null);
     try {
-      const res = await fetch('/api/v1/team/final/hint', {
+      const res = await apiFetch('/api/v1/team/final/hint', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hintNumber }),
@@ -55,7 +56,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/v1/team/final/unlock', {
+      const res = await apiFetch('/api/v1/team/final/unlock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ keyword }),
@@ -84,7 +85,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/v1/team/final/stage2-key', {
+      const res = await apiFetch('/api/v1/team/final/stage2-key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: stage2Key }),
@@ -114,7 +115,7 @@ export const FinalTerminalPanel: React.FC<FinalTerminalPanelProps> = ({
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/v1/team/final/submit', {
+      const res = await apiFetch('/api/v1/team/final/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answer: finalAnswer }),

@@ -68,3 +68,48 @@
 .animate-scan {
   animation: scan-line 2.4s ease-in-out infinite;
 }
+
+@keyframes radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-slow {
+  animation: radar-spin 22s linear infinite;
+}
+
+.cipherx-ticket-notch {
+  position: relative;
+}
+
+.cipherx-ticket-notch::before,
+.cipherx-ticket-notch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: #060908;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  transform: translateY(-50%);
+}
+
+.cipherx-ticket-notch::before {
+  left: -8px;
+}
+
+.cipherx-ticket-notch::after {
+  right: -8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan,
+  .animate-radar-slow {
+    animation: none;
+  }
+}

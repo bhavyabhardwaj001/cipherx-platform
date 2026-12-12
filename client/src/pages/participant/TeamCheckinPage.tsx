@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { CheckinResponse, TeamCheckpointsResponse } from '../../types/gameplay';
+import { apiFetch } from '../../utils/api';
 
 export const TeamCheckinPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -24,7 +25,7 @@ export const TeamCheckinPage: React.FC = () => {
       }
 
       try {
-        const cpRes = await fetch('/api/v1/team/checkpoints');
+        const cpRes = await apiFetch('/api/v1/team/checkpoints');
         const cpJson = (await cpRes.json()) as { data?: TeamCheckpointsResponse };
         const currentCp = cpJson.data?.summary?.currentCheckpoint;
         const finalUnlocked = cpJson.data?.summary?.finalTerminal?.isUnlocked;
@@ -41,7 +42,7 @@ export const TeamCheckinPage: React.FC = () => {
           ? `/api/v1/team/checkpoints/${currentCp._id}/checkin`
           : '/api/v1/team/final/checkin';
 
-        const res = await fetch(endpoint, {
+        const res = await apiFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ qrPayload: code }),

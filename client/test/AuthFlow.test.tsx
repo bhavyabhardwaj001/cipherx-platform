@@ -39,7 +39,7 @@ describe('Frontend Authentication & Protected Routes Flow', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Team login page with Team Code and PIN inputs', () => {
+  it('renders Team login page with Team Code and PIN inputs', async () => {
     render(
       <MemoryRouter initialEntries={['/login/team']}>
         <AuthProvider>
@@ -48,13 +48,13 @@ describe('Frontend Authentication & Protected Routes Flow', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /participant sign in/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /participant sign in/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/team id \/ code/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/team pin/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sign in as team/i })).toBeInTheDocument();
   });
 
-  it('renders Staff login page with Username/Email and Password inputs', () => {
+  it('renders Staff login page with Username/Email and Password inputs', async () => {
     render(
       <MemoryRouter initialEntries={['/login/staff']}>
         <AuthProvider>
@@ -63,7 +63,7 @@ describe('Frontend Authentication & Protected Routes Flow', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /staff & admin sign in/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /staff & admin sign in/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/username or email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();

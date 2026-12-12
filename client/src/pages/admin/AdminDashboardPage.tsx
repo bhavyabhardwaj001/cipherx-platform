@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import type { Checkpoint } from '../../types/gameplay';
 import { AdminLeaderboardTab } from '../../components/admin/AdminLeaderboardTab';
 import { AdminQRPostersTab } from '../../components/admin/AdminQRPostersTab';
+import { apiFetch } from '../../utils/api';
 
 interface TeamItem {
   _id: string;
@@ -71,7 +72,7 @@ export const AdminDashboardPage: React.FC = () => {
   const fetchTeams = useCallback(async () => {
     try {
       setLoadingTeams(true);
-      const res = await fetch('/api/v1/admin/teams');
+      const res = await apiFetch('/api/v1/admin/teams');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.data?.teams) {
@@ -88,7 +89,7 @@ export const AdminDashboardPage: React.FC = () => {
   const fetchStaff = useCallback(async () => {
     try {
       setLoadingStaff(true);
-      const res = await fetch('/api/v1/admin/staff');
+      const res = await apiFetch('/api/v1/admin/staff');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.data?.staff) {
@@ -105,7 +106,7 @@ export const AdminDashboardPage: React.FC = () => {
   const fetchCheckpoints = useCallback(async () => {
     try {
       setLoadingCheckpoints(true);
-      const res = await fetch('/api/v1/admin/checkpoints');
+      const res = await apiFetch('/api/v1/admin/checkpoints');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.data?.checkpoints) {
@@ -136,7 +137,7 @@ export const AdminDashboardPage: React.FC = () => {
 
     try {
       setCreatingTeam(true);
-      const res = await fetch('/api/v1/admin/teams', {
+      const res = await apiFetch('/api/v1/admin/teams', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -169,7 +170,7 @@ export const AdminDashboardPage: React.FC = () => {
     const targetStatus = team.status === 'active' ? 'disabled' : 'active';
 
     try {
-      const res = await fetch(`/api/v1/admin/teams/${team._id}`, {
+      const res = await apiFetch(`/api/v1/admin/teams/${team._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: targetStatus }),
@@ -196,7 +197,7 @@ export const AdminDashboardPage: React.FC = () => {
 
     try {
       setCreatingStaff(true);
-      const res = await fetch('/api/v1/admin/staff', {
+      const res = await apiFetch('/api/v1/admin/staff', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -233,7 +234,7 @@ export const AdminDashboardPage: React.FC = () => {
     const targetStatus = staff.status === 'active' ? 'disabled' : 'active';
 
     try {
-      const res = await fetch(`/api/v1/admin/staff/${staff._id}`, {
+      const res = await apiFetch(`/api/v1/admin/staff/${staff._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: targetStatus }),
@@ -260,7 +261,7 @@ export const AdminDashboardPage: React.FC = () => {
 
     try {
       setCreatingCp(true);
-      const res = await fetch('/api/v1/admin/checkpoints', {
+      const res = await apiFetch('/api/v1/admin/checkpoints', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -302,7 +303,7 @@ export const AdminDashboardPage: React.FC = () => {
     const targetStatus = cp.status === 'published' ? 'draft' : 'published';
 
     try {
-      const res = await fetch(`/api/v1/admin/checkpoints/${cp._id}`, {
+      const res = await apiFetch(`/api/v1/admin/checkpoints/${cp._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: targetStatus }),
@@ -339,7 +340,7 @@ export const AdminDashboardPage: React.FC = () => {
         ? [{ hintNumber: 1, clue: newPuzzleHint.trim(), penaltyPoints: 10 }]
         : [];
 
-      const res = await fetch(`/api/v1/admin/checkpoints/${selectedCpForPuzzle._id}/puzzles`, {
+      const res = await apiFetch(`/api/v1/admin/checkpoints/${selectedCpForPuzzle._id}/puzzles`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
