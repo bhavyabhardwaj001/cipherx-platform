@@ -278,12 +278,20 @@ export const LandingPage: React.FC = () => {
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
               FLIGHT VX1998 // 6 INTERACTIVE PUZZLE STATIONS
             </span>
-            <Link
-              to="/demo"
-              className="text-[10px] font-mono text-amber-300 hover:text-amber-200 underline underline-offset-4"
-            >
-              Preview all in Demo Mode &rarr;
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/architecture"
+                className="text-[10px] font-mono text-emerald-300 hover:text-emerald-200 underline underline-offset-4"
+              >
+                Engineering Case Study &rarr;
+              </Link>
+              <Link
+                to="/demo"
+                className="text-[10px] font-mono text-amber-300 hover:text-amber-200 underline underline-offset-4"
+              >
+                Preview all in Demo Mode &rarr;
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {STATION_PREVIEW.map((st) => (

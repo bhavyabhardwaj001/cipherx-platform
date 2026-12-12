@@ -71,4 +71,19 @@ describe('Frontend Rendering', () => {
     expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to home/i })).toBeInTheDocument();
   });
+
+  it('renders Engineering Case Study architecture page', async () => {
+    render(
+      <MemoryRouter initialEntries={['/architecture']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /cipherx system architecture/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/6×6 Latin-Square Station Rotation/i)).toBeInTheDocument();
+  });
 });

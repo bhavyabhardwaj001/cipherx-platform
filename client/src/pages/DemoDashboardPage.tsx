@@ -193,6 +193,12 @@ export const DemoDashboardPage: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/architecture"
+              className="px-3 py-1.5 rounded border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 text-[11px] font-mono font-semibold text-sky-300 transition"
+            >
+              Architecture
+            </Link>
             <button
               type="button"
               onClick={handleResetDemo}

@@ -10,6 +10,9 @@ const NotFoundPage = lazy(() =>
 const DemoDashboardPage = lazy(() =>
   import('../pages/DemoDashboardPage').then((m) => ({ default: m.DemoDashboardPage }))
 );
+const ArchitecturePage = lazy(() =>
+  import('../pages/ArchitecturePage').then((m) => ({ default: m.ArchitecturePage }))
+);
 const TeamLoginPage = lazy(() =>
   import('../pages/auth/TeamLoginPage').then((m) => ({ default: m.TeamLoginPage }))
 );
@@ -50,6 +53,7 @@ export const AppRoutes: React.FC = () => {
           {/* Public Routes */}
           <Route index element={<LandingPage />} />
           <Route path="demo" element={<DemoDashboardPage />} />
+          <Route path="architecture" element={<ArchitecturePage />} />
           <Route path="login/team" element={<TeamLoginPage />} />
           <Route path="login/staff" element={<StaffLoginPage />} />
           <Route path="unauthorized" element={<UnauthorizedPage />} />
