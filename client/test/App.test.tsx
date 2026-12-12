@@ -50,12 +50,12 @@ describe('Frontend Rendering', () => {
     ).toBeInTheDocument();
 
     // Roles overview cards
-    expect(screen.getByText(/01 \/\/ Participant \/ Team/i)).toBeInTheDocument();
-    expect(screen.getByText(/02 \/\/ Volunteer/i)).toBeInTheDocument();
-    expect(screen.getByText(/03 \/\/ Admin/i)).toBeInTheDocument();
+    expect(screen.getByText(/Participant \/ Team/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Volunteer$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Admin$/i)).toBeInTheDocument();
 
     // Footer
-    expect(screen.getByText(/DECODE • DISCOVER • DOMINATE/i)).toBeInTheDocument();
+    expect(screen.getByText(/CIPHERX — FLIGHT VX1998/i)).toBeInTheDocument();
   });
 
   it('renders 404 page for unmatched client routes', async () => {

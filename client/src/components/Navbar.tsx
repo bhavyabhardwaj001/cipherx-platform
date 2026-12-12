@@ -7,7 +7,7 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
 
   const isActive = (path: string) =>
-    location.pathname === path ? 'text-emerald-400 font-semibold' : 'text-slate-300 hover:text-white';
+    location.pathname === path ? 'text-[#ff4d1c] font-semibold' : 'text-neutral-300 hover:text-white';
 
   const getDashboardPath = () => {
     if (!user) return '/';
@@ -17,24 +17,23 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-amber-500/20 bg-[#060a08]/95 backdrop-blur-md print:hidden">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111214]/95 backdrop-blur-md print:hidden">
       {/* Main Nav Row */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand + Desktop Partner Logos */}
         <div className="flex items-center gap-3 min-w-0">
-          <Link to="/" className="flex items-center gap-2 shrink-0 group">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-gradient-to-br from-[#122019] to-[#080d0b] border border-amber-500/45 flex items-center justify-center shadow-[0_0_14px_rgba(212,162,76,0.18)]">
-              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" stroke="#d4a24c" strokeWidth="1.2" strokeDasharray="3 2" />
-                <path d="M8 8L16 16M16 8L8 16" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" />
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#1a1c20] border border-white/15 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none" aria-hidden="true">
+                <path d="M6 6L18 18M18 6L6 18" stroke="#ff4d1c" strokeWidth="2.8" strokeLinecap="round" />
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className="text-base sm:text-lg font-black tracking-wider text-white font-mono leading-none">
-                CIPHER<span className="text-red-500">X</span>
+              <span className="text-base sm:text-lg font-black tracking-tight text-[#f3ede2] font-mono leading-none">
+                CIPHER<span className="text-[#ff4d1c]">X</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] font-mono tracking-[0.16em] text-amber-400/90 uppercase leading-tight mt-0.5">
-                THE 12TH PASSENGER
+              <span className="text-[8px] sm:text-[9px] font-mono tracking-[0.16em] text-neutral-400 uppercase leading-tight mt-0.5">
+                FLIGHT VX1998
               </span>
             </div>
           </Link>
@@ -55,22 +54,25 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex items-center space-x-1.5 sm:space-x-3 text-[11px] sm:text-sm font-mono shrink-0">
-          <Link to="/" className={`transition hidden md:inline-block ${isActive('/')}`}>
-            Home
+        <nav className="flex items-center space-x-1.5 sm:space-x-3 text-[11px] sm:text-xs font-mono shrink-0">
+          <Link to="/demo" className={`transition hidden md:inline-block px-2 py-1 ${isActive('/demo')}`}>
+            Live Demo
+          </Link>
+          <Link to="/architecture" className={`transition hidden lg:inline-block px-2 py-1 ${isActive('/architecture')}`}>
+            Case Study
           </Link>
 
           {!user ? (
             <>
               <Link
                 to="/login/team"
-                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-md border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white transition font-semibold whitespace-nowrap"
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white transition font-semibold whitespace-nowrap"
               >
                 Team Sign In
               </Link>
               <Link
                 to="/login/staff"
-                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition whitespace-nowrap"
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded bg-[#f3ede2] hover:bg-white text-[#111214] font-bold transition whitespace-nowrap"
               >
                 Staff Sign In
               </Link>
