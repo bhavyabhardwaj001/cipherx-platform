@@ -45,14 +45,14 @@ export const FlightCountdown: React.FC<FlightCountdownProps> = ({ endsAt, onExpi
 
   if (timeLeft.expired) {
     return (
-      <span className="text-base font-black font-mono text-red-400 animate-pulse tabular-nums">
+      <span className="text-base font-bold font-mono text-[#ff4d1c] tabular-nums">
         TIME OVER
       </span>
     );
   }
 
   return (
-    <span className="text-base font-black font-mono text-amber-400 tabular-nums">
+    <span className="text-base font-bold font-mono text-[#f3ede2] tabular-nums tracking-wider">
       {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:
       {String(timeLeft.seconds).padStart(2, '0')}
     </span>

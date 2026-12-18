@@ -81,13 +81,13 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center space-x-1.5 sm:space-x-3">
               <Link
                 to={getDashboardPath()}
-                className="px-2.5 sm:px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:text-white font-medium transition"
+                className="px-2.5 sm:px-3 py-1.5 rounded-md bg-[#ff4d1c] hover:bg-[#e84214] text-white font-semibold transition"
               >
                 Terminal
               </Link>
               <button
                 onClick={() => void logout()}
-                className="px-2.5 sm:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 hover:border-red-500/40 hover:text-red-400 text-slate-300 transition cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 rounded-md border border-white/15 bg-white/5 hover:border-white/35 text-[#d6d0c6] hover:text-white transition cursor-pointer"
               >
                 Logout
               </button>
@@ -97,7 +97,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile-only clean partner logo sub-bar */}
-      <div className="md:hidden border-t border-white/10 bg-[#050807] px-3 py-1.5 flex items-center justify-center gap-4">
+      <div className="md:hidden border-t border-white/10 bg-[#141517] px-3 py-1.5 flex items-center justify-center gap-4">
         <img
           src="/ux-club-logo.png"
           alt="UX Design Club"

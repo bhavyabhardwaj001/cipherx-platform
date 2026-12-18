@@ -82,7 +82,7 @@ export function LandingPage() {
   return (
     <div className="flex-1 cipherx-grid-bg text-[#f3ede2]">
       {/* Top Event Metadata Strip */}
-      <div className="border-b border-white/10 bg-[#141517]/80">
+      <div className="border-b border-white/10 bg-[#141517]/90">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#9a968e]">
           <span>UX Design Club &times; samVITya 2026 &bull; VIT Bhopal University</span>
           <span className="text-[#f3ede2]">
@@ -95,7 +95,7 @@ export function LandingPage() {
       {/* Asymmetric Hero + Interactive Boarding Pass + How It Works */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 md:pt-12 md:pb-16 border-b border-white/10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Title, Full Story Prologue, CTAs */}
+          {/* Left Column: Title, Tactile Cream Paper Case Dossier, CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -119,53 +119,58 @@ export function LandingPage() {
               </p>
             </div>
 
-            {/* Full Story Prologue */}
-            <div className="cipherx-dossier-card rounded-xl p-5 sm:p-6 space-y-3.5 border-l-2 border-l-[#ff4d1c]">
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest">
-                <span className="text-[#ff4d1c] font-semibold">Prologue &bull; Gate 12, Bhopal (BHO)</span>
-                <span className="text-[#9a968e]">06 Dec 2026</span>
+            {/* Tactile Printed Cream Paper Case Dossier */}
+            <div className="cipherx-paper-card rounded-xl overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.38)]">
+              <div className="bg-[#141517] text-[#f3ede2] px-5 py-2.5 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em]">
+                <span className="text-[#ff4d1c] font-semibold">
+                  Prologue &bull; Gate 12, Bhopal (BHO)
+                </span>
+                <span className="border border-[#ff4d1c]/60 text-[#ff4d1c] px-2 py-0.5 rounded text-[10px] font-bold">
+                  MISSING PASSENGER
+                </span>
               </div>
-              <p className="text-sm sm:text-base text-[#f3ede2] leading-relaxed font-medium">
-                Flight VX1998 is boarding twelve passengers for a destination that appears on no
-                departure board. Eleven passengers find their seats. The twelfth never does.
-              </p>
-              <p className="text-xs sm:text-sm text-[#b8b3aa] leading-relaxed">
-                Seat 12 belongs to <strong className="text-[#f3ede2]">Elena Ross, 27</strong>, a
-                systems analyst who flew into Bhopal three days earlier and told nobody why. By
-                morning, her passport is left behind at Gate 12, along with six encrypted fragments
-                scattered across the university campus.
-              </p>
-              <p className="text-xs sm:text-sm text-[#b8b3aa] leading-relaxed">
-                Teams have <strong className="text-[#f3ede2]">80 minutes</strong> to locate every
-                checkpoint, scan physical QR plates, solve technical puzzles, and crack the 3-stage
-                Final Terminal in AB1 Auditorium 2 before the manifest closes.
-              </p>
+              <div className="p-5 sm:p-6 space-y-3.5 text-[#141517]">
+                <p className="text-sm sm:text-base font-semibold leading-relaxed">
+                  Flight VX1998 is boarding twelve passengers for a destination that appears on no
+                  departure board. Eleven passengers find their seats. The twelfth never does.
+                </p>
+                <p className="text-xs sm:text-sm text-[#3f3c37] leading-relaxed">
+                  Seat 12 belongs to <strong className="text-[#141517]">Elena Ross, 27</strong>, a
+                  systems analyst who flew into Bhopal three days earlier and told nobody why. By
+                  morning, her passport is left behind at Gate 12, along with six encrypted
+                  fragments scattered across the university campus.
+                </p>
+                <div className="pt-2 border-t border-dashed border-[#141517]/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#6a655e]">
+                  <span>TIME LIMIT: 80 MINUTES</span>
+                  <span>6 CAMPUS STATIONS &bull; 3-STAGE FINAL TERMINAL</span>
+                </div>
+              </div>
             </div>
 
             {/* Primary Action Buttons */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
               <Link
                 to="/demo"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#ff4d1c] hover:bg-[#e84214] text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#ff4d1c] hover:bg-[#e84214] text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition-colors shadow-[0_8px_24px_rgba(255,77,28,0.25)]"
               >
                 <span>Launch Interactive Demo</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
               <Link
                 to="/login/team"
-                className="inline-flex items-center justify-center gap-2 border border-white/20 hover:border-white/40 hover:bg-white/[0.04] text-[#f3ede2] font-medium px-5 py-3.5 rounded-lg text-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 border border-white/20 hover:border-white/40 hover:bg-white/[0.05] text-[#f3ede2] font-medium px-5 py-3.5 rounded-lg text-sm transition-colors"
               >
                 Team Sign In
               </Link>
               <Link
                 to="/login/staff"
-                className="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-white/35 bg-white/[0.02] text-[#d6d0c6] hover:text-[#f3ede2] font-medium px-5 py-3.5 rounded-lg text-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-white/35 bg-white/[0.03] text-[#d6d0c6] hover:text-[#f3ede2] font-medium px-5 py-3.5 rounded-lg text-sm transition-colors"
               >
                 Staff / Volunteer
               </Link>
             </div>
 
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-4">
               <Link
                 to="/architecture"
                 className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#9a968e] hover:text-[#ff4d1c] transition-colors"
@@ -315,13 +320,16 @@ export function LandingPage() {
 
             {/* How the Investigation Works (4-Step Brief) */}
             <div className="cipherx-dossier-card rounded-xl p-5 space-y-3.5">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#ff4d1c]">
-                Mission Briefing &bull; How It Works
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#ff4d1c]">
+                  Mission Briefing &bull; How It Works
+                </span>
+                <span className="text-[10px] font-mono text-[#9a968e]">4 STEPS</span>
               </div>
               <div className="space-y-3">
                 {HOW_IT_WORKS.map((item) => (
                   <div key={item.step} className="flex gap-3 items-start">
-                    <span className="font-mono text-xs font-bold text-[#ff4d1c] pt-0.5 shrink-0">
+                    <span className="font-mono text-xs font-bold text-[#ff4d1c] bg-[#ff4d1c]/10 border border-[#ff4d1c]/30 rounded px-1.5 py-0.5 shrink-0">
                       {item.step}
                     </span>
                     <div>
@@ -358,35 +366,43 @@ export function LandingPage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1 border-t-2 border-t-white/20">
             <div className="text-[10px] font-mono uppercase tracking-widest text-[#9a968e]">
               Active Teams
             </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#f3ede2]">16</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#f3ede2]">
+              16
+            </div>
             <div className="text-xs text-[#9a968e]">6 orthogonal route groups (A&ndash;F)</div>
           </div>
 
-          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1 border-t-2 border-t-white/20">
             <div className="text-[10px] font-mono uppercase tracking-widest text-[#9a968e]">
               All 6 Checkpoints
             </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#f3ede2]">8 / 16</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#f3ede2]">
+              8 / 16
+            </div>
             <div className="text-xs text-[#9a968e]">Completed full campus circuit</div>
           </div>
 
-          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1 border-t-2 border-t-[#ff4d1c]">
             <div className="text-[10px] font-mono uppercase tracking-widest text-[#9a968e]">
               Fastest Full Solve
             </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#ff4d1c]">77m 11s</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#ff4d1c]">
+              77m 11s
+            </div>
             <div className="text-xs text-[#9a968e]">1st Place: CX-12 NOT FLAT</div>
           </div>
 
-          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1">
+          <div className="cipherx-dossier-card rounded-xl p-4 sm:p-5 space-y-1 border-t-2 border-t-white/20">
             <div className="text-[10px] font-mono uppercase tracking-widest text-[#9a968e]">
               Platform Reliability
             </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#f3ede2]">100%</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#f3ede2]">
+              100%
+            </div>
             <div className="text-xs text-[#9a968e]">0 crashes &bull; 160-user stress tested</div>
           </div>
         </div>
@@ -412,7 +428,7 @@ export function LandingPage() {
         </div>
 
         <div className="cipherx-dossier-card rounded-xl overflow-hidden">
-          <div className="hidden md:grid grid-cols-12 px-5 py-3 border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-[#9a968e]">
+          <div className="hidden md:grid grid-cols-12 px-5 py-3 bg-[#111214] border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-[#9a968e]">
             <div className="col-span-1">Stop</div>
             <div className="col-span-2">Gate Code</div>
             <div className="col-span-3">Campus Location</div>
@@ -421,23 +437,27 @@ export function LandingPage() {
             <div className="col-span-1 text-right">Status</div>
           </div>
           <div className="divide-y divide-white/10">
-            {FLIGHT_STOPS.map((stop) => (
+            {FLIGHT_STOPS.map((stop, idx) => (
               <Link
                 key={stop.code}
                 to="/demo"
-                className="grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-4 px-5 py-3.5 hover:bg-white/[0.03] transition-colors items-center"
+                className={`grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-4 px-5 py-3.5 hover:bg-[#ff4d1c]/[0.06] transition-colors items-center group ${
+                  idx % 2 === 1 ? 'bg-white/[0.015]' : ''
+                }`}
               >
-                <div className="md:col-span-1 font-mono text-xs text-[#9a968e]">{stop.code}</div>
+                <div className="md:col-span-1 font-mono text-xs text-[#9a968e] group-hover:text-[#ff4d1c] transition-colors">
+                  {stop.code}
+                </div>
                 <div className="md:col-span-2 font-mono text-sm font-bold text-[#f3ede2]">
                   {stop.gate}
                 </div>
                 <div className="md:col-span-3 text-sm text-[#f3ede2]/90">{stop.zone}</div>
                 <div className="md:col-span-4 text-xs sm:text-sm text-[#b8b3aa]">{stop.puzzle}</div>
-                <div className="md:col-span-1 md:text-right font-mono text-xs text-[#ff4d1c] font-semibold">
+                <div className="md:col-span-1 md:text-right font-mono text-xs tabular-nums text-[#ff4d1c] font-semibold">
                   {stop.pts}
                 </div>
                 <div className="md:col-span-1 md:text-right">
-                  <span className="inline-block font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 rounded border border-white/15 text-[#f3ede2]/80">
+                  <span className="inline-block font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 rounded border border-white/15 bg-[#111214] text-[#f3ede2]/85">
                     {stop.status}
                   </span>
                 </div>
@@ -461,7 +481,7 @@ export function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Link
             to="/login/team"
-            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-white/25 transition-colors group"
+            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-[#ff4d1c]/50 transition-colors group"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-widest text-[#ff4d1c]">
@@ -480,7 +500,7 @@ export function LandingPage() {
 
           <Link
             to="/login/staff"
-            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-white/25 transition-colors group"
+            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-white/30 transition-colors group"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-widest text-[#f3ede2]">
@@ -499,7 +519,7 @@ export function LandingPage() {
 
           <Link
             to="/login/staff"
-            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-white/25 transition-colors group"
+            className="cipherx-dossier-card rounded-xl p-6 space-y-2.5 hover:border-white/30 transition-colors group"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs uppercase tracking-widest text-[#f3ede2]">
